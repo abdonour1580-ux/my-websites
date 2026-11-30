@@ -3,200 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <title>موقد الشرق | منيو إلكتروني — نسخة ملف واحد للعرض</title>
+  <title>موقد الشرق | منيو إلكتروني — نموذج تجريبي</title>
   <meta name="description" content="منيو إلكتروني تجريبي لمطعم شرقي فاخر — موقد الشرق. نموذج لعرض خدمات تصميم المواقع.">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("mawqid-theme-v1")||"dark";}catch(e){}</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#14110d">
+
+  <!-- اختيار الوضع قبل ما الصفحة ترسم، عشان مايحصلش وميض: اختيار المستخدم أولًا، وبعدها إعداد الجهاز -->
+  <script>
+    (function () {
+      var t = "dark";
+      try {
+        var s = JSON.parse(localStorage.getItem("mawqid-theme"));
+        if (s === "light" || s === "dark") t = s;
+        else if (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) t = "light";
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+
+  <!-- مشاركة الرابط على واتساب وفيسبوك ولينكدإن — بعد الرفع ضيف og:image والرابط الحقيقي -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:title" content="موقد الشرق — منيو إلكتروني تجريبي">
+  <meta property="og:description" content="اطلب من المنيو ويوصلك الطلب على واتساب في خطوة واحدة. نموذج من أعمالي.">
+  <!-- <meta property="og:image" content="https://YOUR-DOMAIN/og-image.jpg"> -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f6c93b'/%3E%3Cpath d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z' transform='translate(2.4 2.4) scale(.8)' fill='none' stroke='%231a1408' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <style>
-/* ============================================================
-   موقد الشرق — style.css
-   المرحلة 3: التصميم النهائي + المرحلة 7: الوضع النهاري/الليلي
-   - الداكن هو الأساسي (هوية فاخرة)
-   - الفاتح اختياري بزر في الهيدر، ويتحفظ اختيارك
-   - Aref Ruqaa للعناوين الكبيرة بس، و Tajawal لكل حاجة تانية
-   ============================================================ */
-:root {
-  --bg: #16130f;
-  --bg-soft: #1d1812;
-  --card: #211b14;
-  --card-2: #2a231a;
-  --gold: #c9a227;
-  --gold-soft: #e8c766;
-  --gold-dark: #a8851d;
-  --cream: #f5eedd;
-  --muted: #b8ab90;
-  --red: #7a1f1f;
-  --border: #3a3126;
-  --shadow: 0 10px 30px rgba(0,0,0,.35);
-  --radius: 16px;
-  --header-bg: rgba(22,19,15,.95);
-  --hero-overlay: linear-gradient(rgba(22,19,15,.72), rgba(22,19,15,.94));
-  --input-bg: #211b14;
-}
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 
-/* الوضع النهاري — نفس الهوية، بس خلفية فاتحة دافية */
-[data-theme="light"] {
-  --bg: #faf6ee;
-  --bg-soft: #fffdf7;
-  --card: #ffffff;
-  --card-2: #f3ecdc;
-  --gold: #a67c00;
-  --gold-soft: #8a6500;
-  --gold-dark: #8a6500;
-  --cream: #221c12;
-  --muted: #6b5f4a;
-  --red: #8a1f1f;
-  --border: #e5dcc8;
-  --shadow: 0 10px 24px rgba(80,60,20,.12);
-  --header-bg: rgba(250,246,238,.96);
-  --hero-overlay: linear-gradient(rgba(30,22,10,.55), rgba(30,22,10,.78));
-  --input-bg: #ffffff;
-}
-
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--cream);
-  font-family: "Tajawal", system-ui, -apple-system, sans-serif;
-  line-height: 1.7;
-  transition: background .25s, color .25s;
-}
-/* العناوين الكبيرة بس بخط Aref Ruqaa الفخم، الباقي Tajawal عشان يتقري بسرعة */
-h1, .brand strong, .about h2, .cart-head h2 { font-family: "Aref Ruqaa", "Tajawal", serif; }
-h1 { letter-spacing: 0; }
-img { max-width: 100%; display: block; }
-a { color: inherit; }
-.container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
-button { font-family: inherit; }
-
-/* الهيدر */
-.header { position: sticky; top: 0; z-index: 20; background: var(--header-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
-.header-inner { display: flex; align-items: center; gap: 12px; min-height: 66px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.brand-mark { font-size: 30px; line-height: 1; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
-.brand-text strong { font-size: 24px; color: var(--gold-soft); }
-.brand-text small { color: var(--muted); font-size: 12px; font-weight: 500; }
-.nav { margin-inline-start: auto; display: flex; gap: 18px; }
-.nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
-.nav a:hover { color: var(--cream); }
-.theme-btn { background: var(--card); color: var(--cream); border: 1px solid var(--border); border-radius: 999px; width: 40px; height: 40px; font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.cart-btn { background: var(--gold); color: #1a1408; border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 800; cursor: pointer; font-size: 15px; }
-.cart-btn:hover { background: var(--gold-soft); }
-.cart-count { background: #1a1408; color: var(--gold-soft); border-radius: 999px; min-width: 22px; height: 22px; padding: 0 6px; margin-inline-start: 4px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
-
-/* الهيرو */
-.hero { padding: 56px 0 40px; background: var(--hero-overlay), url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80") center/cover; color: #f5eedd; }
-.hero-kicker { color: #e8c766; margin: 0 0 10px; font-weight: 700; letter-spacing: .5px; }
-.hero h1 { font-size: clamp(38px, 7vw, 60px); line-height: 1.25; margin: 0 0 14px; color: #fff8e6; }
-.hero-sub { color: #efe6cd; max-width: 580px; margin: 0 0 22px; font-size: 18px; }
-.hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.hero-note { color: #d8cba6; font-size: 14px; }
-
-/* الأزرار */
-.btn { display: inline-block; border-radius: 999px; padding: 11px 24px; text-decoration: none; font-weight: 800; cursor: pointer; border: 1px solid transparent; font-size: 16px; transition: transform .15s, background .15s; }
-.btn:hover { transform: translateY(-1px); }
-.btn-gold { background: var(--gold); color: #1a1408; }
-.btn-gold:hover { background: var(--gold-soft); }
-.btn-ghost { background: transparent; color: var(--cream); border-color: var(--border); }
-.btn-block { width: 100%; margin-top: 8px; }
-.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-
-/* البحث والأقسام */
-.toolbar { padding: 28px 0 8px; }
-.search-box label { display: block; font-weight: 800; margin-bottom: 8px; font-size: 15px; }
-.search-box input { width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--input-bg); color: var(--cream); font-family: inherit; font-size: 16px; outline: none; }
-.search-box input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,39,.25); }
-.search-box input::placeholder { color: var(--muted); }
-.categories { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-.cat-btn { background: var(--card); color: var(--cream); border: 1px solid var(--border); border-radius: 999px; padding: 9px 18px; cursor: pointer; font-size: 15px; font-weight: 500; }
-.cat-btn:hover { border-color: var(--gold); }
-.cat-btn.active { background: var(--gold); color: #1a1408; border-color: var(--gold); font-weight: 800; }
-.results-info { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
-
-/* شبكة المنتجات والبطاقات */
-.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; padding: 18px 0 36px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s, box-shadow .18s; display: flex; flex-direction: column; }
-.card:hover { transform: translateY(-3px); }
-.card img { width: 100%; height: 200px; object-fit: cover; background: var(--card-2); }
-.card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
-.card-body h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.4; }
-.card-body p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; flex: 1; }
-.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; }
-.price { color: var(--gold-soft); font-weight: 800; font-size: 20px; white-space: nowrap; }
-.add-btn { background: var(--gold); color: #1a1408; border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 800; cursor: pointer; font-size: 15px; white-space: nowrap; min-width: 110px; }
-.add-btn:hover { background: var(--gold-soft); }
-.badge { display: inline-block; background: var(--red); color: #fff; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 11px; margin-bottom: 10px; width: fit-content; }
-.empty-state { text-align: center; color: var(--muted); padding: 36px 0; font-size: 17px; }
-
-/* عن المطعم والفوتر */
-.about { border-top: 1px solid var(--border); padding: 36px 0; }
-.about-inner { max-width: 720px; }
-.about h2 { font-size: 30px; margin: 0 0 10px; }
-.about ul { padding-inline-start: 20px; }
-.footer { border-top: 1px solid var(--border); padding: 26px 0 34px; color: var(--muted); }
-.footer-small { font-size: 13px; }
-
-/* السلة */
-.cart-drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(400px, 94vw); background: var(--bg-soft); border-inline-start: 1px solid var(--border); z-index: 40; padding: 18px; transform: translateX(-105%); transition: transform .25s; overflow-y: auto; color: var(--cream); }
-.cart-drawer.open { transform: translateX(0); }
-.cart-head { display: flex; justify-content: space-between; align-items: center; }
-.cart-head h2 { margin: 0; font-size: 26px; }
-.cart-head button { background: none; border: 0; color: var(--cream); font-size: 22px; cursor: pointer; }
-.cart-items { margin-top: 8px; }
-.cart-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.cart-row-info { flex: 1; min-width: 0; }
-.cart-row-info strong { display: block; font-size: 15.5px; line-height: 1.4; }
-.cart-row-info small { color: var(--muted); }
-.cart-row-total { font-weight: 800; color: var(--gold-soft); white-space: nowrap; }
-.qty { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.qty button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--cream); font-size: 17px; font-weight: 800; cursor: pointer; line-height: 1; }
-.qty span { min-width: 22px; text-align: center; font-weight: 800; }
-.remove-btn { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; padding: 4px 0; }
-.remove-btn:hover { color: #c0392b; }
-.cart-form label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 5px; }
-.cart-form input, .cart-form textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--cream); font-family: inherit; font-size: 15px; outline: none; resize: vertical; }
-.cart-form input:focus, .cart-form textarea:focus { border-color: var(--gold); }
-.cart-total { display: flex; justify-content: space-between; font-size: 19px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
-.cart-note { color: var(--muted); font-size: 13px; line-height: 1.6; }
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 30; }
-
-@media (max-width: 640px) {
-  .nav { display: none; }
-  .hero { padding: 36px 0 28px; }
-  .hero-sub { font-size: 16.5px; }
-  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-  .brand-text strong { font-size: 21px; }
-  .cart-btn { padding: 8px 12px; }
-}
-
-</style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "موقد الشرق",
+    "servesCuisine": ["شرقي", "مشويات", "مندي"],
+    "priceRange": "$$",
+    "openingHours": "Mo-Su 12:00-24:00"
+  }
+  </script>
 </head>
 <body>
 
-  <!-- الهيدر: الشعار + زر السلة -->
+  <!-- مكتبة الأيقونات: كل أيقونة بتتنادى بـ <use href="#i-الاسم"> وبتاخد لون النص الحالي -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.2 8h13.6l-1.1 11a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5.2 8z"/><path d="M9 8V6.6a3 3 0 0 1 6 0V8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol>
+    <symbol id="i-skewer" viewBox="0 0 24 24"><path d="M3.5 20.5l17-17"/><circle cx="8.3" cy="15.7" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="15.7" cy="8.3" r="2.4"/></symbol>
+    <symbol id="i-tagine" viewBox="0 0 24 24"><path d="M2.5 15.5h19"/><path d="M5 15.5l1 3.2a1.5 1.5 0 0 0 1.4 1.1h9.2a1.5 1.5 0 0 0 1.4-1.1l1-3.2"/><path d="M6.5 15.5C7.2 11 9.2 8 12 5.6c2.8 2.4 4.8 5.4 5.5 9.9"/><circle cx="12" cy="3.8" r="1.2"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8.5c0-1.2 1-1.6 1-2.8M12 8.5c0-1.2 1-1.6 1-2.8M16 8.5c0-1.2 1-1.6 1-2.8"/></symbol>
+    <symbol id="i-cupcake" viewBox="0 0 24 24"><path d="M6 12h12l-1.4 8.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8L6 12z"/><path d="M5 12a3.4 3.4 0 0 1 1.6-6.2A4.4 4.4 0 0 1 12 3a4.4 4.4 0 0 1 5.4 2.8A3.4 3.4 0 0 1 19 12"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2M10 2v2M14 2v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h12v11H2z"/><path d="M14 9h4l4 4v3h-8V9z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></symbol>
+    <symbol id="i-banknote" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6.5-8 12-8 12S4 16.5 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.6-4.6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6h17M9.5 6V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M5.5 6l1 14a2 2 0 0 0 2 1.9h7a2 2 0 0 0 2-1.9l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></symbol>
+  </defs>
+</svg>
+
+  <a class="skip-link" href="#menu">تخطَّ إلى المنيو</a>
+
+  <!-- شريط النموذج: الرابط بيظهر لو كتبت رقمك في PORTFOLIO داخل data.js -->
+  <div class="demo-bar">
+    <span>نموذج تجريبي من معرض أعمالي — جرّب تضيف أصناف وابعت الطلب.</span>
+    <a data-portfolio-cta hidden target="_blank" rel="noopener">عايز موقع زيه؟</a>
+  </div>
+
+  <!-- الهيدر: الشعار + التنقل + الوضع + السلة -->
   <header class="header">
     <div class="container header-inner">
       <a class="brand" href="#">
-        <span class="brand-mark">🔥</span>
+        <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg></span>
         <span class="brand-text">
           <strong>موقد الشرق</strong>
           <small>مطعم شرقي فاخر</small>
         </span>
       </a>
-      <nav class="nav">
+      <nav class="nav" aria-label="التنقل الرئيسي">
         <a href="#menu">المنيو</a>
+        <a href="#how">إزاي تطلب</a>
         <a href="#about">عن المطعم</a>
+        <a href="#contact">تواصل</a>
       </nav>
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع النهاري والليلي">🌙</button>
-      <button class="cart-btn" id="cartBtn" type="button">
-        🛒 السلة
-        <span class="cart-count" id="cartCount">0</span>
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="الوضع المظلم" aria-pressed="true" title="التبديل بين الوضع النهاري والمظلم">
+        <span class="t-opt t-sun"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></span>
+        <span class="t-opt t-moon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg></span>
+      </button>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="فتح سلة الطلب">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg>
+        <span class="cart-label">السلة</span>
+        <span class="cart-count is-empty" id="cartCount">0</span>
       </button>
     </div>
   </header>
@@ -208,9 +121,14 @@ button { font-family: inherit; }
       <h1>نكهة الشرق<br>على موقدٍ واحد</h1>
       <p class="hero-sub">مشويات على الفحم، طواجن، ومندي — اطلب من المنيو وهيوصلك طلبك على واتساب في خطوة واحدة.</p>
       <div class="hero-actions">
-        <a class="btn btn-gold" href="#menu">شوف المنيو ↓</a>
-        <span class="hero-note">⏰ يوميًا 12 ظهرًا — 12 منتصف الليل</span>
+        <a class="btn btn-gold" href="#menu"><span>شوف المنيو</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg></a>
+        <span class="hero-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> يوميًا 12 ظهرًا — 12 منتصف الليل</span>
       </div>
+      <ul class="hero-badges">
+        <li><span class="badge-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span> توصيل لحد باب البيت</li>
+        <li><span class="badge-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-banknote"/></svg></span> دفع عند الاستلام</li>
+        <li><span class="badge-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span> من غير تسجيل</li>
+      </ul>
     </div>
   </section>
 
@@ -219,385 +137,141 @@ button { font-family: inherit; }
     <div class="container">
       <div class="search-box">
         <label for="searchInput">ابحث عن صنف</label>
-        <input id="searchInput" type="search" placeholder="مثال: كباب، مندي، بقلاوة…" autocomplete="off">
+        <div class="search-field">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="مثال: كباب، مندي، بقلاوة…" autocomplete="off">
+        </div>
       </div>
       <!-- أزرار الأقسام تتولد من data.js -->
-      <div class="categories" id="categories" role="tablist" aria-label="أقسام المنيو"></div>
-      <p class="results-info" id="resultsInfo"></p>
+      <div class="categories" id="categories" role="group" aria-label="أقسام المنيو"></div>
+      <p class="results-info" id="resultsInfo" aria-live="polite"></p>
     </div>
   </section>
 
   <!-- شبكة المنتجات: تتعبى من data.js عن طريق app.js -->
   <main class="container">
     <div class="menu-grid" id="menuGrid"></div>
-    <p class="empty-state" id="emptyState" hidden>مفيش نتيجة مطابقة — جرّب كلمة تانية أو قسم تاني.</p>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>مفيش نتيجة مطابقة — جرّب كلمة تانية أو قسم تاني.</p>
+      <button class="btn btn-ghost" id="resetFilters" type="button">عرض كل المنيو</button>
+    </div>
+    <noscript><p class="empty-state">المنيو محتاج JavaScript يكون شغال في المتصفح.</p></noscript>
   </main>
+
+  <!-- إزاي تطلب -->
+  <section class="how" id="how">
+    <div class="container">
+      <h2>الطلب في تلات خطوات</h2>
+      <ol class="how-steps">
+        <li><strong>اختار أصنافك</strong><span>تصفح الأقسام أو دوّر بالاسم، وزوّد الكمية من البطاقة نفسها.</span></li>
+        <li><strong>راجع السلة</strong><span>الإجمالي بيتحسب لوحده، وتقدر تعدّل الكميات أو تمسح أي صنف.</span></li>
+        <li><strong>ابعت على واتساب</strong><span>اكتب اسمك وعنوانك، والطلب بيتكتب جاهز في رسالة وانت بس تدوس إرسال.</span></li>
+      </ol>
+    </div>
+  </section>
 
   <!-- عن المطعم -->
   <section class="about" id="about">
     <div class="container about-inner">
       <h2>عن موقد الشرق</h2>
       <p>مطعم افتراضي معمول كعينة تسويقية لعرض شغلنا في تصميم المناديو الإلكترونية. الأصناف والأسعار تجريبية، والصور من Unsplash ومصادر مجانية.</p>
-      <ul>
-        <li>✓ طلب سريع من غير تسجيل</li>
-        <li>✓ الدفع عند الاستلام في النموذج الحقيقي</li>
-        <li>✓ منيو بيتحدث من ملف بيانات واحد</li>
+      <ul class="check-list">
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> طلب سريع من غير تسجيل</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> الدفع عند الاستلام في النموذج الحقيقي</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> منيو بيتحدث من ملف بيانات واحد</li>
       </ul>
     </div>
   </section>
 
+  <!-- التواصل (بيانات تجريبية) -->
+  <section class="contact" id="contact">
+    <div class="container contact-grid">
+      <div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> مواعيد العمل</h3>
+        <p>يوميًا من 12 ظهرًا حتى 12 منتصف الليل</p>
+      </div>
+      <div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> العنوان</h3>
+        <p>شارع النموذج، المدينة — عنوان تجريبي</p>
+      </div>
+      <div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> الطلب والاستفسار</h3>
+        <p>عن طريق واتساب من زر السلة</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- دعوة للتواصل: هدف المعرض (بتختفي لو مفيش رقم في PORTFOLIO) -->
+  <section class="portfolio-cta">
+    <div class="container">
+      <h2>عايز منيو إلكتروني زي ده لمطعمك؟</h2>
+      <p>اللي شفته شغال بجد، مش صور: جرّب البحث والسلة وإرسال الطلب.</p>
+      <ul class="cta-list">
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> بحث بالعربي بيتجاهل الهمزات والتشكيل</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> سلة محفوظة حتى لو قفلت الصفحة</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> طلب جاهز على واتساب بالاسم والعنوان</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> وضع نهاري ومظلم</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> شكل مظبوط على الموبايل</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> تعديل الأصناف والأسعار من ملف واحد</li>
+      </ul>
+      <a class="btn btn-gold" data-portfolio-cta hidden target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>كلمني على واتساب</span></a>
+    </div>
+  </section>
+
   <!-- السلة الجانبية -->
-  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert>
     <div class="cart-head">
-      <h2>سلة الطلب</h2>
-      <button id="closeCart" type="button" aria-label="إغلاق السلة">✕</button>
+      <h2 id="cartTitle">سلة الطلب</h2>
+      <button class="icon-btn" id="closeCart" type="button" aria-label="إغلاق السلة"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
     </div>
     <div class="cart-items" id="cartItems"></div>
-    <div class="cart-form">
-      <label for="customerName">الاسم (عشان نجهز الطلب باسمك)</label>
-      <input id="customerName" type="text" placeholder="مثال: عبدالرحمن" autocomplete="name">
-      <label for="customerNotes">العنوان / ملاحظات (اختياري)</label>
-      <textarea id="customerNotes" rows="2" placeholder="مثال: بدون بصل — الدفع عند الاستلام"></textarea>
-    </div>
-    <div class="cart-foot">
+
+    <form class="cart-foot" id="orderForm" novalidate>
+      <fieldset class="order-type">
+        <legend>طريقة الاستلام</legend>
+        <label><input type="radio" name="orderType" value="delivery" checked> توصيل</label>
+        <label><input type="radio" name="orderType" value="pickup"> استلام من المطعم</label>
+      </fieldset>
+
+      <label class="field" for="customerName">الاسم</label>
+      <input class="input" id="customerName" type="text" autocomplete="name" placeholder="اسمك">
+
+      <div id="addressField">
+        <label class="field" for="customerAddress">العنوان</label>
+        <input class="input" id="customerAddress" type="text" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة والشقة">
+      </div>
+
+      <label class="field" for="customerNotes">ملاحظات (اختياري)</label>
+      <textarea class="input" id="customerNotes" rows="2" placeholder="مثال: من غير بصل"></textarea>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
       <div class="cart-total">
         <span>الإجمالي</span>
         <strong id="cartTotal">0 ر.س</strong>
       </div>
-      <button class="btn btn-gold btn-block" id="whatsappBtn" type="button">إرسال الطلب عبر واتساب</button>
-      <button class="btn btn-ghost btn-block" id="clearCart" type="button">مسح السلة</button>
-      <p class="cart-note">رقم الواتساب في هذه العينة تجريبي ويتغير برقم العميل الحقيقي.</p>
-    </div>
+      <button class="btn btn-gold btn-block" id="whatsappBtn" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>إرسال الطلب عبر واتساب</span></button>
+      <button class="btn btn-ghost btn-block" id="clearCart" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><span>مسح السلة</span></button>
+      <p class="cart-note">ده نموذج تجريبي: الطلب بيتفتح في واتساب بس، ومش هيتحضّر فعلًا.</p>
+    </form>
   </aside>
   <div class="overlay" id="overlay" hidden></div>
+
+  <!-- شريط السلة السفلي على الموبايل -->
+  <button class="cart-bar" id="cartBar" type="button">
+    <span class="cart-bar-label"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> عرض السلة (<b id="barCount">0</b>)</span>
+    <strong id="barTotal">0 ر.س</strong>
+  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="footer">
     <div class="container">
       <p><strong>موقد الشرق</strong> — نموذج تجريبي لأغراض العرض فقط، وليس مطعمًا حقيقيًا.</p>
-      <p class="footer-small">صُنع كعينة ضمن معرض أعمال لخدمات تصميم المواقع • الأسعار بالريال السعودي • الصور: Unsplash ومصادر مجانية</p>
+      <p class="footer-small">صُنع كعينة ضمن معرض أعمال لخدمات تصميم المواقع • الأسعار بالريال السعودي • الصور: Unsplash ومصادر مجانية<span id="ownerCredit"></span></p>
     </div>
   </footer>
 
-  <script>
-// ============================================================
-// موقد الشرق — ملف البيانات
-// وظيفته: كل أصناف المنيو في مكان واحد.
-// عايز تغيّر سعر أو تضيف صنف؟ عدّل هنا بس، والصفحة هتتحدث لوحدها.
-// كل صنف: id رقم مميز، name، desc وصف قصير، price بالريال السعودي،
-// category لازم يكون من CATEGORIES، image رابط الصورة، popular للأكثر طلبًا.
-// ============================================================
-
-const RESTAURANT = {
-  name: "موقد الشرق",
-  slogan: "نكهة الشرق على موقدٍ واحد",
-  // رقم تجريبي للعينة — يتغير برقم العميل الحقيقي عند البيع.
-  // الصيغة: كود الدولة من غير + ومن غير أصفار في الأول. مثال السعودية: 9665...
-  whatsappNumber: "966500000000",
-  currency: "ر.س"
-};
-
-const CATEGORIES = [
-  { id: "all",      label: "الكل" },
-  { id: "appetizers", label: "مقبلات" },
-  { id: "grills",   label: "مشويات" },
-  { id: "tajines",  label: "طواجن" },
-  { id: "rice",     label: "أرز وخبز" },
-  { id: "desserts", label: "حلويات شرقية" },
-  { id: "drinks",   label: "مشروبات" }
-];
-
-// كل صورة اتفحصت وبترجع HTTP 200، وكل صنف ليه صورة مختلفة عن التاني.
-// إصلاح 2026-11-28 بعد ملاحظة المستخدم: مفيش صورة مكررة لصنفين مختلفين تاني.
-const IMG = {
-  kebab:   "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80",
-  ribs:    "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80",
-  salad:   "https://pfannenglueck.de/wp-content/uploads/2025/05/fattoush-libanesischer-brotsalat-rezept-beitragsbild-960x1200.jpg",
-  rice:    "https://img.magicpin.com/10635170_store_images_5.webp",
-  meat:    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
-  hero:    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80",
-  hummus:  "https://wacowsf.com/wp-content/uploads/2019/07/hummus.jpg",
-  baklava: "https://gimmedelicious.com/wp-content/uploads/2024/03/Easy-Baklava-6.jpg",
-  tea:     "https://images.deliveryhero.io/image/hungerstation/menuitem/image_url_ref/d0e657061e89d81198b088f4b38bc2a8.jpeg?width=1440&quality=75&webp=true",
-  kebabBlog: "https://www.themediterraneandish.com/wp-content/uploads/2021/04/lamb-kabobs-recipe-8.jpg",
-  samosa:  "https://www.redchillisrestaurant.ca/assets/popular-dishes/samosa-platter.webp",
-  tajineChicken: "https://images.pexels.com/photos/38785621/pexels-photo-38785621.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
-  tajineMeat: "https://jjvirgin.com/wp-content/uploads/2023/01/Updated-Braised-Moroccan-Grass-fed-Beef-Stew-scaled.jpg",
-  okra:    "https://fileserver.goorder.com/resize/external/https%3A%2F%2Fimages.deliveryhero.io%2Fimage%2Ftalabat%2FMenuItems%2F4258607E23912A01E75F0BAC3DEAAF9B?w=800",
-  kabsa:   "https://www.munatycooking.com/wp-content/uploads/2023/01/Kabsa-feature-image.jpg",
-  pita:    "https://images.squarespace-cdn.com/content/v1/5c1ab5d585ede1ffd6cf3b8e/1550085631960-JYW5GS3873MO9ECYW81W/ke17ZwdGBToddI8pDm48kJDJvgJ1sHwevC672NKXfKwUqsxRUqqbr1mOJYKfIPR7LoDQ9mXPOjoJoqy81S2I8N_N4V1vUb5AoIIIbLZhVYwL8IeDg6_3B-BRuF4nNrNcQkVuAT7tdErd0wQFEGFSnEwgl8wvziAHEesj1bMJ1Oqm3lJdMRWyFrscfCUUo-chVBaLR3sPuOrJ-hnI7qdSxA/Pita_stack_3_90.jpeg",
-  kunafa:  "https://zaffaron.com/_next/image?url=https%3A%2F%2Fgivukaorkjkksslrzuum.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Frecipe-images%2Frecipes%2Fknafeh-lebanese-cheese-filled-pastry-orange-blossom-syrup.jpg&w=1920&q=75",
-  coffee:  "https://cdn2.wingie.com/uploads/f_webp,s_825x620,q_60,fit_cover/uae_coffee4_221902b866.jpg",
-  lemonade: "https://www.smarticular.net/wp-content/uploads/2015/08/zitrone-minz-limonade-rezept-limonana-1.jpg"
-};
-
-const MENU = [
-  // --- مقبلات ---
-  { id: 1, name: "حمص بالطحينة", desc: "حمص مهروس بطحينة وزيت زيتون وليمون، مع خبز التنور.", price: 18, category: "appetizers", image: IMG.hummus, popular: false },
-  { id: 2, name: "فتوش شرقي", desc: "خضار طازة وخبز محمص ودبس رمان وسماق.", price: 22, category: "appetizers", image: IMG.salad, popular: false },
-  { id: 3, name: "سمبوسة لحم", desc: "3 قطع مقرمشة بحشوة لحم وبصل وبهارات شرقية.", price: 16, category: "appetizers", image: IMG.samosa, popular: false },
-
-  // --- مشويات ---
-  { id: 4, name: "كباب حلبي", desc: "كباب ضأن على الفحم مع طماطم مشوية وبصل وخبز.", price: 55, category: "grills", image: IMG.kebabBlog, popular: true },
-  { id: 5, name: "شيش طاووق", desc: "مكعبات دجاج متبلة ومشوية على الفحم مع ثومية.", price: 48, category: "grills", image: IMG.kebab, popular: false },
-  { id: 6, name: "ريش ضأن", desc: "ريش متبلة ومشوية، تقدم مع أرز بالزعفران.", price: 75, category: "grills", image: IMG.ribs, popular: true },
-  { id: 7, name: "مشاوي مشكلة", desc: "تشكيلة كباب وشيش وكفتة تكفي فردين، مع خبز وسلطات.", price: 85, category: "grills", image: IMG.meat, popular: true },
-
-  // --- طواجن ---
-  { id: 8, name: "طاجن لحم بالبصل", desc: "لحم بطيء الطهي بالبصل المكرمل في طاجن فخار.", price: 60, category: "tajines", image: IMG.tajineMeat, popular: false },
-  { id: 9, name: "طاجن دجاج بالخضار", desc: "دجاج وخضار موسمية بصلصة الطماطم والبهارات.", price: 45, category: "tajines", image: IMG.tajineChicken, popular: false },
-  { id: 10, name: "طاجن بامية باللحم", desc: "بامية ولحم بصلصة الطماطم، تقدم مع أرز أبيض.", price: 40, category: "tajines", image: IMG.okra, popular: false },
-
-  // --- أرز وخبز ---
-  { id: 11, name: "مندي دجاج", desc: "دجاج مدخن على أرز بسمتي بالبهارات مع صلصة الدقوس.", price: 35, category: "rice", image: IMG.rice, popular: true },
-  { id: 12, name: "كبسة لحم", desc: "لحم طري على أرز كبسة باللومي والبهارات.", price: 55, category: "rice", image: IMG.kabsa, popular: false },
-  { id: 13, name: "خبز التنور", desc: "خبز طازج من التنور، يقدم ساخنًا مع كل طلب.", price: 5, category: "rice", image: IMG.pita, popular: false },
-
-  // --- حلويات شرقية ---
-  { id: 14, name: "بقلاوة بالفستق", desc: "طبقات رقيقة بالفستق الحلبي والقطر.", price: 25, category: "desserts", image: IMG.baklava, popular: true },
-  { id: 15, name: "كنافة بالقشطة", desc: "كنافة طرية بالقشطة والقطر، تقدم ساخنة.", price: 28, category: "desserts", image: IMG.kunafa, popular: false },
-
-  // --- مشروبات ---
-  { id: 16, name: "شاي بالنعناع", desc: "شاي مغربي بالنعناع الطازة، يقدم في كوب زجاجي.", price: 10, category: "drinks", image: IMG.tea, popular: false },
-  { id: 17, name: "قهوة عربية", desc: "قهوة عربية بالهيل، تقدم مع تمر.", price: 15, category: "drinks", image: IMG.coffee, popular: false },
-  { id: 18, name: "ليمون بالنعناع", desc: "عصير ليمون طازج بالنعناع والثلج.", price: 15, category: "drinks", image: IMG.lemonade, popular: false }
-];
-
-</script>
-  <script>
-// ============================================================
-// موقد الشرق — app.js
-// المرحلة 3: التصميم | المرحلة 6: السلة والواتساب | الوضع النهاري/الليلي
-// كل دالة بتعمل حاجة واحدة بس، عشان الكود يفضل منظم وسهل التعديل.
-// ============================================================
-
-// الحالة: القسم + البحث + السلة
-let activeCategory = "all";
-let searchQuery = "";
-let cart = []; // كل عنصر: { id, qty }
-
-// ---------- الوضع النهاري / الليلي ----------
-// الافتراضي داكن (هوية المطعم)، والاختيار بيتحفظ في المتصفح.
-function initTheme() {
-  let theme = "dark";
-  try { theme = localStorage.getItem("mawqid-theme-v1") || "dark"; } catch (e) {}
-  if (theme !== "light" && theme !== "dark") theme = "dark";
-  document.documentElement.dataset.theme = theme;
-  updateThemeBtn();
-}
-function updateThemeBtn() {
-  const btn = document.getElementById("themeBtn");
-  if (!btn) return;
-  const isLight = document.documentElement.dataset.theme === "light";
-  btn.textContent = isLight ? "☀️" : "🌙";
-  btn.setAttribute("aria-label", isLight ? "التبديل للوضع الليلي" : "التبديل للوضع النهاري");
-}
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("mawqid-theme-v1", next); } catch (e) {}
-  updateThemeBtn();
-}
-
-// ---------- الأقسام ----------
-function renderCategories() {
-  const box = document.getElementById("categories");
-  box.innerHTML = "";
-  CATEGORIES.forEach(cat => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "cat-btn" + (cat.id === activeCategory ? " active" : "");
-    btn.textContent = cat.label;
-    btn.onclick = () => { activeCategory = cat.id; renderCategories(); renderMenu(); };
-    box.appendChild(btn);
-  });
-}
-
-// ---------- رسم المنيو ----------
-function renderMenu() {
-  const grid = document.getElementById("menuGrid");
-  const empty = document.getElementById("emptyState");
-  const info = document.getElementById("resultsInfo");
-  const q = searchQuery.trim();
-  const list = MENU.filter(item => {
-    const inCategory = activeCategory === "all" || item.category === activeCategory;
-    const inSearch = !q || item.name.includes(q) || item.desc.includes(q);
-    return inCategory && inSearch;
-  });
-
-  info.textContent = `عرض ${list.length} من ${MENU.length} صنف`;
-  empty.hidden = list.length !== 0;
-  grid.innerHTML = "";
-
-  list.forEach(item => {
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <img src="${item.image}" alt="${item.name}" loading="lazy">
-      <div class="card-body">
-        ${item.popular ? `<span class="badge">🔥 الأكثر طلبًا</span>` : ""}
-        <h3>${item.name}</h3>
-        <p>${item.desc}</p>
-        <div class="card-foot">
-          <span class="price">${item.price} ${RESTAURANT.currency}</span>
-          <button class="add-btn" type="button">+ أضف</button>
-        </div>
-      </div>`;
-    const btn = card.querySelector(".add-btn");
-    btn.onclick = () => {
-      addToCart(item.id);
-      btn.textContent = "✓ تمت الإضافة";
-      setTimeout(() => { btn.textContent = "+ أضف"; }, 900);
-    };
-    grid.appendChild(card);
-  });
-}
-
-// ---------- السلة ----------
-function addToCart(id) {
-  const found = cart.find(c => c.id === id);
-  if (found) found.qty += 1;
-  else cart.push({ id, qty: 1 });
-  saveCart();
-  renderCart();
-}
-function changeQty(id, delta) {
-  const found = cart.find(c => c.id === id);
-  if (!found) return;
-  found.qty += delta;
-  if (found.qty <= 0) cart = cart.filter(c => c.id !== id);
-  saveCart();
-  renderCart();
-}
-function removeItem(id) {
-  cart = cart.filter(c => c.id !== id);
-  saveCart();
-  renderCart();
-}
-function cartTotal() {
-  return cart.reduce((sum, entry) => {
-    const item = MENU.find(m => m.id === entry.id);
-    return item ? sum + item.price * entry.qty : sum;
-  }, 0);
-}
-function saveCart() {
-  try { localStorage.setItem("mawqid-cart-v1", JSON.stringify(cart)); } catch (e) {}
-}
-function loadCart() {
-  try { cart = JSON.parse(localStorage.getItem("mawqid-cart-v1")) || []; }
-  catch { cart = []; }
-}
-
-function renderCart() {
-  const count = cart.reduce((s, c) => s + c.qty, 0);
-  const countEl = document.getElementById("cartCount");
-  countEl.textContent = count;
-  countEl.style.display = count === 0 ? "none" : "inline-flex";
-
-  const box = document.getElementById("cartItems");
-  const totalEl = document.getElementById("cartTotal");
-  if (!box) return;
-
-  if (cart.length === 0) {
-    box.innerHTML = "<p>السلة فاضية — اختار من المنيو.</p>";
-    totalEl.textContent = `0 ${RESTAURANT.currency}`;
-    return;
-  }
-
-  box.innerHTML = "";
-  cart.forEach(entry => {
-    const item = MENU.find(m => m.id === entry.id);
-    if (!item) return;
-    const row = document.createElement("div");
-    row.className = "cart-row";
-    row.innerHTML = `
-      <div class="cart-row-info">
-        <strong>${item.name}</strong>
-        <small>${item.price} ${RESTAURANT.currency} للواحد</small>
-        <div class="qty">
-          <button type="button" aria-label="تقليل الكمية">−</button>
-          <span>${entry.qty}</span>
-          <button type="button" aria-label="زيادة الكمية">+</button>
-        </div>
-        <button class="remove-btn" type="button">حذف الصنف ✕</button>
-      </div>
-      <span class="cart-row-total">${item.price * entry.qty} ${RESTAURANT.currency}</span>`;
-    const [minusBtn, plusBtn] = row.querySelectorAll(".qty button");
-    minusBtn.onclick = () => changeQty(item.id, -1);
-    plusBtn.onclick = () => changeQty(item.id, 1);
-    row.querySelector(".remove-btn").onclick = () => removeItem(item.id);
-    box.appendChild(row);
-  });
-  totalEl.textContent = `${cartTotal()} ${RESTAURANT.currency}`;
-}
-
-// ---------- فتح وقفل السلة ----------
-function openCart() {
-  document.getElementById("cartDrawer").classList.add("open");
-  document.getElementById("cartDrawer").setAttribute("aria-hidden", "false");
-  document.getElementById("overlay").hidden = false;
-}
-function closeCart() {
-  document.getElementById("cartDrawer").classList.remove("open");
-  document.getElementById("cartDrawer").setAttribute("aria-hidden", "true");
-  document.getElementById("overlay").hidden = true;
-}
-
-// ---------- واتساب ----------
-// الرسالة منظمة: اسم العميل + الأصناف بالكميات + الإجمالي + ملاحظات.
-function sendWhatsApp() {
-  if (cart.length === 0) { alert("السلة فاضية — ضيف صنف الأول."); return; }
-  const name = document.getElementById("customerName").value.trim();
-  if (!name) {
-    alert("اكتب اسمك الأول عشان نجهز الطلب باسمك.");
-    document.getElementById("customerName").focus();
-    return;
-  }
-  const notes = document.getElementById("customerNotes").value.trim();
-  const lines = cart.map(entry => {
-    const item = MENU.find(m => m.id === entry.id);
-    return `• ${item.name} × ${entry.qty} = ${item.price * entry.qty} ${RESTAURANT.currency}`;
-  });
-  let msg = `طلب جديد من ${RESTAURANT.name}\n`;
-  msg += `الاسم: ${name}\n\n`;
-  msg += lines.join("\n");
-  msg += `\n\nالإجمالي: ${cartTotal()} ${RESTAURANT.currency}`;
-  if (notes) msg += `\nملاحظات: ${notes}`;
-  msg += `\n\n(نموذج تجريبي)`;
-  try {
-    localStorage.setItem("mawqid-customer-v1", JSON.stringify({ name, notes }));
-  } catch (e) {}
-  window.open(`https://wa.me/${RESTAURANT.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
-}
-function loadCustomer() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("mawqid-customer-v1") || "null");
-    if (saved) {
-      if (saved.name) document.getElementById("customerName").value = saved.name;
-      if (saved.notes) document.getElementById("customerNotes").value = saved.notes;
-    }
-  } catch (e) {}
-}
-
-// ---------- ربط الأحداث ----------
-document.getElementById("searchInput").addEventListener("input", (e) => {
-  searchQuery = e.target.value;
-  renderMenu();
-});
-document.getElementById("themeBtn").onclick = toggleTheme;
-document.getElementById("cartBtn").onclick = openCart;
-document.getElementById("closeCart").onclick = closeCart;
-document.getElementById("overlay").onclick = closeCart;
-document.getElementById("whatsappBtn").onclick = sendWhatsApp;
-document.getElementById("clearCart").onclick = () => { cart = []; saveCart(); renderCart(); };
-
-// التشغيل الأول
-initTheme();
-loadCart();
-loadCustomer();
-renderCategories();
-renderMenu();
-renderCart();
-
-</script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
