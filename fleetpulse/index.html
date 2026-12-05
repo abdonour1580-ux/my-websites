@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FleetPulse — Fleet &amp; Shipment Control Tower · Portfolio Demo</title>
+<meta name="description" content="FleetPulse portfolio demo: a logistics control tower with shipment queue, abstract route map, vehicle/driver assignment checks, delay and maintenance alerts, and estimated trip costs. Sample data only — no real GPS tracking.">
+<script>
+/* Theme + language before first paint: saved choice wins, otherwise the OS preference. */
+(function(){try{var t=localStorage.getItem('fleetpulse-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('fleetpulse-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#e9f1f8; --surface:#ffffff; --surface-2:#f2f7fc; --surface-3:#e2edf7;
+  --ink:#0d2138; --muted:#3d5a76; --faint:#5f7d99;
+  --line:#c9dcee; --line-strong:#9dbfdd;
+  --navy:#0a1f38; --navy-2:#10304f; --navy-ink:#eaf4fd; --navy-muted:#a9c6de;
+  --sky:#0284c7; --sky-strong:#0369a1; --sky-soft:#e0f2fe; --cyan:#0891b2;
+  --amber:#b45309; --amber-soft:#fef3c7;
+  --ok:#047857; --ok-soft:#d1fae5;
+  --bad:#b91c1c; --bad-soft:#fee2e2;
+  --violet:#6d28d9; --violet-soft:#ede9fe;
+  --map-bg:#dcecf8; --map-grid:#bcd6ec; --map-route:#7fb3d9; --map-label:#33597c;
+  --shadow:0 14px 34px rgba(10,45,80,.14); --shadow-sm:0 3px 12px rgba(10,45,80,.10);
+  --radius:14px; --radius-sm:9px;
+}
+html[data-theme="dark"]{
+  --bg:#06121f; --surface:#0c1e33; --surface-2:#10263f; --surface-3:#17334f;
+  --ink:#e8f3fc; --muted:#b3cde3; --faint:#8aabc6;
+  --line:#1e3d5c; --line-strong:#2e557c;
+  --navy:#050f1c; --navy-2:#0a1f38; --navy-ink:#eaf4fd; --navy-muted:#93b4d0;
+  --sky:#38bdf8; --sky-strong:#7dd3fc; --sky-soft:#0c2f4a; --cyan:#22d3ee;
+  --amber:#fbbf24; --amber-soft:#3a2c07;
+  --ok:#34d399; --ok-soft:#06392a;
+  --bad:#f87171; --bad-soft:#3d1111;
+  --violet:#c4b5fd; --violet-soft:#2a1a4d;
+  --map-bg:#081a2e; --map-grid:#14324f; --map-route:#2e6b9e; --map-label:#9dc3e2;
+  --shadow:0 14px 34px rgba(0,0,0,.45); --shadow-sm:0 3px 12px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 18px 56px}
+
+/* ---------- Top control bar ---------- */
+.topbar{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 70%,#0b3a5c 100%);color:var(--navy-ink);border-bottom:3px solid var(--sky)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:rgba(56,189,248,.16);border:1px solid rgba(125,211,252,.55);display:grid;place-items:center}
+.brand h1{font-size:1.35rem;margin:0;letter-spacing:.2px;line-height:1.15}
+.brand h1 .pulse{color:#38bdf8}
+.brand p{margin:1px 0 0;font-size:.82rem;color:var(--navy-muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);font-weight:700;font-size:.78rem;padding:4px 10px;border-radius:999px;white-space:nowrap}
+html[data-theme="dark"] .badge{background:#3a2c07}
+.top-actions{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toggle-btn{background:rgba(255,255,255,.08);color:var(--navy-ink);border:1px solid rgba(169,198,222,.5);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.88rem}
+.toggle-btn:hover{background:rgba(255,255,255,.18)}
+.clock-chip{font-size:.82rem;color:var(--navy-muted);border:1px dashed rgba(169,198,222,.55);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.clock-chip b{color:var(--navy-ink)}
+
+/* ---------- Control tower grid ---------- */
+.tower{display:grid;grid-template-columns:340px minmax(0,1fr) 330px;gap:16px;margin-top:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.panel-h{padding:13px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel-h h2{font-size:1.02rem;margin:0}
+.panel-h .sub{font-size:.78rem;color:var(--faint)}
+.panel-b{padding:14px 16px}
+.count-chip{margin-inline-start:auto;background:var(--sky-soft);color:var(--sky-strong);font-weight:700;font-size:.78rem;border-radius:999px;padding:2px 10px}
+
+/* Shipment queue */
+.filters{display:grid;gap:8px;margin-bottom:12px}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface-2)}
+.filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select.sel{width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface-2)}
+.ship-list{display:grid;gap:9px;max-height:640px;overflow:auto;padding-inline-end:2px}
+.ship-card{text-align:start;width:100%;background:var(--surface-2);border:1px solid var(--line);border-inline-start:5px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;display:grid;gap:3px}
+.ship-card:hover{border-color:var(--sky)}
+.ship-card.selected{background:var(--sky-soft);border-color:var(--sky);box-shadow:var(--shadow-sm)}
+.ship-card.st-delayed{border-inline-start-color:var(--bad)}
+.ship-card.st-in_transit{border-inline-start-color:var(--sky)}
+.ship-card.st-scheduled{border-inline-start-color:var(--amber)}
+.ship-card.st-delivered{border-inline-start-color:var(--ok);opacity:.82}
+.ship-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ship-id{font-weight:800;letter-spacing:.3px}
+.ship-route{font-size:.88rem;color:var(--muted)}
+.ship-meta{font-size:.78rem;color:var(--faint);display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.scheduled{background:var(--amber-soft);color:var(--amber)}
+.pill.in_transit{background:var(--sky-soft);color:var(--sky-strong)}
+.pill.delayed{background:var(--bad-soft);color:var(--bad)}
+.pill.delivered{background:var(--ok-soft);color:var(--ok)}
+.pill.high{background:var(--bad-soft);color:var(--bad)}
+.pill.normal{background:var(--surface-3);color:var(--muted)}
+.pill.low{background:var(--surface-3);color:var(--faint)}
+.pill.urgent{background:var(--violet-soft);color:var(--violet)}
+.pill.avail{background:var(--ok-soft);color:var(--ok)}
+.pill.busy{background:var(--sky-soft);color:var(--sky-strong)}
+.pill.maint{background:var(--bad-soft);color:var(--bad)}
+.pill.off{background:var(--surface-3);color:var(--faint)}
+.empty{padding:22px 10px;text-align:center;color:var(--faint);font-size:.9rem}
+
+/* Map */
+.map-box{background:var(--map-bg);border-bottom:1px solid var(--line)}
+.map-box svg{display:block;width:100%;height:auto}
+.map-note{padding:9px 16px;font-size:.78rem;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line)}
+.route-line{fill:none;stroke:var(--map-route);stroke-width:2;opacity:.55;cursor:pointer}
+.route-line:hover{opacity:1;stroke-width:3}
+.route-line.active{stroke:var(--sky);stroke-width:3.5;opacity:1;stroke-dasharray:9 7;animation:dash 1.1s linear infinite}
+.route-line.delayed-line{stroke:var(--bad)}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.hub-dot{fill:var(--surface);stroke:var(--sky-strong);stroke-width:2.5}
+.hub-label{fill:var(--map-label);font-size:12.5px;font-weight:700}
+.truck-marker{fill:var(--amber);stroke:#fff;stroke-width:2}
+
+/* Detail + assignment */
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.fact{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 11px}
+.fact .k{font-size:.72rem;color:var(--faint);text-transform:uppercase;letter-spacing:.5px}
+.fact .v{font-weight:700;font-size:.98rem;margin-top:1px}
+.progress{height:10px;background:var(--surface-3);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--sky));border-radius:999px;transition:width .35s}
+.progress.delayed>div{background:linear-gradient(90deg,#f59e0b,var(--bad))}
+.progress.done>div{background:var(--ok)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.88rem}
+.btn:hover{border-color:var(--sky);color:var(--sky-strong)}
+.btn.primary{background:var(--sky);border-color:var(--sky);color:#fff}
+.btn.primary:hover{background:var(--sky-strong);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#04263b}
+.btn.warn-btn{border-color:var(--amber);color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.assign-box{margin-top:16px;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);padding:13px 14px;background:var(--surface-2)}
+.assign-box h3{margin:0 0 4px;font-size:.95rem}
+.assign-box p{margin:0 0 10px;font-size:.82rem;color:var(--muted)}
+.assign-row{display:flex;gap:8px;flex-wrap:wrap}
+.assign-row select{flex:1 1 230px}
+.msg{margin-top:11px;border-radius:var(--radius-sm);padding:10px 13px;font-size:.88rem;display:none}
+.msg.show{display:block}
+.msg.err{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.msg.okm{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.msg ul{margin:5px 0 0;padding-inline-start:20px}
+
+/* Fleet + alerts */
+.fleet-list{display:grid;gap:9px;max-height:430px;overflow:auto;padding-inline-end:2px}
+.unit-card{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+.unit-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.unit-id{font-weight:800}
+.unit-sub{font-size:.82rem;color:var(--muted)}
+.unit-meta{font-size:.78rem;color:var(--faint);display:flex;gap:10px;flex-wrap:wrap;margin-top:3px}
+.meter{height:7px;background:var(--surface-3);border-radius:999px;overflow:hidden;margin-top:7px}
+.meter>div{height:100%;background:var(--sky);border-radius:999px}
+.meter.low>div{background:var(--bad)}
+.alert-list{display:grid;gap:8px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:var(--radius-sm);padding:9px 12px;font-size:.85rem;border:1px solid var(--line);background:var(--surface-2)}
+.alert .ic{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.78rem;color:#fff}
+.alert.crit .ic{background:var(--bad)} .alert.warn .ic{background:var(--amber)} .alert.info .ic{background:var(--sky)}
+.alert b{display:block;font-size:.87rem}
+.alert span{color:var(--muted);font-size:.8rem}
+.side-stack{display:grid;gap:16px}
+
+/* Lower sections */
+.section{margin-top:26px}
+.section>h2{font-size:1.3rem;margin:0 0 4px}
+.section>.lede{color:var(--muted);margin:0 0 14px;max-width:820px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sky);border-radius:var(--radius-sm);padding:13px 15px;box-shadow:var(--shadow-sm)}
+.kpi.warn-k{border-top-color:var(--amber)} .kpi.bad-k{border-top-color:var(--bad)} .kpi.ok-k{border-top-color:var(--ok)}
+.kpi .k{font-size:.76rem;color:var(--faint);text-transform:uppercase;letter-spacing:.5px}
+.kpi .v{font-size:1.55rem;font-weight:800;line-height:1.2}
+.kpi .s{font-size:.78rem;color:var(--muted)}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:680px}
+th,td{padding:10px 13px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-size:.76rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+tr.row-sel td{background:var(--sky-soft)}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+.due-soon{color:var(--amber);font-weight:700}.due-now{color:var(--bad);font-weight:800}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.case-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm)}
+.case-card h3{margin:0 0 8px;font-size:1.02rem;color:var(--sky-strong)}
+.case-card p,.case-card li{color:var(--muted);font-size:.92rem}
+.case-card ul{margin:0;padding-inline-start:19px;display:grid;gap:5px}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:.84rem;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+
+@media (max-width:1180px){.tower{grid-template-columns:300px minmax(0,1fr)}.side-stack{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@media (max-width:820px){
+  .tower{grid-template-columns:minmax(0,1fr)}
+  .side-stack{grid-template-columns:minmax(0,1fr)}
+  .ship-list{max-height:420px}
+  .brand h1{font-size:1.15rem}
+  .wrap{padding:0 12px 44px}
+  table{min-width:600px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h13V6H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="19" r="1.8"/><circle cx="17.5" cy="19" r="1.8"/><path d="M2 3l4 3M6 3l-2 3" stroke="#fbbf24"/></svg>
+      </div>
+      <div>
+        <h1>Fleet<span class="pulse">Pulse</span></h1>
+        <p data-i18n="tagline">Fleet &amp; Shipment Control Tower</p>
+      </div>
+    </div>
+    <span class="badge" data-i18n="demoBadge">⚠ Portfolio Demo · Sample Data</span>
+    <span class="clock-chip"><span data-i18n="demoDay">Demo day</span>: <b id="demoDayLabel">—</b> · <span data-i18n="towerClock">Tower time</span> <b id="towerClock">09:15</b></span>
+    <div class="top-actions">
+      <button class="toggle-btn" id="langBtn" type="button">العربية</button>
+      <button class="toggle-btn" id="themeBtn" type="button">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== Control tower: queue / map+detail / fleet+alerts ===== -->
+  <div class="tower">
+    <section class="panel" aria-labelledby="queueTitle">
+      <div class="panel-h">
+        <h2 id="queueTitle" data-i18n="queueTitle">Shipment queue</h2>
+        <span class="sub" data-i18n="queueSub">Select a shipment to inspect its route</span>
+        <span class="count-chip" id="queueCount">—</span>
+      </div>
+      <div class="panel-b">
+        <div class="filters">
+          <input class="search" id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="Search ID, customer, hub…">
+          <div class="filter-row">
+            <select class="sel" id="statusFilter" aria-label="Status filter"></select>
+            <select class="sel" id="priorityFilter" aria-label="Priority filter"></select>
+          </div>
+        </div>
+        <div class="ship-list" id="shipList"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mapTitle">
+      <div class="panel-h">
+        <h2 id="mapTitle" data-i18n="mapTitle">Abstract route board</h2>
+        <span class="sub" data-i18n="mapSub">Illustrative nodes &amp; lines — not a real map, no GPS</span>
+      </div>
+      <div class="map-box" id="mapBox"></div>
+      <div class="map-note" data-i18n="mapNote">Routes are abstract diagrams drawn for this demo. Positions, distances and ETAs are sample estimates — nothing here is live tracking.</div>
+      <div class="panel-b" id="detailBox"></div>
+    </section>
+
+    <div class="side-stack">
+      <section class="panel" aria-labelledby="fleetTitle">
+        <div class="panel-h">
+          <h2 id="fleetTitle" data-i18n="fleetTitle">Vehicles &amp; drivers</h2>
+          <span class="count-chip" id="fleetCount">—</span>
+        </div>
+        <div class="panel-b"><div class="fleet-list" id="fleetList"></div></div>
+      </section>
+      <section class="panel" aria-labelledby="alertsTitle">
+        <div class="panel-h">
+          <h2 id="alertsTitle" data-i18n="alertsTitle">Tower alerts</h2>
+          <span class="count-chip" id="alertCount">—</span>
+        </div>
+        <div class="panel-b"><div class="alert-list" id="alertList"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== Daily schedule + computed indicators ===== -->
+  <section class="section" aria-labelledby="schedTitle">
+    <h2 id="schedTitle" data-i18n="schedTitle">Today's trip schedule &amp; indicators</h2>
+    <p class="lede" data-i18n="schedLede">Every number below is computed live from the sample shipments and fleet above — assign a vehicle or advance a shipment and this section updates with it.</p>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="table-wrap"><table id="schedTable"></table></div>
+  </section>
+
+  <!-- ===== Maintenance & compliance ===== -->
+  <section class="section" aria-labelledby="maintTitle">
+    <h2 id="maintTitle" data-i18n="maintTitle">Maintenance &amp; compliance watch</h2>
+    <p class="lede" data-i18n="maintLede">Upcoming service, inspection and licence dates for each unit, measured from the demo day. Anything due within 30 days is flagged.</p>
+    <div class="table-wrap"><table id="maintTable"></table></div>
+  </section>
+
+  <!-- ===== Case study ===== -->
+  <section class="section" aria-labelledby="caseTitle">
+    <h2 id="caseTitle" data-i18n="caseTitle">Case study</h2>
+    <p class="lede" data-i18n="caseLede">An honest description of what this demo is, what it proves, and what a production version would still need.</p>
+    <div class="case-grid">
+      <article class="case-card">
+        <h3 data-i18n="caseProblemT">The problem</h3>
+        <p data-i18n="caseProblem">Small and mid-size fleets often run dispatch from phone calls and spreadsheets: nobody sees at a glance which shipments are late, which vehicle can legally and physically take the next load, or which truck is due for service. Double-booking a driver or overloading a van is discovered after the mistake, not before.</p>
+      </article>
+      <article class="case-card">
+        <h3 data-i18n="caseSolutionT">The solution in this demo</h3>
+        <ul>
+          <li data-i18n="caseSol1">One control-tower screen: shipment queue, abstract route board, fleet status and alerts side by side.</li>
+          <li data-i18n="caseSol2">Assignment checks before dispatch — availability, remaining payload capacity and trip-window conflicts — with a clear reason for every rejection.</li>
+          <li data-i18n="caseSol3">Shipment lifecycle (start → advance → delay → delivered) that updates delays, alerts, schedule and indicators from the same data.</li>
+          <li data-i18n="caseSol4">Estimated distance and cost per trip, plus a maintenance/licence watch list.</li>
+          <li data-i18n="caseSol5">Full English/Arabic RTL interface and a saved light/dark theme.</li>
+        </ul>
+      </article>
+      <article class="case-card">
+        <h3 data-i18n="caseLimitsT">Production limits — read this</h3>
+        <ul>
+          <li data-i18n="caseLim1">All data is invented sample data in the browser. There are no real customers, vehicles, drivers or results.</li>
+          <li data-i18n="caseLim2">The route board is an abstract diagram. There is no GPS, no live tracking, no maps provider and no traffic data.</li>
+          <li data-i18n="caseLim3">Costs are a simple estimate formula, not a quote, invoice or payment. Nothing here takes payment.</li>
+          <li data-i18n="caseLim4">A production system would need a backend, accounts and roles, driver mobile app, real telematics/GPS, proof-of-delivery, notifications and audit history.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="footLeft">FleetPulse — portfolio demo built as a single self-contained HTML file. Sample data only.</span>
+    <span data-i18n="footRight">No real tracking · No real customers · No payments</span>
+  </footer>
+</main>
+<script>
+'use strict';
+/* ================= Sample data (invented for this demo) ================= */
+var DEMO_DAY = '2026-12-05';
+var HUBS = {
+  port:    {x:96,  y:302, en:'Portside Hub',   ar:'مركز الميناء'},
+  north:   {x:306, y:66,  en:'North Depot',    ar:'مستودع الشمال'},
+  airport: {x:538, y:92,  en:'Airport Cargo',  ar:'شحن المطار'},
+  east:    {x:556, y:298, en:'East Cross-dock',ar:'منصة الشرق'},
+  south:   {x:332, y:362, en:'South Terminal', ar:'محطة الجنوب'},
+  west:    {x:112, y:112, en:'West Yard',      ar:'ساحة الغرب'}
+};
+var UNITS = [
+  {id:'U1',plate:'TRK-101',type:{en:'Heavy truck',ar:'شاحنة ثقيلة'},driver:{en:'Omar Haddad',ar:'عمر حداد'},cap:6000,status:'available',fuel:78,maint:'2026-12-20',insp:'2027-03-14',lic:'2027-01-15',odo:184200,serviceKm:190000},
+  {id:'U2',plate:'TRK-102',type:{en:'Medium truck',ar:'شاحنة متوسطة'},driver:{en:'Sara Nasser',ar:'سارة ناصر'},cap:3500,status:'on_route',fuel:54,maint:'2026-12-09',insp:'2027-02-02',lic:'2026-12-28',odo:142750,serviceKm:145000},
+  {id:'U3',plate:'VAN-201',type:{en:'Cargo van',ar:'فان شحن'},driver:{en:'Karim Adel',ar:'كريم عادل'},cap:900,status:'available',fuel:22,maint:'2027-01-10',insp:'2026-12-18',lic:'2027-05-20',odo:98400,serviceKm:100000},
+  {id:'U4',plate:'TRK-103',type:{en:'Heavy truck',ar:'شاحنة ثقيلة'},driver:{en:'Lina Mansour',ar:'لينا منصور'},cap:5000,status:'maintenance',fuel:65,maint:'2026-12-04',insp:'2027-01-25',lic:'2027-02-11',odo:210300,serviceKm:210000},
+  {id:'U5',plate:'VAN-202',type:{en:'Cargo van',ar:'فان شحن'},driver:{en:'Youssef Salem',ar:'يوسف سالم'},cap:1200,status:'on_route',fuel:88,maint:'2027-01-22',insp:'2027-04-08',lic:'2027-06-30',odo:76150,serviceKm:80000},
+  {id:'U6',plate:'TRK-104',type:{en:'Heavy truck',ar:'شاحنة ثقيلة'},driver:{en:'Mona Khalil',ar:'منى خليل'},cap:7000,status:'on_route',fuel:41,maint:'2026-12-27',insp:'2027-03-19',lic:'2026-12-20',odo:167900,serviceKm:170000},
+  {id:'U7',plate:'VAN-203',type:{en:'Cargo van',ar:'فان شحن'},driver:{en:'Tarek Aziz',ar:'طارق عزيز'},cap:1000,status:'off_duty',fuel:73,maint:'2027-02-05',insp:'2027-05-12',lic:'2027-03-03',odo:64300,serviceKm:70000},
+  {id:'U8',plate:'TRK-105',type:{en:'Medium truck',ar:'شاحنة متوسطة'},driver:{en:'Hana Farouk',ar:'هنا فاروق'},cap:4500,status:'on_route',fuel:60,maint:'2027-01-05',insp:'2027-02-16',lic:'2027-04-22',odo:128600,serviceKm:130000}
+];
+function S(id,cEn,cAr,from,to,weight,pallets,priority,status,start,end,dist,unit,progress,delay){
+  return {id:id,customer:{en:cEn,ar:cAr},from:from,to:to,weight:weight,pallets:pallets,priority:priority,status:status,start:start,end:end,dist:dist,unit:unit,progress:progress,delay:delay};
+}
+var SHIPMENTS = [
+  S('FP-2401','Northgate Retail (sample)','متاجر البوابة الشمالية (تجريبي)','north','east',1800,6,'high','scheduled',9,11,84,null,0,0),
+  S('FP-2402','Harbour Foods (sample)','أغذية الميناء (تجريبي)','port','south',2600,9,'normal','in_transit',7.5,10.5,96,'U2',62,0),
+  S('FP-2403','Skyline Electronics (sample)','إلكترونيات سكاي لاين (تجريبي)','airport','north',950,4,'high','delayed',6,8.5,118,'U6',78,45),
+  S('FP-2404','Westside Pharmacy (sample)','صيدليات الغرب (تجريبي)','west','port',700,3,'normal','delivered',5.5,7,58,'U5',100,0),
+  S('FP-2405','AeroParts Co. (sample)','قطع الطيران (تجريبي)','port','airport',4200,14,'urgent','scheduled',10,12,132,null,0,0),
+  S('FP-2406','EastMart Stores (sample)','متاجر الشرق (تجريبي)','east','south',640,2,'normal','scheduled',13,15,74,null,0,0),
+  S('FP-2407','Southline Textiles (sample)','منسوجات الجنوب (تجريبي)','south','west',1500,5,'normal','in_transit',8,11.5,104,'U8',45,0),
+  S('FP-2408','Northgate Retail (sample)','متاجر البوابة الشمالية (تجريبي)','north','west',2300,8,'normal','delivered',4.5,6.5,88,'U1',100,20),
+  S('FP-2409','CrossDock Logistics (sample)','لوجستيات العبور (تجريبي)','west','east',2100,7,'normal','scheduled',11,14,146,'U1',0,0),
+  S('FP-2410','Skyline Electronics (sample)','إلكترونيات سكاي لاين (تجريبي)','south','airport',480,2,'low','scheduled',15,17,92,null,0,0),
+  S('FP-2411','EastMart Stores (sample)','متاجر الشرق (تجريبي)','east','north',980,4,'high','delayed',7,9.5,110,'U5',55,30),
+  S('FP-2412','AeroParts Co. (sample)','قطع الطيران (تجريبي)','airport','east',3200,11,'normal','delivered',3,5,66,'U8',100,0),
+  S('FP-2413','Harbour Foods (sample)','أغذية الميناء (تجريبي)','north','port',2900,10,'high','scheduled',12.5,15.5,121,'U8',0,0),
+  S('FP-2414','Southline Textiles (sample)','منسوجات الجنوب (تجريبي)','west','south',1100,4,'normal','scheduled',16,18,79,null,0,0)
+];
+
+/* ================= i18n ================= */
+var I18N = {
+en:{tagline:'Fleet & Shipment Control Tower',demoBadge:'⚠ Portfolio Demo · Sample Data',demoDay:'Demo day',towerClock:'Tower time',
+queueTitle:'Shipment queue',queueSub:'Select a shipment to inspect its route',searchPh:'Search ID, customer, hub…',
+mapTitle:'Abstract route board',mapSub:'Illustrative nodes & lines — not a real map, no GPS',
+mapNote:'Routes are abstract diagrams drawn for this demo. Positions, distances and ETAs are sample estimates — nothing here is live tracking.',
+fleetTitle:'Vehicles & drivers',alertsTitle:'Tower alerts',
+schedTitle:"Today's trip schedule & indicators",schedLede:'Every number below is computed live from the sample shipments and fleet above — assign a vehicle or advance a shipment and this section updates with it.',
+maintTitle:'Maintenance & compliance watch',maintLede:'Upcoming service, inspection and licence dates for each unit, measured from the demo day. Anything due within 30 days is flagged.',
+caseTitle:'Case study',caseLede:'An honest description of what this demo is, what it proves, and what a production version would still need.',
+caseProblemT:'The problem',caseProblem:'Small and mid-size fleets often run dispatch from phone calls and spreadsheets: nobody sees at a glance which shipments are late, which vehicle can legally and physically take the next load, or which truck is due for service. Double-booking a driver or overloading a van is discovered after the mistake, not before.',
+caseSolutionT:'The solution in this demo',
+caseSol1:'One control-tower screen: shipment queue, abstract route board, fleet status and alerts side by side.',
+caseSol2:'Assignment checks before dispatch — availability, remaining payload capacity and trip-window conflicts — with a clear reason for every rejection.',
+caseSol3:'Shipment lifecycle (start → advance → delay → delivered) that updates delays, alerts, schedule and indicators from the same data.',
+caseSol4:'Estimated distance and cost per trip, plus a maintenance/licence watch list.',
+caseSol5:'Full English/Arabic RTL interface and a saved light/dark theme.',
+caseLimitsT:'Production limits — read this',
+caseLim1:'All data is invented sample data in the browser. There are no real customers, vehicles, drivers or results.',
+caseLim2:'The route board is an abstract diagram. There is no GPS, no live tracking, no maps provider and no traffic data.',
+caseLim3:'Costs are a simple estimate formula, not a quote, invoice or payment. Nothing here takes payment.',
+caseLim4:'A production system would need a backend, accounts and roles, driver mobile app, real telematics/GPS, proof-of-delivery, notifications and audit history.',
+footLeft:'FleetPulse — portfolio demo built as a single self-contained HTML file. Sample data only.',
+footRight:'No real tracking · No real customers · No payments',
+allStatuses:'All statuses',allPriorities:'All priorities',
+scheduled:'Scheduled',in_transit:'In transit',delayed:'Delayed',delivered:'Delivered',
+urgent:'Urgent',high:'High',normal:'Normal',low:'Low',
+available:'Available',on_route:'On route',maintenance:'In maintenance',off_duty:'Off duty',
+kg:'kg',pallets:'pallets',unassigned:'Unassigned',noResults:'No shipments match the current search and filters.',
+window:'Window',weight:'Weight',distance:'Est. distance',estCost:'Est. trip cost',assignedUnit:'Vehicle / driver',
+customer:'Customer',route:'Route',delayBy:'Delayed by',min:'min',progress:'Route progress (illustrative)',
+startTrip:'▶ Start trip',advance:'Advance +25%',reportDelay:'Report delay +30 min',markDelivered:'✓ Mark delivered',
+assignTitle:'Assign vehicle & driver',assignHint:'Checks run before dispatch: availability, remaining payload capacity, and trip-window conflicts with the unit’s other trips.',
+assignBtn:'Assign',remaining:'remaining',
+msgAssigned:'Assigned {ship} to {plate} ({driver}). The schedule and indicators below have been updated.',
+msgRejected:'Assignment rejected — fix the following:',
+rMaint:'{plate} is in maintenance and cannot take trips.',rOff:'{plate} is off duty today.',
+rCapacity:'Not enough payload capacity: shipment weighs {w} kg but {plate} has only {r} kg remaining (capacity {c} kg minus committed loads).',
+rConflict:'Trip conflict: {plate} already runs {other} during {win}, which overlaps this window {win2}.',
+rNotScheduled:'Only scheduled shipments can be (re)assigned.',
+msgStarted:'{ship} is now in transit with {plate}.',msgAdvanced:'{ship} progress updated to {p}%.',
+msgDelayed:'Delay reported: {ship} is now {d} min late and flagged in alerts.',msgDelivered:'{ship} marked delivered. {plate} is free for its next trip.',
+needAssign:'Assign a vehicle before starting this trip.',
+alertDelayed:'Shipment {ship} is delayed',alertDelayedS:'{route} · {d} min late · {plate}',
+alertUnassigned:'{ship} has no vehicle yet',alertUnassignedS:'{prio} priority · window {win} · {w} kg',
+alertMaintNow:'{plate} is in maintenance',alertMaintNowS:'{driver} · service due {date}',
+alertMaintSoon:'{plate} service due in {d} days',alertMaintSoonS:'{driver} · {date}',
+alertInsp:'{plate} inspection due in {d} days',alertLic:'{plate} driver licence expires in {d} days',
+alertFuel:'{plate} fuel is low ({f}%)',alertFuelS:'{driver} · refuel before next dispatch',
+noAlerts:'No active alerts. The tower is calm.',
+kShipments:'Shipments today',kShipmentsS:'across {h} sample hubs',kDelivered:'Delivered',kDeliveredS:'{p}% of today · {o}% on time',
+kDelayed:'Delayed now',kDelayedS:'flagged in tower alerts',kUnassigned:'Awaiting vehicle',kUnassignedS:'scheduled, not yet assigned',
+kFleet:'Fleet available',kFleetS:'of {n} units ready now',kCost:'Total est. trip cost',kCostS:'estimate formula, not a quote',
+kDist:'Total est. distance',kDistS:'sum of sample trip distances',
+thWindow:'Window',thShipment:'Shipment',thRoute:'Route',thUnit:'Vehicle / driver',thStatus:'Status',thDist:'Distance',thCost:'Est. cost',
+thFuel:'Fuel',thMaint:'Next maintenance',thInsp:'Inspection',thLic:'Driver licence',thOdo:'Odometer / next service',
+inDays:'in {d} d',overdue:'{d} d overdue',today:'today',km:'km',costFormula:'Estimate = $45 base + $1.85/km + $0.012/kg (urgent ×1.25, high ×1.10).'},
+ar:{tagline:'برج تحكم الأسطول والشحنات',demoBadge:'⚠ عرض بورتوفوليو · بيانات تجريبية',demoDay:'يوم العرض',towerClock:'وقت البرج',
+queueTitle:'قائمة الشحنات',queueSub:'اختر شحنة لفحص مسارها',searchPh:'ابحث برقم الشحنة أو العميل أو المركز…',
+mapTitle:'لوحة المسارات المجردة',mapSub:'نقاط وخطوط توضيحية — ليست خريطة حقيقية، ولا يوجد GPS',
+mapNote:'المسارات رسوم مجردة مرسومة لهذا العرض. المواقع والمسافات وأوقات الوصول تقديرات تجريبية — لا يوجد هنا أي تتبع مباشر.',
+fleetTitle:'المركبات والسائقون',alertsTitle:'تنبيهات البرج',
+schedTitle:'جدول رحلات اليوم والمؤشرات',schedLede:'كل رقم بالأسفل محسوب مباشرة من الشحنات والأسطول التجريبي بالأعلى — عيّن مركبة أو قدّم حالة شحنة وسيتحدث هذا القسم معها.',
+maintTitle:'متابعة الصيانة والامتثال',maintLede:'مواعيد الصيانة والفحص والرخص القادمة لكل مركبة، محسوبة من يوم العرض. أي موعد خلال 30 يومًا يتم تمييزه.',
+caseTitle:'دراسة الحالة',caseLede:'وصف صادق لما هو هذا العرض، وما يثبته، وما سيحتاجه إصدار إنتاجي حقيقي.',
+caseProblemT:'المشكلة',caseProblem:'الأساطيل الصغيرة والمتوسطة تدير التشغيل غالبًا بالمكالمات والجداول: لا أحد يرى في لمحة أي الشحنات متأخرة، وأي مركبة تستطيع قانونيًا وفعليًا حمل الشحنة التالية، وأي شاحنة حان موعد صيانتها. حجز السائق مرتين أو تحميل الفان فوق طاقته يُكتشف بعد الخطأ لا قبله.',
+caseSolutionT:'الحل في هذا العرض',
+caseSol1:'شاشة برج تحكم واحدة: قائمة الشحنات ولوحة المسارات المجردة وحالة الأسطول والتنبيهات جنبًا إلى جنب.',
+caseSol2:'فحوص تعيين قبل التشغيل — التوفر وسعة الحمولة المتبقية وتعارض مواعيد الرحلات — مع سبب واضح لكل رفض.',
+caseSol3:'دورة حياة الشحنة (بدء ← تقدم ← تأخير ← تسليم) تحدّث التأخيرات والتنبيهات والجدول والمؤشرات من نفس البيانات.',
+caseSol4:'مسافة وتكلفة تقديرية لكل رحلة، وقائمة متابعة للصيانة والرخص.',
+caseSol5:'واجهة كاملة بالإنجليزية والعربية RTL ووضع نهاري/مظلم محفوظ.',
+caseLimitsT:'حدود الإنتاج — اقرأ هذا',
+caseLim1:'كل البيانات مخترعة وتجريبية داخل المتصفح. لا يوجد عملاء أو مركبات أو سائقون أو نتائج حقيقية.',
+caseLim2:'لوحة المسارات رسم مجرد. لا يوجد GPS ولا تتبع مباشر ولا مزود خرائط ولا بيانات مرور.',
+caseLim3:'التكاليف معادلة تقدير بسيطة، ليست عرض سعر ولا فاتورة ولا دفعًا. لا شيء هنا يستقبل مدفوعات.',
+caseLim4:'النظام الإنتاجي يحتاج خادمًا خلفيًا وحسابات وصلاحيات وتطبيق سائق وتتبعًا حقيقيًا وإثبات تسليم وإشعارات وسجل تدقيق.',
+footLeft:'FleetPulse — عرض بورتوفوليو مبني كملف HTML واحد مستقل. بيانات تجريبية فقط.',
+footRight:'لا تتبع حقيقي · لا عملاء حقيقيون · لا مدفوعات',
+allStatuses:'كل الحالات',allPriorities:'كل الأولويات',
+scheduled:'مجدولة',in_transit:'قيد النقل',delayed:'متأخرة',delivered:'تم التسليم',
+urgent:'عاجلة',high:'عالية',normal:'عادية',low:'منخفضة',
+available:'متاحة',on_route:'في رحلة',maintenance:'في الصيانة',off_duty:'خارج الخدمة',
+kg:'كجم',pallets:'طبلية',unassigned:'غير معيّنة',noResults:'لا توجد شحنات مطابقة للبحث والفلاتر الحالية.',
+window:'الموعد',weight:'الوزن',distance:'المسافة التقديرية',estCost:'تكلفة الرحلة التقديرية',assignedUnit:'المركبة / السائق',
+customer:'العميل',route:'المسار',delayBy:'متأخرة بمقدار',min:'دقيقة',progress:'تقدم المسار (توضيحي)',
+startTrip:'▶ بدء الرحلة',advance:'تقدم +25%',reportDelay:'تسجيل تأخير +30 دقيقة',markDelivered:'✓ تأكيد التسليم',
+assignTitle:'تعيين مركبة وسائق',assignHint:'تُجرى الفحوص قبل التشغيل: التوفر، وسعة الحمولة المتبقية، وتعارض مواعيد الرحلات مع رحلات المركبة الأخرى.',
+assignBtn:'تعيين',remaining:'متبقي',
+msgAssigned:'تم تعيين {ship} إلى {plate} ({driver}). تم تحديث الجدول والمؤشرات بالأسفل.',
+msgRejected:'تم رفض التعيين — عالج ما يلي:',
+rMaint:'{plate} في الصيانة ولا تستطيع تنفيذ رحلات.',rOff:'{plate} خارج الخدمة اليوم.',
+rCapacity:'سعة الحمولة غير كافية: وزن الشحنة {w} كجم بينما المتبقي في {plate} هو {r} كجم فقط (السعة {c} كجم ناقص الحمولات الملتزم بها).',
+rConflict:'تعارض رحلات: {plate} تنفذ بالفعل {other} خلال {win}، وهو ما يتداخل مع موعد هذه الشحنة {win2}.',
+rNotScheduled:'يمكن تعيين الشحنات المجدولة فقط.',
+msgStarted:'أصبحت {ship} قيد النقل مع {plate}.',msgAdvanced:'تم تحديث تقدم {ship} إلى {p}%.',
+msgDelayed:'تم تسجيل التأخير: {ship} متأخرة الآن {d} دقيقة ومميزة في التنبيهات.',msgDelivered:'تم تأكيد تسليم {ship}. أصبحت {plate} جاهزة لرحلتها التالية.',
+needAssign:'عيّن مركبة قبل بدء هذه الرحلة.',
+alertDelayed:'الشحنة {ship} متأخرة',alertDelayedS:'{route} · متأخرة {d} دقيقة · {plate}',
+alertUnassigned:'{ship} بلا مركبة بعد',alertUnassignedS:'أولوية {prio} · الموعد {win} · {w} كجم',
+alertMaintNow:'{plate} في الصيانة',alertMaintNowS:'{driver} · الصيانة مستحقة {date}',
+alertMaintSoon:'صيانة {plate} بعد {d} أيام',alertMaintSoonS:'{driver} · {date}',
+alertInsp:'فحص {plate} بعد {d} أيام',alertLic:'رخصة سائق {plate} تنتهي بعد {d} أيام',
+alertFuel:'وقود {plate} منخفض ({f}%)',alertFuelS:'{driver} · أعد التزود قبل التشغيل التالي',
+noAlerts:'لا تنبيهات نشطة. البرج هادئ.',
+kShipments:'شحنات اليوم',kShipmentsS:'عبر {h} مراكز تجريبية',kDelivered:'تم تسليمها',kDeliveredS:'{p}% من اليوم · {o}% في الموعد',
+kDelayed:'متأخرة الآن',kDelayedS:'مميزة في تنبيهات البرج',kUnassigned:'بانتظار مركبة',kUnassignedS:'مجدولة وغير معيّنة بعد',
+kFleet:'الأسطول المتاح',kFleetS:'من {n} مركبات جاهزة الآن',kCost:'إجمالي تكلفة الرحلات التقديرية',kCostS:'معادلة تقدير، ليست عرض سعر',
+kDist:'إجمالي المسافة التقديرية',kDistS:'مجموع مسافات الرحلات التجريبية',
+thWindow:'الموعد',thShipment:'الشحنة',thRoute:'المسار',thUnit:'المركبة / السائق',thStatus:'الحالة',thDist:'المسافة',thCost:'التكلفة التقديرية',
+thFuel:'الوقود',thMaint:'الصيانة القادمة',thInsp:'الفحص',thLic:'رخصة السائق',thOdo:'العداد / الصيانة القادمة',
+inDays:'بعد {d} يوم',overdue:'متأخرة {d} يوم',today:'اليوم',km:'كم',costFormula:'التقدير = 45$ أساسي + 1.85$/كم + 0.012$/كجم (العاجلة ×1.25، العالية ×1.10).'}
+};
+
+/* ================= State & helpers ================= */
+var lang = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
+var selectedId = 'FP-2401';
+var lastMsg = null; /* {type:'ok'|'err', title:string, items:[string]} — stored as keys+params for re-localisation */
+function t(key, params){
+  var s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if(params) Object.keys(params).forEach(function(k){ s = s.split('{'+k+'}').join(params[k]); });
+  return s;
+}
+function loc(obj){ return obj[lang] || obj.en; }
+function fmt(n){ return Number(n).toLocaleString(lang==='ar' ? 'ar-EG-u-nu-latn' : 'en-US'); }
+function money(n){ return '$' + fmt(n); }
+function timeFmt(h){ var hh=Math.floor(h), mm=Math.round((h-hh)*60); if(mm===60){hh++;mm=0;} return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm; }
+function winFmt(s){ return timeFmt(s.start)+'–'+timeFmt(s.end); }
+function dateFmt(iso){ var d=new Date(iso+'T00:00:00Z'); return d.toLocaleDateString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); }
+function daysUntil(iso){ return Math.round((new Date(iso+'T00:00:00Z') - new Date(DEMO_DAY+'T00:00:00Z'))/86400000); }
+function unitById(id){ return UNITS.filter(function(u){return u.id===id;})[0] || null; }
+function shipById(id){ return SHIPMENTS.filter(function(s){return s.id===id;})[0] || null; }
+function estCost(s){
+  var mult = s.priority==='urgent' ? 1.25 : (s.priority==='high' ? 1.10 : 1);
+  return Math.round((45 + s.dist*1.85 + s.weight*0.012) * mult);
+}
+function committedKg(unitId, excludeShipId){
+  return SHIPMENTS.reduce(function(sum,s){
+    return sum + (s.unit===unitId && s.status!=='delivered' && s.id!==excludeShipId ? s.weight : 0);
+  },0);
+}
+function remainingKg(unit, excludeShipId){ return unit.cap - committedKg(unit.id, excludeShipId); }
+function routeLabel(s){ return loc(HUBS[s.from]) + ' → ' + loc(HUBS[s.to]); }
+function statusPill(st){ return '<span class="pill '+st+'">'+t(st)+'</span>'; }
+function prioPill(p){ return '<span class="pill '+p+'">'+t(p)+'</span>'; }
+function unitStatusPill(u){
+  var cls = u.status==='available' ? 'avail' : u.status==='on_route' ? 'busy' : u.status==='maintenance' ? 'maint' : 'off';
+  return '<span class="pill '+cls+'">'+t(u.status)+'</span>';
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+/* Assignment checks: returns list of {key, params} violations (empty = OK). */
+function checkAssignment(ship, unit){
+  var reasons = [];
+  if(ship.status !== 'scheduled') reasons.push({key:'rNotScheduled',params:{}});
+  if(unit.status === 'maintenance') reasons.push({key:'rMaint',params:{plate:unit.plate}});
+  if(unit.status === 'off_duty') reasons.push({key:'rOff',params:{plate:unit.plate}});
+  var rem = remainingKg(unit, ship.id);
+  if(ship.weight > rem) reasons.push({key:'rCapacity',params:{w:fmt(ship.weight),plate:unit.plate,r:fmt(Math.max(rem,0)),c:fmt(unit.cap)}});
+  SHIPMENTS.forEach(function(other){
+    if(other.id!==ship.id && other.unit===unit.id && other.status!=='delivered' &&
+       ship.start < other.end && other.start < ship.end){
+      reasons.push({key:'rConflict',params:{plate:unit.plate,other:other.id,win:winFmt(other),win2:winFmt(ship)}});
+    }
+  });
+  return reasons;
+}
+
+/* ================= Rendering ================= */
+function filteredShipments(){
+  var q = document.getElementById('searchInput').value.trim().toLowerCase();
+  var st = document.getElementById('statusFilter').value;
+  var pr = document.getElementById('priorityFilter').value;
+  return SHIPMENTS.filter(function(s){
+    if(st && s.status!==st) return false;
+    if(pr && s.priority!==pr) return false;
+    if(q){
+      var hay = (s.id+' '+s.customer.en+' '+s.customer.ar+' '+HUBS[s.from].en+' '+HUBS[s.to].en+' '+HUBS[s.from].ar+' '+HUBS[s.to].ar).toLowerCase();
+      if(hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    var order={delayed:0,in_transit:1,scheduled:2,delivered:3};
+    return order[a.status]-order[b.status] || a.start-b.start;
+  });
+}
+
+function renderQueue(){
+  var list = filteredShipments();
+  document.getElementById('queueCount').textContent = fmt(list.length) + ' / ' + fmt(SHIPMENTS.length);
+  var box = document.getElementById('shipList');
+  if(!list.length){ box.innerHTML = '<div class="empty">'+t('noResults')+'</div>'; return; }
+  box.innerHTML = list.map(function(s){
+    var u = s.unit ? unitById(s.unit) : null;
+    return '<button type="button" class="ship-card st-'+s.status+(s.id===selectedId?' selected':'')+'" data-ship="'+s.id+'">'
+      + '<span class="ship-top"><span class="ship-id">'+s.id+'</span>'+statusPill(s.status)+prioPill(s.priority)+'</span>'
+      + '<span class="ship-route">'+esc(routeLabel(s))+'</span>'
+      + '<span class="ship-meta"><span>🕐 '+winFmt(s)+'</span><span>⚖ '+fmt(s.weight)+' '+t('kg')+'</span><span>🚚 '+(u?u.plate:t('unassigned'))+'</span>'
+      + (s.delay?'<span style="color:var(--bad);font-weight:700">⏰ +'+fmt(s.delay)+' '+t('min')+'</span>':'')
+      + '</span></button>';
+  }).join('');
+}
+
+function curveFor(s){
+  var a=HUBS[s.from], b=HUBS[s.to];
+  var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+  var dx=b.x-a.x, dy=b.y-a.y, len=Math.sqrt(dx*dx+dy*dy)||1;
+  var bend = ((parseInt(s.id.slice(3),10)%5)-2)*16;
+  var cx=mx - dy/len*bend, cy=my + dx/len*bend;
+  return {a:a,b:b,cx:cx,cy:cy};
+}
+function bezierPoint(c,tt){
+  var u=1-tt;
+  return {x:u*u*c.a.x + 2*u*tt*c.cx + tt*tt*c.b.x, y:u*u*c.a.y + 2*u*tt*c.cy + tt*tt*c.b.y};
+}
+function renderMap(){
+  var sel = shipById(selectedId);
+  var grid='';
+  for(var x=40;x<640;x+=40) grid+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="420" stroke="var(--map-grid)" stroke-width="1"/>';
+  for(var y=40;y<420;y+=40) grid+='<line x1="0" y1="'+y+'" x2="640" y2="'+y+'" stroke="var(--map-grid)" stroke-width="1"/>';
+  var routes = SHIPMENTS.filter(function(s){ return s.status!=='delivered' || s.id===selectedId; }).map(function(s){
+    var c=curveFor(s);
+    var cls='route-line'+(s.id===selectedId?' active':'')+(s.status==='delayed'?' delayed-line':'');
+    return '<path class="'+cls+'" data-ship="'+s.id+'" d="M'+c.a.x+' '+c.a.y+' Q'+c.cx.toFixed(1)+' '+c.cy.toFixed(1)+' '+c.b.x+' '+c.b.y+'"><title>'+s.id+'</title></path>';
+  }).join('');
+  var hubs = Object.keys(HUBS).map(function(k){
+    var h=HUBS[k];
+    var anchor = h.x<160 ? 'start' : h.x>480 ? 'end' : 'middle';
+    var lx = anchor==='start' ? h.x-6 : anchor==='end' ? h.x+6 : h.x;
+    return '<circle class="hub-dot" cx="'+h.x+'" cy="'+h.y+'" r="7"/>'
+      + '<text class="hub-label" x="'+lx+'" y="'+(h.y-14)+'" text-anchor="'+anchor+'">'+esc(loc(h))+'</text>';
+  }).join('');
+  var marker='';
+  if(sel){
+    var c=curveFor(sel);
+    marker = '<circle cx="'+c.a.x+'" cy="'+c.a.y+'" r="12" fill="none" stroke="var(--ok)" stroke-width="3"/>'
+      + '<circle cx="'+c.b.x+'" cy="'+c.b.y+'" r="12" fill="none" stroke="var(--bad)" stroke-width="3"/>';
+    if(sel.status==='in_transit' || sel.status==='delayed'){
+      var p=bezierPoint(c, sel.progress/100);
+      marker += '<circle class="truck-marker" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="8"/>'
+        + '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-14).toFixed(1)+'" text-anchor="middle" font-size="15">🚚</text>';
+    }
+  }
+  document.getElementById('mapBox').innerHTML =
+    '<svg viewBox="0 0 640 420" role="img" aria-label="'+esc(t('mapTitle'))+'">'+grid+routes+hubs+marker+'</svg>';
+}
+
+function renderDetail(){
+  var s = shipById(selectedId);
+  var box = document.getElementById('detailBox');
+  if(!s){ box.innerHTML=''; return; }
+  var u = s.unit ? unitById(s.unit) : null;
+  var progCls = s.status==='delivered' ? 'done' : s.status==='delayed' ? 'delayed' : '';
+  var html = '<div class="ship-top"><span class="ship-id" style="font-size:1.15rem">'+s.id+'</span>'
+    + statusPill(s.status)+prioPill(s.priority)
+    + (s.delay && s.status!=='delivered' ? '<span class="pill delayed">⏰ '+t('delayBy')+' '+fmt(s.delay)+' '+t('min')+'</span>' : '')
+    + '</div>'
+    + '<div class="detail-grid">'
+    + fact(t('customer'), esc(loc(s.customer)))
+    + fact(t('route'), esc(routeLabel(s)))
+    + fact(t('window'), winFmt(s))
+    + fact(t('weight'), fmt(s.weight)+' '+t('kg')+' · '+fmt(s.pallets)+' '+t('pallets'))
+    + fact(t('distance'), fmt(s.dist)+' '+t('km'))
+    + fact(t('estCost'), money(estCost(s)))
+    + fact(t('assignedUnit'), u ? u.plate+' · '+esc(loc(u.driver)) : t('unassigned'))
+    + '</div>'
+    + '<div style="font-size:.8rem;color:var(--muted)">'+t('progress')+': <b>'+fmt(s.progress)+'%</b></div>'
+    + '<div class="progress '+progCls+'"><div style="width:'+s.progress+'%"></div></div>'
+    + '<div style="font-size:.76rem;color:var(--faint)">'+t('costFormula')+'</div>';
+
+  /* Lifecycle actions */
+  var actions='';
+  if(s.status==='scheduled'){
+    actions += '<button type="button" class="btn primary" id="actStart" '+(u?'':'disabled title="'+esc(t('needAssign'))+'"')+'>'+t('startTrip')+'</button>';
+    if(!u) actions += '<span style="font-size:.82rem;color:var(--amber);align-self:center">'+t('needAssign')+'</span>';
+  }
+  if(s.status==='in_transit' || s.status==='delayed'){
+    actions += '<button type="button" class="btn" id="actAdvance">'+t('advance')+'</button>'
+      + '<button type="button" class="btn warn-btn" id="actDelay">'+t('reportDelay')+'</button>'
+      + '<button type="button" class="btn primary" id="actDeliver">'+t('markDelivered')+'</button>';
+  }
+  if(actions) html += '<div class="btn-row">'+actions+'</div>';
+
+  /* Assignment panel (scheduled only) */
+  if(s.status==='scheduled'){
+    var opts = UNITS.map(function(unit){
+      var rem = remainingKg(unit, s.id);
+      return '<option value="'+unit.id+'"'+(s.unit===unit.id?' selected':'')+'>'
+        + unit.plate+' — '+esc(loc(unit.driver))+' · '+t(unit.status)+' · '+fmt(Math.max(rem,0))+' '+t('kg')+' '+t('remaining')
+        + '</option>';
+    }).join('');
+    html += '<div class="assign-box"><h3>'+t('assignTitle')+'</h3><p>'+t('assignHint')+'</p>'
+      + '<div class="assign-row"><select class="sel" id="assignSelect" aria-label="'+esc(t('assignTitle'))+'">'+opts+'</select>'
+      + '<button type="button" class="btn primary" id="assignBtn">'+t('assignBtn')+'</button></div>'
+      + msgHtml() + '</div>';
+  } else {
+    html += msgHtml();
+  }
+  box.innerHTML = html;
+
+  var ab=document.getElementById('assignBtn');
+  if(ab) ab.addEventListener('click', function(){
+    var unit = unitById(document.getElementById('assignSelect').value);
+    var reasons = checkAssignment(s, unit);
+    if(reasons.length){
+      lastMsg = {type:'err', titleKey:'msgRejected', items:reasons};
+    } else {
+      s.unit = unit.id;
+      lastMsg = {type:'ok', titleKey:'msgAssigned', params:{ship:s.id,plate:unit.plate,driver:loc(unit.driver)}, items:[]};
+    }
+    renderAll();
+  });
+  bindAction('actStart', function(){
+    s.status='in_transit'; s.progress=Math.max(s.progress,5);
+    if(u) u.status='on_route';
+    lastMsg={type:'ok',titleKey:'msgStarted',params:{ship:s.id,plate:u?u.plate:''},items:[]};
+  });
+  bindAction('actAdvance', function(){
+    s.progress=Math.min(100, s.progress+25);
+    if(s.progress>=100){ deliver(s); }
+    else lastMsg={type:'ok',titleKey:'msgAdvanced',params:{ship:s.id,p:fmt(s.progress)},items:[]};
+  });
+  bindAction('actDelay', function(){
+    s.delay+=30; s.status='delayed';
+    lastMsg={type:'err',titleKey:'msgDelayed',params:{ship:s.id,d:fmt(s.delay)},items:[]};
+  });
+  bindAction('actDeliver', function(){ deliver(s); });
+  function deliver(ship){
+    ship.status='delivered'; ship.progress=100;
+    var unit = ship.unit ? unitById(ship.unit) : null;
+    if(unit && unit.status==='on_route'){
+      var stillOut = SHIPMENTS.some(function(o){ return o.unit===unit.id && (o.status==='in_transit'||o.status==='delayed'); });
+      if(!stillOut) unit.status='available';
+    }
+    lastMsg={type:'ok',titleKey:'msgDelivered',params:{ship:ship.id,plate:unit?unit.plate:''},items:[]};
+  }
+  function bindAction(id, fn){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('click', function(){ fn(); renderAll(); });
+  }
+}
+function fact(k,v){ return '<div class="fact"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'; }
+function msgHtml(){
+  if(!lastMsg) return '';
+  var items = (lastMsg.items||[]).map(function(r){ return '<li>'+esc(t(r.key,r.params))+'</li>'; }).join('');
+  return '<div class="msg show '+(lastMsg.type==='err'?'err':'okm')+'" role="status"><b>'+esc(t(lastMsg.titleKey,lastMsg.params))+'</b>'
+    + (items?'<ul>'+items+'</ul>':'')+'</div>';
+}
+
+function renderFleet(){
+  document.getElementById('fleetCount').textContent = fmt(UNITS.length);
+  document.getElementById('fleetList').innerHTML = UNITS.map(function(u){
+    var rem = remainingKg(u, null);
+    var usedPct = Math.min(100, Math.round(committedKg(u.id,null)/u.cap*100));
+    return '<div class="unit-card"><div class="unit-top"><span class="unit-id">'+u.plate+'</span>'+unitStatusPill(u)
+      + '<span class="unit-sub">'+esc(loc(u.type))+'</span></div>'
+      + '<div class="unit-sub">👤 '+esc(loc(u.driver))+'</div>'
+      + '<div class="unit-meta"><span>⚖ '+fmt(rem)+' / '+fmt(u.cap)+' '+t('kg')+' '+t('remaining')+'</span>'
+      + '<span>⛽ '+fmt(u.fuel)+'%</span><span>🔧 '+dateFmt(u.maint)+'</span></div>'
+      + '<div class="meter'+(u.fuel<25?' low':'')+'" title="'+t('thFuel')+'"><div style="width:'+u.fuel+'%"></div></div>'
+      + '<div class="unit-meta"><span>'+t('weight')+': '+fmt(usedPct)+'%</span></div></div>';
+  }).join('');
+}
+
+function computeAlerts(){
+  var alerts=[];
+  SHIPMENTS.forEach(function(s){
+    if(s.status==='delayed'){
+      var u=s.unit?unitById(s.unit):null;
+      alerts.push({level:'crit',icon:'!',title:t('alertDelayed',{ship:s.id}),
+        sub:t('alertDelayedS',{route:routeLabel(s),d:fmt(s.delay),plate:u?u.plate:t('unassigned')})});
+    }
+    if(s.status==='scheduled' && !s.unit && (s.priority==='high'||s.priority==='urgent')){
+      alerts.push({level:'warn',icon:'?',title:t('alertUnassigned',{ship:s.id}),
+        sub:t('alertUnassignedS',{prio:t(s.priority),win:winFmt(s),w:fmt(s.weight)})});
+    }
+  });
+  UNITS.forEach(function(u){
+    if(u.status==='maintenance'){
+      alerts.push({level:'crit',icon:'🔧',title:t('alertMaintNow',{plate:u.plate}),
+        sub:t('alertMaintNowS',{driver:loc(u.driver),date:dateFmt(u.maint)})});
+    } else if(daysUntil(u.maint)>=0 && daysUntil(u.maint)<=7){
+      alerts.push({level:'warn',icon:'🔧',title:t('alertMaintSoon',{plate:u.plate,d:fmt(daysUntil(u.maint))}),
+        sub:t('alertMaintSoonS',{driver:loc(u.driver),date:dateFmt(u.maint)})});
+    }
+    if(daysUntil(u.insp)>=0 && daysUntil(u.insp)<=30)
+      alerts.push({level:'warn',icon:'📋',title:t('alertInsp',{plate:u.plate,d:fmt(daysUntil(u.insp))}),sub:dateFmt(u.insp)+' · '+loc(u.driver)});
+    if(daysUntil(u.lic)>=0 && daysUntil(u.lic)<=30)
+      alerts.push({level:'warn',icon:'🪪',title:t('alertLic',{plate:u.plate,d:fmt(daysUntil(u.lic))}),sub:dateFmt(u.lic)+' · '+loc(u.driver)});
+    if(u.fuel<25)
+      alerts.push({level:'warn',icon:'⛽',title:t('alertFuel',{plate:u.plate,f:fmt(u.fuel)}),
+        sub:t('alertFuelS',{driver:loc(u.driver)})});
+  });
+  var order={crit:0,warn:1,info:2};
+  return alerts.sort(function(a,b){ return order[a.level]-order[b.level]; });
+}
+function renderAlerts(){
+  var alerts=computeAlerts();
+  document.getElementById('alertCount').textContent=fmt(alerts.length);
+  document.getElementById('alertList').innerHTML = alerts.length
+    ? alerts.map(function(a){
+        return '<div class="alert '+a.level+'"><span class="ic">'+a.icon+'</span><span><b>'+esc(a.title)+'</b><span>'+esc(a.sub)+'</span></span></div>';
+      }).join('')
+    : '<div class="empty">'+t('noAlerts')+'</div>';
+}
+
+function renderKpis(){
+  var total=SHIPMENTS.length;
+  var delivered=SHIPMENTS.filter(function(s){return s.status==='delivered';});
+  var onTime=delivered.filter(function(s){return s.delay===0;}).length;
+  var delayed=SHIPMENTS.filter(function(s){return s.status==='delayed';}).length;
+  var unassigned=SHIPMENTS.filter(function(s){return s.status==='scheduled'&&!s.unit;}).length;
+  var avail=UNITS.filter(function(u){return u.status==='available';}).length;
+  var cost=SHIPMENTS.reduce(function(a,s){return a+estCost(s);},0);
+  var dist=SHIPMENTS.reduce(function(a,s){return a+s.dist;},0);
+  var cards=[
+    {k:t('kShipments'),v:fmt(total),s:t('kShipmentsS',{h:fmt(Object.keys(HUBS).length)}),cls:''},
+    {k:t('kDelivered'),v:fmt(delivered.length),s:t('kDeliveredS',{p:fmt(Math.round(delivered.length/total*100)),o:fmt(delivered.length?Math.round(onTime/delivered.length*100):0)}),cls:'ok-k'},
+    {k:t('kDelayed'),v:fmt(delayed),s:t('kDelayedS'),cls:delayed?'bad-k':'ok-k'},
+    {k:t('kUnassigned'),v:fmt(unassigned),s:t('kUnassignedS'),cls:unassigned?'warn-k':'ok-k'},
+    {k:t('kFleet'),v:fmt(avail)+' / '+fmt(UNITS.length),s:t('kFleetS',{n:fmt(UNITS.length)}),cls:''},
+    {k:t('kCost'),v:money(cost),s:t('kCostS'),cls:''},
+    {k:t('kDist'),v:fmt(dist)+' '+t('km'),s:t('kDistS'),cls:''}
+  ];
+  document.getElementById('kpiGrid').innerHTML=cards.map(function(c){
+    return '<div class="kpi '+c.cls+'"><div class="k">'+c.k+'</div><div class="v">'+c.v+'</div><div class="s">'+c.s+'</div></div>';
+  }).join('');
+}
+
+function renderSchedule(){
+  var rows=SHIPMENTS.slice().sort(function(a,b){return a.start-b.start;}).map(function(s){
+    var u=s.unit?unitById(s.unit):null;
+    return '<tr data-ship="'+s.id+'" class="'+(s.id===selectedId?'row-sel':'')+'" style="cursor:pointer">'
+      + '<td>'+winFmt(s)+'</td><td><b>'+s.id+'</b><br><span style="color:var(--faint);font-size:.8rem">'+esc(loc(s.customer))+'</span></td>'
+      + '<td>'+esc(routeLabel(s))+'</td>'
+      + '<td>'+(u?u.plate+'<br><span style="color:var(--faint);font-size:.8rem">'+esc(loc(u.driver))+'</span>':'<span style="color:var(--amber);font-weight:700">'+t('unassigned')+'</span>')+'</td>'
+      + '<td>'+statusPill(s.status)+(s.delay&&s.status!=='delivered'?'<br><span style="color:var(--bad);font-size:.8rem">+'+fmt(s.delay)+' '+t('min')+'</span>':'')+'</td>'
+      + '<td class="num">'+fmt(s.dist)+' '+t('km')+'</td><td class="num">'+money(estCost(s))+'</td></tr>';
+  }).join('');
+  document.getElementById('schedTable').innerHTML=
+    '<thead><tr><th>'+t('thWindow')+'</th><th>'+t('thShipment')+'</th><th>'+t('thRoute')+'</th><th>'+t('thUnit')+'</th><th>'+t('thStatus')+'</th><th class="num">'+t('thDist')+'</th><th class="num">'+t('thCost')+'</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+
+function dueCell(iso){
+  var d=daysUntil(iso);
+  var label = d<0 ? t('overdue',{d:fmt(-d)}) : d===0 ? t('today') : t('inDays',{d:fmt(d)});
+  var cls = d<0 ? 'due-now' : d<=30 ? 'due-soon' : '';
+  return dateFmt(iso)+'<br><span class="'+cls+'" style="font-size:.8rem">'+label+'</span>';
+}
+function renderMaint(){
+  var rows=UNITS.map(function(u){
+    return '<tr><td><b>'+u.plate+'</b><br><span style="color:var(--faint);font-size:.8rem">'+esc(loc(u.type))+'</span></td>'
+      + '<td>'+esc(loc(u.driver))+'<br>'+unitStatusPill(u)+'</td>'
+      + '<td class="num">'+fmt(u.fuel)+'%</td>'
+      + '<td>'+dueCell(u.maint)+'</td><td>'+dueCell(u.insp)+'</td><td>'+dueCell(u.lic)+'</td>'
+      + '<td class="num">'+fmt(u.odo)+' '+t('km')+'<br><span style="color:var(--faint);font-size:.8rem">→ '+fmt(u.serviceKm)+' '+t('km')+'</span></td></tr>';
+  }).join('');
+  document.getElementById('maintTable').innerHTML=
+    '<thead><tr><th>'+t('thUnit')+'</th><th>'+t('assignedUnit')+'</th><th class="num">'+t('thFuel')+'</th><th>'+t('thMaint')+'</th><th>'+t('thInsp')+'</th><th>'+t('thLic')+'</th><th class="num">'+t('thOdo')+'</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+
+function renderFilterOptions(){
+  var sf=document.getElementById('statusFilter'), pf=document.getElementById('priorityFilter');
+  var sv=sf.value, pv=pf.value;
+  sf.innerHTML='<option value="">'+t('allStatuses')+'</option>'
+    + ['scheduled','in_transit','delayed','delivered'].map(function(st){
+        return '<option value="'+st+'"'+(sv===st?' selected':'')+'>'+t(st)+'</option>'; }).join('');
+  pf.innerHTML='<option value="">'+t('allPriorities')+'</option>'
+    + ['urgent','high','normal','low'].map(function(p){
+        return '<option value="'+p+'"'+(pv===p?' selected':'')+'>'+t(p)+'</option>'; }).join('');
+}
+
+function applyStaticI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent=t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder',t(el.getAttribute('data-i18n-ph'))); });
+  document.getElementById('demoDayLabel').textContent=dateFmt(DEMO_DAY);
+  document.getElementById('langBtn').textContent = lang==='ar' ? 'English' : 'العربية';
+  document.title = lang==='ar'
+    ? 'FleetPulse — برج تحكم الأسطول والشحنات · عرض بورتوفوليو'
+    : 'FleetPulse — Fleet & Shipment Control Tower · Portfolio Demo';
+}
+function renderAll(){
+  applyStaticI18n();
+  renderFilterOptions();
+  renderQueue(); renderMap(); renderDetail(); renderFleet(); renderAlerts();
+  renderKpis(); renderSchedule(); renderMaint();
+  var tb=document.getElementById('themeBtn');
+  tb.textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙';
+}
+
+/* ================= Events ================= */
+document.getElementById('searchInput').addEventListener('input', renderQueue);
+document.getElementById('statusFilter').addEventListener('change', renderQueue);
+document.getElementById('priorityFilter').addEventListener('change', renderQueue);
+document.addEventListener('click', function(e){
+  var el=e.target.closest ? e.target.closest('[data-ship]') : null;
+  if(el){ selectedId=el.getAttribute('data-ship'); lastMsg=null; renderAll(); }
+});
+document.getElementById('themeBtn').addEventListener('click', function(){
+  var next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{ localStorage.setItem('fleetpulse-theme',next); }catch(e){}
+  renderAll();
+});
+document.getElementById('langBtn').addEventListener('click', function(){
+  lang = lang==='ar' ? 'en' : 'ar';
+  document.documentElement.setAttribute('lang',lang);
+  document.documentElement.setAttribute('dir',lang==='ar'?'rtl':'ltr');
+  try{ localStorage.setItem('fleetpulse-lang',lang); }catch(e){}
+  renderAll();
+});
+
+renderAll();
+/* Exposed for automated verification of the demo logic. */
+window.__fleetpulse={SHIPMENTS:SHIPMENTS,UNITS:UNITS,checkAssignment:checkAssignment,estCost:estCost,computeAlerts:computeAlerts};
+</script>
+</body>
+</html>
