@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TableFlow — Restaurant POS &amp; Kitchen Display · Portfolio Demo</title>
+<meta name="description" content="TableFlow portfolio demo: restaurant POS, table map, kitchen display, bill splitting. Sample data only.">
+<script>
+(function(){try{var t=localStorage.getItem('tableflow-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#f6efe4; --bg2:#efe3d0; --surface:#fffaf1; --surface2:#fdf3e3; --ink:#2b1d12; --muted:#6f5a44;
+  --line:#e2d2b8; --brand:#b94a1f; --brand2:#8f3413; --brand-soft:#fbe3d3; --olive:#5c6b2f; --olive-soft:#e8ecd2;
+  --amber:#b97a12; --amber-soft:#f7e8c3; --red:#b3261e; --red-soft:#f9dcd8; --teal:#14665c; --teal-soft:#d3ebe4;
+  --shadow:0 10px 28px rgba(90,50,15,.13); --radius:16px;
+}
+html[data-theme="dark"]{
+  --bg:#171008; --bg2:#20150a; --surface:#261a0f; --surface2:#2f2012; --ink:#f7ead6; --muted:#c9ab84;
+  --line:#4a3520; --brand:#f07a45; --brand2:#ffb08a; --brand-soft:#4a2413; --olive:#b5c46e; --olive-soft:#333d17;
+  --amber:#f2bd55; --amber-soft:#46340e; --red:#ff9a8f; --red-soft:#4a1c17; --teal:#6fd3bf; --teal-soft:#123c35;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 18px 56px}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px;min-width:0}
+.logo-mark{width:42px;height:42px;border-radius:13px;background:var(--brand);display:grid;place-items:center;flex:none}
+.logo-mark svg{width:26px;height:26px}
+.logo h1{font-size:21px;margin:0;letter-spacing:.2px}
+.logo p{margin:0;font-size:12.5px;color:var(--muted)}
+.badge{font-size:12px;font-weight:700;background:var(--amber-soft);color:var(--ink);border:1px dashed var(--amber);
+  padding:4px 10px;border-radius:999px;white-space:nowrap}
+.top-actions{margin-inline-start:auto;display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;font-weight:650;font-size:14px;
+  display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#241105}
+.btn.primary:hover{background:var(--brand2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:17px;height:17px;flex:none}
+/* POS grid */
+.pos{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.panel h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.panel h2 svg{width:20px;height:20px;color:var(--brand)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:5px;vertical-align:-1px}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.table-card{border:2px solid var(--line);background:var(--surface2);border-radius:14px;padding:11px;text-align:start;width:100%}
+.table-card:hover{border-color:var(--brand)}
+.table-card.selected{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.table-card .tnum{font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.table-card .tmeta{font-size:12px;color:var(--muted);margin-top:2px}
+.pill{font-size:11px;font-weight:750;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st-available{background:var(--olive-soft);color:var(--olive)}
+.st-occupied{background:var(--brand-soft);color:var(--brand2)}
+html[data-theme="dark"] .st-occupied{color:var(--brand2)}
+.st-bill{background:var(--amber-soft);color:var(--amber)}
+.st-cleaning{background:var(--teal-soft);color:var(--teal)}
+.table-card .tamt{font-size:12.5px;font-weight:700;margin-top:5px;min-height:18px}
+/* menu */
+.menu-tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.search{flex:1 1 180px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 13px;background:var(--surface2)}
+.search svg{width:17px;height:17px;color:var(--muted);flex:none}
+.search input{border:0;background:transparent;padding:9px 0;width:100%;outline:none}
+.cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.cat{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:650}
+.cat.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+.item{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px;text-align:start;width:100%}
+.item:hover{border-color:var(--brand);transform:translateY(-1px)}
+.item .tile{height:52px;border-radius:10px;display:grid;place-items:center;margin-bottom:9px}
+html[data-theme="dark"] .item .tile{filter:brightness(.72) saturate(.85)}
+.item .tile svg{width:30px;height:30px}
+.item .iname{font-weight:750;font-size:14.5px;line-height:1.3}
+.item .idesc{font-size:12px;color:var(--muted);margin:3px 0 7px;min-height:32px}
+.item .irow{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.price{font-weight:800;color:var(--brand2)}
+.prep{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
+/* order */
+.order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.guests{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.stepper{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface2)}
+.stepper button{width:28px;height:28px;border:0;background:transparent;font-size:16px;font-weight:800;border-radius:50%}
+.stepper b{min-width:22px;text-align:center;font-size:14px}
+.lines{margin:12px 0;display:grid;gap:9px;max-height:340px;overflow:auto;padding-inline-end:2px}
+.line{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:var(--surface2)}
+.line .lrow{display:flex;justify-content:space-between;gap:9px;align-items:flex-start}
+.line .lname{font-weight:720;font-size:14px}
+.line .ldet{font-size:12px;color:var(--muted)}
+.line .lctl{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.iconbtn{border:1px solid var(--line);background:var(--surface);width:28px;height:28px;border-radius:50%;font-weight:800;line-height:1}
+.tag{font-size:11px;font-weight:750;padding:2px 8px;border-radius:999px}
+.tag.draft{background:var(--amber-soft);color:var(--amber)}
+.tag.sent{background:var(--teal-soft);color:var(--teal)}
+.remove{margin-inline-start:auto;border:0;background:transparent;color:var(--red);font-size:12.5px;font-weight:700}
+.bill{border-top:1px dashed var(--line);padding-top:11px;display:grid;gap:6px;font-size:14px}
+.bill .brow{display:flex;justify-content:space-between;gap:10px}
+.bill .brow.total{font-size:18px;font-weight:850;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.bill select,.bill input[type=number]{border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:4px 8px}
+.split-box{background:var(--olive-soft);border-radius:12px;padding:10px 12px;font-size:13.5px;display:grid;gap:5px}
+.order-actions{display:grid;gap:9px;margin-top:13px}
+.order-actions .btn{justify-content:center;padding:11px 14px;border-radius:13px}
+.pay-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pay-method{border:2px solid var(--line);background:var(--surface2);border-radius:12px;padding:9px;font-weight:700}
+.pay-method.active{border-color:var(--brand);background:var(--brand-soft)}
+.note{font-size:12px;color:var(--muted)}
+.toast{position:fixed;inset-inline:0;bottom:18px;z-index:80;display:flex;justify-content:center;pointer-events:none;padding:0 14px}
+.toast div{background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:var(--shadow);max-width:100%;text-align:center}
+/* KDS */
+.section{margin-top:18px}
+.kds-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.kcol{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px;min-height:120px}
+.kcol h3{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.kcol h3 .count{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12.5px}
+.ticket{background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--brand);border-radius:12px;padding:11px;margin-bottom:10px}
+.ticket.late{border-inline-start-color:var(--red)}
+.ticket .thead{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.ticket .ttime{font-size:12px;color:var(--muted);font-weight:650}
+.ticket ul{list-style:none;margin:9px 0;padding:0;display:grid;gap:7px}
+.ticket li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.ticket li .kdet{color:var(--muted);font-size:12px}
+.kitem-btn{margin-inline-start:auto;flex:none;border:1px solid var(--line);background:var(--surface2);border-radius:999px;
+  font-size:11.5px;font-weight:750;padding:3px 9px;white-space:nowrap}
+.ticket .advance{width:100%;justify-content:center;border-radius:11px;padding:9px}
+.kempty{color:var(--muted);font-size:13px;text-align:center;padding:16px 4px}
+/* metrics + case */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+.metric .mval{font-size:26px;font-weight:850}
+.metric .mlab{color:var(--muted);font-size:13px}
+.metric .mhow{font-size:11.5px;color:var(--muted);margin-top:4px}
+.case{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.case ul{margin:8px 0;padding-inline-start:20px;display:grid;gap:6px;font-size:14.5px}
+.case p{font-size:14.5px}
+footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(30,16,5,.55);z-index:90;display:none;place-items:end center;padding:0}
+.overlay.open{display:grid}
+.modal{background:var(--surface);color:var(--ink);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+@media(min-width:640px){.overlay{place-items:center;padding:18px}.modal{border-radius:20px}}
+.modal h3{margin:0 0 2px;font-size:19px}
+.modal .mdesc{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:780;font-size:14px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:650}
+.opt.active{border-color:var(--brand);background:var(--brand-soft)}
+.modal textarea{width:100%;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px;min-height:62px;resize:vertical}
+.modal-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.modal-foot .btn{flex:1;justify-content:center;padding:12px;border-radius:13px}
+@media(max-width:1120px){.pos{grid-template-columns:260px minmax(0,1fr)}.order-panel{grid-column:1/-1}.kds-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){
+  .pos{grid-template-columns:minmax(0,1fr)} .kds-grid{grid-template-columns:minmax(0,1fr)} .case{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding:0 12px 44px}.logo p{display:none}.menu-grid{grid-template-columns:1fr 1fr}
+  .tables{grid-template-columns:repeat(3,1fr)} .table-card{padding:9px}
+}
+@media(max-width:420px){.tables{grid-template-columns:1fr 1fr}.menu-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <div class="logo">
+    <div class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff7ea" stroke-width="1.8" stroke-linecap="round"><path d="M4 11h16M5 11c0-3.6 3.1-6 7-6s7 2.4 7 6M12 5V3.5M3 15h18M5 19h14"/></svg></div>
+    <div><h1>TableFlow</h1><p data-i18n="tagline">Restaurant POS &amp; Kitchen Display</p></div>
+  </div>
+  <span class="badge" data-i18n="badge">Portfolio Demo · Sample Data</span>
+  <div class="top-actions">
+    <button class="btn" id="langBtn" type="button" aria-label="Switch language">العربية</button>
+    <button class="btn" id="themeBtn" type="button"></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <!-- POS -->
+  <div class="pos">
+    <section class="panel" aria-labelledby="tablesH">
+      <h2 id="tablesH"></h2>
+      <p class="sub" data-i18n="tablesSub"></p>
+      <div class="legend" id="legend"></div>
+      <div class="tables" id="tables"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="menuH">
+      <h2 id="menuH"></h2>
+      <p class="sub" data-i18n="menuSub"></p>
+      <div class="menu-tools">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" data-testid="search"></label>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="menu-grid" id="menu"></div>
+    </section>
+
+    <section class="panel order-panel" aria-labelledby="orderH">
+      <div class="order-head">
+        <div><h2 id="orderH"></h2><p class="sub" id="orderSub" style="margin:0"></p></div>
+        <div class="guests"><span data-i18n="guests"></span>
+          <span class="stepper"><button type="button" id="guestMinus" aria-label="-">−</button><b id="guestCount">2</b><button type="button" id="guestPlus" aria-label="+">+</button></span>
+        </div>
+      </div>
+      <div class="lines" id="lines"></div>
+      <div class="bill" id="bill"></div>
+      <div class="order-actions">
+        <button class="btn primary" id="sendBtn" type="button" data-testid="send-kitchen"></button>
+        <div class="pay-row" role="group" id="payMethods"></div>
+        <button class="btn" id="billBtn" type="button" data-testid="request-bill"></button>
+        <button class="btn primary" id="payBtn" type="button" data-testid="pay-close"></button>
+        <button class="btn" id="cleanBtn" type="button" data-testid="mark-cleaned" style="display:none"></button>
+        <p class="note" data-i18n="payNote" style="margin:0"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- KDS -->
+  <section class="panel section" aria-labelledby="kdsH">
+    <h2 id="kdsH"></h2>
+    <p class="sub" data-i18n="kdsSub"></p>
+    <div class="kds-grid" id="kds"></div>
+  </section>
+
+  <!-- Metrics (computed, after the operation) -->
+  <section class="section" aria-labelledby="metricsH">
+    <div class="panel" style="margin-bottom:12px"><h2 id="metricsH"></h2><p class="sub" data-i18n="metricsSub" style="margin:0"></p></div>
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <!-- Case study -->
+  <section class="section case">
+    <div class="panel"><h2 data-i18n="caseH"></h2><div id="caseBody"></div></div>
+    <div class="panel"><h2 data-i18n="limitsH"></h2><div id="limitsBody"></div></div>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ i18n ============ */
+const I18N = {
+en:{tagline:"Restaurant POS & Kitchen Display",badge:"Portfolio Demo · Sample Data",dark:"Dark",light:"Light",
+tables:"Tables",tablesSub:"Tap a table to open its order. Status colours update as orders move.",
+menu:"Menu",menuSub:"Pick an item, choose options and extras, then add it to the selected table.",
+searchPh:"Search dishes…",all:"All",min:"min",guests:"Guests",
+order:"Current order",table:"Table",seats:"seats",noItems:"No items yet. Add dishes from the menu.",
+draft:"Not sent",sent:"In kitchen",remove:"Remove",subtotal:"Subtotal",discount:"Discount",
+service:"Service (demo 10%)",tax:"Tax (demo 14%)",total:"Total",splitBy:"Split between",
+people:"people",perPerson:"Each person pays",remainder:"last share adjusts by",
+sendKitchen:"Send to kitchen",requestBill:"Request bill",payClose:"Demo payment & close table",
+markCleaned:"Mark cleaned — free the table",cash:"Cash (demo)",card:"Card (demo)",
+payNote:"Demo only: no real payment is taken. Paying closes the table and marks it for cleaning.",
+kds:"Kitchen display (KDS)",kdsSub:"Advance a whole ticket, or tap an item to move just that dish. Tickets waiting over 15 minutes are flagged.",
+metrics:"Shift indicators",metricsSub:"Every number below is computed live from the tables, orders and tickets on this page.",
+caseH:"Case study — what this demo proves",limitsH:"Production limits (honest scope)",
+footer:"TableFlow is a portfolio demo built with sample data. No real restaurant, client, payment or result is claimed.",
+available:"Available",occupied:"Occupied",bill:"Bill requested",cleaning:"Needs cleaning",
+new:"New",preparing:"Preparing",ready:"Ready",served:"Served",
+startPreparing:"Start preparing",markReady:"Mark ready",markServed:"Mark served",done:"Done",
+waiting:"waiting",noTickets:"No tickets",addToOrder:"Add to order",cancel:"Cancel",quantity:"Quantity",
+options:"Options",extras:"Extras",note:"Note for the kitchen",notePh:"e.g. no onion, sauce on the side…",
+added:"added to Table",sentMsg:"Order sent to the kitchen for Table",billMsg:"Bill requested for Table",
+paidMsg:"Demo payment done. Table",paidMsg2:"now needs cleaning.",cleanMsg:"Table",cleanMsg2:"is clean and available.",
+pickTableFirst:"This table needs cleaning first — mark it cleaned to free it.",
+nothingToSend:"Nothing new to send — add an item first.",nothingToPay:"Add items before payment.",
+mOccupied:"Tables in use",mOccupiedHow:"occupied + bill requested, of",mTables:"tables",
+mOpenValue:"Open orders value",mOpenHow:"sum of totals on tables with items",
+mQueue:"Kitchen queue",mQueueHow:"tickets new + preparing",
+mReady:"Ready to serve",mReadyHow:"tickets waiting at the pass",
+mAvgPrep:"Avg. prep of open items",mAvgHow:"from menu prep times on open tickets",
+mRevenue:"Demo revenue today",mRevenueHow:"completed bills incl. ones you close here",
+mBills:"Completed bills",mBillsHow:"seeded sample bills + your demo payments",
+caseBody:`<p><strong>Problem:</strong> a small restaurant takes orders on paper, the kitchen loses track of what is ready, and splitting a bill at the table takes minutes of mental maths.</p>
+<p><strong>What was built:</strong> one operational screen — table map with live statuses, a searchable menu with options/extras/notes, a kitchen display with per-item and per-ticket states, and a bill that computes discount, demo service/tax and an even split.</p>
+<ul><li>State is the single source of truth: table status, ticket columns and shift indicators all derive from the same orders.</li>
+<li>Full English/Arabic switch with RTL layout, including dishes, options and statuses.</li>
+<li>Light/dark themes with saved preference and system-theme respect on first visit.</li>
+<li>Works as a single self-contained HTML file — no external images, fonts or libraries.</li></ul>`,
+limitsBody:`<ul><li>Sample data only, kept in memory: refreshing resets the shift. A real deployment needs a database and user accounts with roles (cashier, kitchen, manager).</li>
+<li>Payments are simulated. Real card/cash handling needs a payment provider, receipts and tax configuration per country.</li>
+<li>No inventory, reservations, delivery or multi-branch sync in this demo.</li>
+<li>Kitchen timing is illustrative; production needs printer/KDS hardware integration and offline behaviour.</li></ul>`},
+ar:{tagline:"نقطة بيع مطعم وشاشة مطبخ",badge:"عرض بورتوفوليو · بيانات تجريبية",dark:"مظلم",light:"نهاري",
+tables:"الطاولات",tablesSub:"اضغط على طاولة لفتح طلبها. ألوان الحالة تتحدث مع حركة الطلبات.",
+menu:"القائمة",menuSub:"اختر صنفًا وحدد الخيارات والإضافات ثم أضفه إلى الطاولة المحددة.",
+searchPh:"ابحث عن طبق…",all:"الكل",min:"دقيقة",guests:"الضيوف",
+order:"الطلب الحالي",table:"طاولة",seats:"مقاعد",noItems:"لا أصناف بعد. أضف أطباقًا من القائمة.",
+draft:"لم يُرسل",sent:"في المطبخ",remove:"حذف",subtotal:"المجموع الفرعي",discount:"الخصم",
+service:"خدمة (تجريبي 10٪)",tax:"ضريبة (تجريبي 14٪)",total:"الإجمالي",splitBy:"التقسيم على",
+people:"أشخاص",perPerson:"يدفع كل شخص",remainder:"الحصة الأخيرة تُعدَّل بمقدار",
+sendKitchen:"إرسال إلى المطبخ",requestBill:"طلب الفاتورة",payClose:"دفع تجريبي وإغلاق الطاولة",
+markCleaned:"تم التنظيف — تحرير الطاولة",cash:"نقدي (تجريبي)",card:"بطاقة (تجريبي)",
+payNote:"تجريبي فقط: لا يتم تحصيل دفع حقيقي. الدفع يغلق الطاولة ويضعها بانتظار التنظيف.",
+kds:"شاشة المطبخ (KDS)",kdsSub:"قدّم التذكرة كلها، أو اضغط على صنف لتحريكه وحده. التذاكر المنتظرة أكثر من 15 دقيقة مُعلَّمة.",
+metrics:"مؤشرات الوردية",metricsSub:"كل رقم بالأسفل محسوب مباشرة من الطاولات والطلبات والتذاكر في هذه الصفحة.",
+caseH:"دراسة حالة — ما يثبته هذا العرض",limitsH:"حدود الإنتاج (نطاق صادق)",
+footer:"TableFlow عرض بورتوفوليو ببيانات تجريبية. لا ادعاء بمطعم أو عميل أو دفع أو نتيجة حقيقية.",
+available:"متاحة",occupied:"مشغولة",bill:"فاتورة مطلوبة",cleaning:"تحتاج تنظيف",
+new:"جديد",preparing:"قيد التحضير",ready:"جاهز",served:"تم التقديم",
+startPreparing:"بدء التحضير",markReady:"تحديد جاهز",markServed:"تحديد تم التقديم",done:"تم",
+waiting:"انتظار",noTickets:"لا تذاكر",addToOrder:"إضافة إلى الطلب",cancel:"إلغاء",quantity:"الكمية",
+options:"الخيارات",extras:"الإضافات",note:"ملاحظة للمطبخ",notePh:"مثال: بدون بصل، الصوص جانبًا…",
+added:"أُضيف إلى طاولة",sentMsg:"أُرسل الطلب إلى المطبخ لطاولة",billMsg:"طُلبت الفاتورة لطاولة",
+paidMsg:"تم الدفع التجريبي. طاولة",paidMsg2:"تحتاج تنظيف الآن.",cleanMsg:"طاولة",cleanMsg2:"نظيفة ومتاحة.",
+pickTableFirst:"هذه الطاولة تحتاج تنظيف أولًا — حدّدها منظّفة لتحريرها.",
+nothingToSend:"لا جديد للإرسال — أضف صنفًا أولًا.",nothingToPay:"أضف أصنافًا قبل الدفع.",
+mOccupied:"طاولات قيد الاستخدام",mOccupiedHow:"مشغولة + فاتورة مطلوبة، من",mTables:"طاولة",
+mOpenValue:"قيمة الطلبات المفتوحة",mOpenHow:"مجموع إجماليات الطاولات ذات الأصناف",
+mQueue:"طابور المطبخ",mQueueHow:"تذاكر جديدة + قيد التحضير",
+mReady:"جاهز للتقديم",mReadyHow:"تذاكر بانتظار التقديم",
+mAvgPrep:"متوسط تحضير الأصناف المفتوحة",mAvgHow:"من أزمنة تحضير القائمة في التذاكر المفتوحة",
+mRevenue:"إيراد تجريبي اليوم",mRevenueHow:"فواتير مكتملة شاملة ما تغلقه هنا",
+mBills:"فواتير مكتملة",mBillsHow:"فواتير تجريبية أولية + دفعاتك التجريبية",
+caseBody:`<p><strong>المشكلة:</strong> مطعم صغير يأخذ الطلبات على ورق، والمطبخ يفقد تتبع ما أصبح جاهزًا، وتقسيم الفاتورة على الطاولة يستغرق دقائق من الحساب الذهني.</p>
+<p><strong>ما تم بناؤه:</strong> شاشة تشغيل واحدة — خريطة طاولات بحالات حية، قائمة قابلة للبحث بخيارات وإضافات وملاحظات، شاشة مطبخ بحالات لكل صنف ولكل تذكرة، وفاتورة تحسب الخصم والخدمة/الضريبة التجريبية والتقسيم المتساوي.</p>
+<ul><li>الحالة مصدر حقيقة واحد: حالة الطاولة وأعمدة التذاكر ومؤشرات الوردية كلها مشتقة من الطلبات نفسها.</li>
+<li>تبديل كامل إنجليزي/عربي مع اتجاه RTL شامل الأطباق والخيارات والحالات.</li>
+<li>وضع نهاري/مظلم مع حفظ الاختيار واحترام ثيم النظام أول مرة.</li>
+<li>يعمل كملف HTML واحد مستقل — بلا صور أو خطوط أو مكتبات خارجية.</li></ul>`,
+limitsBody:`<ul><li>بيانات تجريبية في الذاكرة فقط: التحديث يعيد الوردية. النشر الحقيقي يحتاج قاعدة بيانات وحسابات بأدوار (كاشير، مطبخ، مدير).</li>
+<li>الدفع محاكاة. التعامل الحقيقي بالنقد/البطاقة يحتاج مزوّد دفع وإيصالات وإعداد ضريبة حسب الدولة.</li>
+<li>لا مخزون أو حجوزات أو توصيل أو مزامنة فروع في هذا العرض.</li>
+<li>توقيت المطبخ توضيحي؛ الإنتاج يحتاج تكامل طابعات/شاشات مطبخ وسلوكًا دون اتصال.</li></ul>`}
+};
+let lang = "en";
+const t = k => I18N[lang][k] || k;
+
+/* ============ data ============ */
+const CATS = [
+ {id:"starters",en:"Starters",ar:"مقبلات",color:"#e8ecd2",ink:"#5c6b2f"},
+ {id:"mains",en:"Mains",ar:"أطباق رئيسية",color:"#fbe3d3",ink:"#b94a1f"},
+ {id:"grill",en:"Grill",ar:"مشويات",color:"#f9dcd8",ink:"#b3261e"},
+ {id:"drinks",en:"Drinks",ar:"مشروبات",color:"#d3ebe4",ink:"#14665c"},
+ {id:"desserts",en:"Desserts",ar:"حلويات",color:"#f7e8c3",ink:"#b97a12"}
+];
+const OPTIONS = {
+ spice:{label:{en:"Spice level",ar:"درجة الحار"},choices:[{id:"mild",en:"Mild",ar:"خفيف",add:0},{id:"medium",en:"Medium",ar:"متوسط",add:0},{id:"hot",en:"Hot",ar:"حار",add:0}]},
+ doneness:{label:{en:"Doneness",ar:"درجة التسوية"},choices:[{id:"medium-rare",en:"Medium rare",ar:"نصف تسوية",add:0},{id:"medium",en:"Medium",ar:"متوسطة",add:0},{id:"well",en:"Well done",ar:"كاملة التسوية",add:0}]},
+ size:{label:{en:"Size",ar:"الحجم"},choices:[{id:"regular",en:"Regular",ar:"عادي",add:0},{id:"large",en:"Large",ar:"كبير",add:1.50}]},
+ sweetness:{label:{en:"Sweetness",ar:"درجة السكر"},choices:[{id:"no-sugar",en:"No sugar",ar:"بدون سكر",add:0},{id:"light",en:"Light",ar:"خفيف",add:0},{id:"regular-sweet",en:"Regular",ar:"عادي",add:0}]}
+};
+const EXTRAS = [
+ {id:"cheese",en:"Extra cheese",ar:"جبن إضافي",price:1.50},
+ {id:"sauce",en:"House sauce",ar:"صوص خاص",price:0.75},
+ {id:"bread",en:"Extra bread",ar:"خبز إضافي",price:1.00},
+ {id:"fries",en:"Side fries",ar:"بطاطس جانبية",price:2.50},
+ {id:"salad",en:"Side salad",ar:"سلطة جانبية",price:2.00},
+ {id:"nuts",en:"Crushed nuts",ar:"مكسرات مجروشة",price:1.25}
+];
+const MENU = [
+ {id:"hummus",cat:"starters",price:6.50,prep:5,opt:null,extras:["bread","sauce"],en:"Hummus & warm pita",ar:"حمص وخبز دافئ",descEn:"Chickpea, tahini, olive oil",descAr:"حمص وطحينة وزيت زيتون"},
+ {id:"fattoush",cat:"starters",price:7.00,prep:6,opt:null,extras:["cheese","bread"],en:"Fattoush salad",ar:"سلطة فتوش",descEn:"Crisp pita, sumac, herbs",descAr:"خبز مقرمش وسماق وأعشاب"},
+ {id:"soup",cat:"starters",price:5.50,prep:4,opt:"spice",extras:["bread","cheese"],en:"Lentil soup",ar:"شوربة عدس",descEn:"Golden lentils, cumin, lemon",descAr:"عدس ذهبي وكمون وليمون"},
+ {id:"wings",cat:"starters",price:9.00,prep:10,opt:"spice",extras:["sauce","fries"],en:"Chicken wings",ar:"أجنحة دجاج",descEn:"Glazed, sesame, spring onion",descAr:"مدهونة بالصوص وسمسم وبصل أخضر"},
+ {id:"shawarma",cat:"mains",price:11.50,prep:12,opt:"spice",extras:["cheese","sauce","fries"],en:"Chicken shawarma plate",ar:"طبق شاورما دجاج",descEn:"Garlic sauce, pickles, fries",descAr:"ثومية ومخلل وبطاطس"},
+ {id:"koshari",cat:"mains",price:8.50,prep:8,opt:"spice",extras:["sauce","salad"],en:"Koshari bowl",ar:"طبق كشري",descEn:"Rice, lentils, pasta, crispy onion",descAr:"أرز وعدس ومكرونة وبصل مقرمش"},
+ {id:"pasta",cat:"mains",price:13.00,prep:14,opt:null,extras:["cheese","salad","bread"],en:"Creamy chicken pasta",ar:"مكرونة دجاج بالكريمة",descEn:"Parmesan, mushrooms, herbs",descAr:"بارميزان ومشروم وأعشاب"},
+ {id:"salmon",cat:"mains",price:18.50,prep:16,opt:"doneness",extras:["salad","sauce"],en:"Grilled salmon",ar:"سلمون مشوي",descEn:"Lemon butter, seasonal greens",descAr:"زبدة ليمون وخضار موسمية"},
+ {id:"kofta",cat:"grill",price:14.00,prep:15,opt:"doneness",extras:["bread","salad","sauce"],en:"Beef kofta",ar:"كفتة لحم",descEn:"Charcoal-grilled, tahini",descAr:"مشوية على الفحم وطحينة"},
+ {id:"mixed-grill",cat:"grill",price:21.00,prep:20,opt:"doneness",extras:["bread","fries","salad"],en:"Mixed grill platter",ar:"مشكل مشويات",descEn:"Kofta, kebab, chicken, wings",descAr:"كفتة وكباب ودجاج وأجنحة"},
+ {id:"chicken-grill",cat:"grill",price:15.50,prep:17,opt:"spice",extras:["fries","sauce","salad"],en:"Half grilled chicken",ar:"نصف دجاجة مشوية",descEn:"Marinated overnight, charcoal",descAr:"متبلة طوال الليل وعلى الفحم"},
+ {id:"mint-lemon",cat:"drinks",price:4.50,prep:3,opt:"sweetness",extras:[],en:"Mint lemonade",ar:"ليمون بالنعناع",descEn:"Fresh mint, crushed ice",descAr:"نعناع طازج وثلج مجروش"},
+ {id:"hibiscus",cat:"drinks",price:4.00,prep:3,opt:"sweetness",extras:[],en:"Hibiscus iced tea",ar:"كركديه مثلج",descEn:"Chilled hibiscus, orange peel",descAr:"كركديه بارد وقشر برتقال"},
+ {id:"coffee",cat:"drinks",price:3.50,prep:4,opt:"size",extras:["nuts"],en:"Turkish coffee",ar:"قهوة تركية",descEn:"Slow-brewed, cardamom",descAr:"على مهل وبالهيل"},
+ {id:"kunafa",cat:"desserts",price:7.50,prep:9,opt:null,extras:["nuts"],en:"Kunafa with cream",ar:"كنافة بالقشطة",descEn:"Crisp kataifi, syrup, pistachio",descAr:"كنافة مقرمشة وشربات وفستق"},
+ {id:"umm-ali",cat:"desserts",price:6.50,prep:8,opt:null,extras:["nuts"],en:"Umm Ali",ar:"أم علي",descEn:"Baked pastry, milk, nuts",descAr:"عجين مخبوز وحليب ومكسرات"}
+];
+const ZONES = {window:{en:"Window",ar:"النافذة"},hall:{en:"Hall",ar:"الصالة"},terrace:{en:"Terrace",ar:"التراس"}};
+let tables = [
+ {id:1,seats:2,zone:"window",status:"available"},{id:2,seats:4,zone:"hall",status:"cleaning"},
+ {id:3,seats:4,zone:"window",status:"occupied"},{id:4,seats:4,zone:"hall",status:"available"},
+ {id:5,seats:6,zone:"terrace",status:"occupied"},{id:6,seats:2,zone:"hall",status:"available"},
+ {id:7,seats:4,zone:"terrace",status:"occupied"},{id:8,seats:4,zone:"window",status:"bill"},
+ {id:9,seats:6,zone:"hall",status:"available"},{id:10,seats:2,zone:"terrace",status:"cleaning"},
+ {id:11,seats:4,zone:"hall",status:"available"},{id:12,seats:2,zone:"window",status:"occupied"}
+];
+let uid = 1, ticketSeq = 104;
+const orders = {};   // tableId -> {guests, discount, split, lines:[...]}
+const tickets = [];  // {id, tableId, minsAgo, status, lineUids:[]}
+const completedBills = [{total:38.40},{total:52.15},{total:27.90}]; // seeded sample bills
+function newOrder(guests){ return {guests:guests||2, discount:0, split:2, lines:[]}; }
+function orderOf(id){ if(!orders[id]) orders[id]=newOrder(); return orders[id]; }
+function mkLine(itemId,qty,optId,extraIds,note,status){
+  return {uid:uid++, itemId, qty, optId:optId||null, extras:extraIds||[], note:note||"", status:status||"draft", kStatus:null};
+}
+function seedTicket(tableId, minsAgo, status, specs){
+  const o = orderOf(tableId); const uids=[];
+  specs.forEach(s=>{ const l=mkLine(s[0],s[1],s[2],s[3],s[4],"sent"); l.kStatus=status; o.lines.push(l); uids.push(l.uid); });
+  tickets.push({id:ticketSeq++, tableId, minsAgo, status, lineUids:uids});
+}
+orderOf(3).guests=3; orderOf(5).guests=5; orderOf(7).guests=2; orderOf(8).guests=4; orderOf(12).guests=2;
+seedTicket(3, 4, "new", [["shawarma",2,"medium",["sauce"],""],["mint-lemon",3,"light",[],""]]);
+seedTicket(5, 11, "preparing", [["mixed-grill",1,"medium",["bread","fries"],""],["fattoush",2,null,["cheese"],""],["hibiscus",4,"regular-sweet",[],""]]);
+seedTicket(8, 18, "ready", [["kofta",2,"well",["salad"],""],["soup",2,"mild",["bread"],""],["kunafa",1,null,["nuts"],""]]);
+seedTicket(12, 7, "preparing", [["pasta",1,null,["cheese"],""],["coffee",2,"regular",[],""]]);
+orderOf(7).lines.push(mkLine("koshari",2,"hot",["sauce"],"","draft"));
+orderOf(8).discount = 10;
+
+let selectedTable = 3, activeCat = "all", searchQ = "", payMethod = "cash";
+let modalState = null;
+
+const $ = s => document.querySelector(s);
+const itemById = id => MENU.find(m=>m.id===id);
+const extraById = id => EXTRAS.find(e=>e.id===id);
+const catById = id => CATS.find(c=>c.id===id);
+const money = n => "$" + n.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lineUnit(l){
+  const m = itemById(l.itemId); let p = m.price;
+  if(l.optId && m.opt){ const c = OPTIONS[m.opt].choices.find(x=>x.id===l.optId); if(c) p += c.add; }
+  l.extras.forEach(e=>{ const x=extraById(e); if(x) p += x.price; });
+  return p;
+}
+function billOf(tableId){
+  const o = orderOf(tableId);
+  const subtotal = o.lines.reduce((s,l)=>s + lineUnit(l)*l.qty, 0);
+  const discountAmt = subtotal * o.discount/100;
+  const after = subtotal - discountAmt;
+  const service = after * 0.10, tax = after * 0.14;
+  const total = after + service + tax;
+  const split = Math.max(1, o.split);
+  const per = Math.floor((total/split)*100)/100;
+  const last = Math.round((total - per*(split-1))*100)/100;
+  return {subtotal, discountAmt, service, tax, total, per, last, split};
+}
+function lineDetail(l){
+  const m = itemById(l.itemId); const parts=[];
+  if(l.optId && m.opt){ const c=OPTIONS[m.opt].choices.find(x=>x.id===l.optId); if(c) parts.push(c[lang]); }
+  l.extras.forEach(e=>{ const x=extraById(e); if(x) parts.push(x[lang]); });
+  if(l.note) parts.push("“"+l.note+"”");
+  return parts.join(" · ");
+}
+function toast(msg){
+  const el=$("#toast"); el.innerHTML="<div>"+esc(msg)+"</div>";
+  clearTimeout(toast._h); toast._h=setTimeout(()=>{el.innerHTML="";},3400);
+}
+const ICONS={
+ tables:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
+ order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>',
+ kds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M5 12a7 7 0 0 1 14 0M12 5V3.5M3 16h18M6 20h12"/></svg>',
+ metrics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
+ dish:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>'
+};
+const STATUS_COLOR={available:"var(--olive)",occupied:"var(--brand)",bill:"var(--amber)",cleaning:"var(--teal)"};
+
+/* ============ render ============ */
+function renderStatic(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  $("#langBtn").textContent = lang==="en" ? "العربية" : "English";
+  const dark = document.documentElement.getAttribute("data-theme")==="dark";
+  $("#themeBtn").innerHTML = (dark?ICONS.sun:ICONS.moon) + "<span>"+(dark?t("light"):t("dark"))+"</span>";
+  $("#tablesH").innerHTML = ICONS.tables + esc(t("tables"));
+  $("#menuH").innerHTML = ICONS.menu + esc(t("menu"));
+  $("#orderH").innerHTML = ICONS.order + esc(t("order"));
+  $("#kdsH").innerHTML = ICONS.kds + esc(t("kds"));
+  $("#metricsH").innerHTML = ICONS.metrics + esc(t("metrics"));
+  $("#search").placeholder = t("searchPh");
+  $("#legend").innerHTML = ["available","occupied","bill","cleaning"].map(s=>
+    '<span><span class="dot" style="background:'+STATUS_COLOR[s]+'"></span>'+esc(t(s))+"</span>").join("");
+  $("#caseBody").innerHTML = t("caseBody");
+  $("#limitsBody").innerHTML = t("limitsBody");
+  $("#sendBtn").textContent = t("sendKitchen");
+  $("#billBtn").textContent = t("requestBill");
+  $("#payBtn").textContent = t("payClose");
+  $("#cleanBtn").textContent = t("markCleaned");
+  $("#payMethods").innerHTML = ["cash","card"].map(m=>
+    '<button type="button" class="pay-method'+(payMethod===m?" active":"")+'" data-pay="'+m+'" data-testid="pay-'+m+'">'+esc(t(m))+"</button>").join("");
+}
+function renderTables(){
+  $("#tables").innerHTML = tables.map(tb=>{
+    const b = billOf(tb.id); const has = orderOf(tb.id).lines.length>0;
+    return '<button type="button" class="table-card'+(tb.id===selectedTable?" selected":"")+'" data-table="'+tb.id+'" data-testid="table-'+tb.id+'" aria-pressed="'+(tb.id===selectedTable)+'">'
+      +'<span class="tnum"><span>'+esc(t("table"))+" "+tb.id+'</span><span class="dot" style="background:'+STATUS_COLOR[tb.status]+'"></span></span>'
+      +'<span class="tmeta">'+tb.seats+" "+esc(t("seats"))+" · "+esc(ZONES[tb.zone][lang])+"</span><br>"
+      +'<span class="pill st-'+tb.status+'">'+esc(t(tb.status))+"</span>"
+      +'<span class="tamt" style="display:block">'+(has?money(b.total):"")+"</span></button>";
+  }).join("");
+}
+function renderMenu(){
+  $("#cats").innerHTML = [{id:"all",en:t("all"),ar:t("all")}].concat(CATS).map(c=>
+    '<button type="button" class="cat'+(activeCat===c.id?" active":"")+'" data-cat="'+c.id+'" data-testid="cat-'+c.id+'">'+esc(lang==="ar"?c.ar:c.en)+"</button>").join("");
+  const q = searchQ.trim().toLowerCase();
+  const items = MENU.filter(m => (activeCat==="all"||m.cat===activeCat) &&
+    (!q || m.en.toLowerCase().includes(q) || m.ar.includes(searchQ.trim())));
+  $("#menu").innerHTML = items.length ? items.map(m=>{
+    const c=catById(m.cat);
+    return '<button type="button" class="item" data-item="'+m.id+'" data-testid="item-'+m.id+'">'
+      +'<span class="tile" style="background:'+c.color+';color:'+c.ink+'">'+ICONS.dish+"</span>"
+      +'<span class="iname">'+esc(m[lang])+"</span>"
+      +'<span class="idesc" style="display:block">'+esc(lang==="ar"?m.descAr:m.descEn)+"</span>"
+      +'<span class="irow"><span class="price">'+money(m.price)+'</span><span class="prep">'+m.prep+" "+esc(t("min"))+"</span></span></button>";
+  }).join("") : '<div class="empty">'+esc(t("noItems"))+"</div>";
+}
+function renderOrder(){
+  const tb = tables.find(x=>x.id===selectedTable); const o = orderOf(selectedTable); const b = billOf(selectedTable);
+  $("#orderSub").textContent = t("table")+" "+tb.id+" · "+ZONES[tb.zone][lang]+" · "+t(tb.status);
+  $("#guestCount").textContent = o.guests;
+  $("#lines").innerHTML = o.lines.length ? o.lines.map(l=>{
+    const m=itemById(l.itemId); const det=lineDetail(l);
+    return '<div class="line"><div class="lrow"><div><div class="lname">'+esc(m[lang])+"</div>"
+      +(det?'<div class="ldet">'+esc(det)+"</div>":"")+"</div>"
+      +"<b>"+money(lineUnit(l)*l.qty)+"</b></div>"
+      +'<div class="lctl"><span class="stepper"><button type="button" data-dec="'+l.uid+'" aria-label="-">−</button><b>'+l.qty+'</b><button type="button" data-inc="'+l.uid+'" aria-label="+">+</button></span>'
+      +'<span class="tag '+(l.status==="draft"?"draft":"sent")+'">'+esc(l.status==="draft"?t("draft"):t(l.kStatus||"new"))+"</span>"
+      +'<button type="button" class="remove" data-remove="'+l.uid+'">'+esc(t("remove"))+"</button></div></div>";
+  }).join("") : '<div class="empty">'+esc(t("noItems"))+"</div>";
+  const discOpts=[0,5,10,15].map(d=>'<option value="'+d+'"'+(o.discount===d?" selected":"")+">"+d+"%</option>").join("");
+  $("#bill").innerHTML =
+      '<div class="brow"><span>'+esc(t("subtotal"))+"</span><span>"+money(b.subtotal)+"</span></div>"
+    + '<div class="brow"><label for="discountSel">'+esc(t("discount"))+'</label><span><select id="discountSel" data-testid="discount">'+discOpts+'</select> −'+money(b.discountAmt)+"</span></div>"
+    + '<div class="brow"><span>'+esc(t("service"))+"</span><span>"+money(b.service)+"</span></div>"
+    + '<div class="brow"><span>'+esc(t("tax"))+"</span><span>"+money(b.tax)+"</span></div>"
+    + '<div class="brow total"><span>'+esc(t("total"))+'</span><span data-testid="bill-total">'+money(b.total)+"</span></div>"
+    + '<div class="split-box"><div class="brow" style="display:flex;justify-content:space-between;align-items:center"><span>'+esc(t("splitBy"))+'</span>'
+    + '<span class="stepper"><button type="button" id="splitMinus" aria-label="-">−</button><b data-testid="split-count">'+b.split+'</b><button type="button" id="splitPlus" aria-label="+">+</button></span></div>'
+    + '<div>'+esc(t("perPerson"))+': <b data-testid="per-person">'+money(b.per)+"</b> × "+b.split+" "+esc(t("people"))
+    + (Math.abs(b.last-b.per)>0.001 ? ' <span class="note">('+esc(t("remainder"))+" "+money(Math.abs(b.last-b.per))+")</span>" : "")
+    + "</div></div>";
+  const hasDraft = o.lines.some(l=>l.status==="draft");
+  $("#sendBtn").disabled = !hasDraft;
+  $("#payBtn").disabled = o.lines.length===0;
+  $("#billBtn").disabled = o.lines.length===0 || tb.status==="bill";
+  $("#cleanBtn").style.display = tb.status==="cleaning" ? "" : "none";
+}
+const K_FLOW=["new","preparing","ready","served"];
+const K_NEXT={new:"startPreparing",preparing:"markReady",ready:"markServed"};
+function lineByUid(u){ for(const id in orders){ const l=orders[id].lines.find(x=>x.uid===u); if(l) return l; } return null; }
+function renderKDS(){
+  $("#kds").innerHTML = K_FLOW.map(st=>{
+    const list = tickets.filter(tk=>tk.status===st);
+    const cards = list.length ? list.map(tk=>{
+      const late = tk.minsAgo>15 && st!=="served";
+      const lis = tk.lineUids.map(u=>{ const l=lineByUid(u); if(!l) return "";
+        const m=itemById(l.itemId); const det=lineDetail(l);
+        const nxt = K_FLOW[K_FLOW.indexOf(l.kStatus)+1];
+        return "<li><div><b>"+l.qty+"× "+esc(m[lang])+"</b>"+(det?'<div class="kdet">'+esc(det)+"</div>":"")+"</div>"
+          +(nxt?'<button type="button" class="kitem-btn" data-kitem="'+l.uid+'" data-testid="kitem-'+l.uid+'">'+esc(t(nxt))+" ›</button>"
+               :'<span class="kitem-btn" aria-hidden="true">'+esc(t("done"))+"</span>")+"</li>";
+      }).join("");
+      return '<article class="ticket'+(late?" late":"")+'" data-testid="ticket-'+tk.id+'">'
+        +'<div class="thead"><span>#'+tk.id+" · "+esc(t("table"))+" "+tk.tableId+'</span><span class="ttime">'+tk.minsAgo+" "+esc(t("min"))+" "+esc(t("waiting"))+"</span></div>"
+        +"<ul>"+lis+"</ul>"
+        +(K_NEXT[st]?'<button type="button" class="btn primary advance" data-advance="'+tk.id+'" data-testid="advance-'+tk.id+'">'+esc(t(K_NEXT[st]))+"</button>":"")
+        +"</article>";
+    }).join("") : '<div class="kempty">'+esc(t("noTickets"))+"</div>";
+    return '<div class="kcol"><h3><span>'+esc(t(st))+'</span><span class="count">'+list.length+"</span></h3>"+cards+"</div>";
+  }).join("");
+}
+function renderMetrics(){
+  const inUse = tables.filter(x=>x.status==="occupied"||x.status==="bill").length;
+  const openValue = tables.reduce((s,tb)=> s + (orderOf(tb.id).lines.length?billOf(tb.id).total:0), 0);
+  const queue = tickets.filter(tk=>tk.status==="new"||tk.status==="preparing").length;
+  const ready = tickets.filter(tk=>tk.status==="ready").length;
+  const openLines=[]; tickets.filter(tk=>tk.status!=="served").forEach(tk=>tk.lineUids.forEach(u=>{const l=lineByUid(u); if(l) openLines.push(l);}));
+  const avgPrep = openLines.length ? openLines.reduce((s,l)=>s+itemById(l.itemId).prep*l.qty,0)/openLines.reduce((s,l)=>s+l.qty,0) : 0;
+  const revenue = completedBills.reduce((s,b)=>s+b.total,0);
+  const cards=[
+    [inUse+" / "+tables.length, t("mOccupied"), t("mOccupiedHow")+" "+tables.length+" "+t("mTables")],
+    [money(openValue), t("mOpenValue"), t("mOpenHow")],
+    [queue, t("mQueue"), t("mQueueHow")],
+    [ready, t("mReady"), t("mReadyHow")],
+    [avgPrep?avgPrep.toFixed(1)+" "+t("min"):"—", t("mAvgPrep"), t("mAvgHow")],
+    [money(revenue), t("mRevenue"), t("mRevenueHow")],
+    [completedBills.length, t("mBills"), t("mBillsHow")]
+  ];
+  $("#metrics").innerHTML = cards.map(c=>'<div class="metric"><div class="mval">'+esc(String(c[0]))+'</div><div class="mlab">'+esc(c[1])+'</div><div class="mhow">'+esc(c[2])+"</div></div>").join("");
+}
+function render(){ renderStatic(); renderTables(); renderMenu(); renderOrder(); renderKDS(); renderMetrics(); }
+
+/* ============ actions ============ */
+function selectTable(id){ selectedTable=id; renderTables(); renderOrder(); }
+function openModal(itemId){
+  const m=itemById(itemId);
+  modalState={itemId, qty:1, optId: m.opt?OPTIONS[m.opt].choices[0].id:null, extras:new Set(), note:""};
+  drawModal(); $("#overlay").classList.add("open");
+}
+function modalUnit(){
+  const m=itemById(modalState.itemId); let p=m.price;
+  if(m.opt&&modalState.optId){ const c=OPTIONS[m.opt].choices.find(x=>x.id===modalState.optId); if(c)p+=c.add; }
+  modalState.extras.forEach(e=>{p+=extraById(e).price;});
+  return p;
+}
+function drawModal(){
+  const m=itemById(modalState.itemId);
+  let html='<h3 id="modalTitle">'+esc(m[lang])+'</h3><p class="mdesc">'+esc(lang==="ar"?m.descAr:m.descEn)+" · "+money(m.price)+" · "+m.prep+" "+esc(t("min"))+"</p>";
+  if(m.opt){
+    html+="<fieldset><legend>"+esc(OPTIONS[m.opt].label[lang])+'</legend><div class="opts">'
+      +OPTIONS[m.opt].choices.map(c=>'<button type="button" class="opt'+(modalState.optId===c.id?" active":"")+'" data-opt="'+c.id+'" data-testid="opt-'+c.id+'">'+esc(c[lang])+(c.add?" +"+money(c.add):"")+"</button>").join("")
+      +"</div></fieldset>";
+  }
+  if(m.extras.length){
+    html+="<fieldset><legend>"+esc(t("extras"))+'</legend><div class="opts">'
+      +m.extras.map(eid=>{const e=extraById(eid);return '<button type="button" class="opt'+(modalState.extras.has(eid)?" active":"")+'" data-extra="'+eid+'" data-testid="extra-'+eid+'" aria-pressed="'+modalState.extras.has(eid)+'">'+esc(e[lang])+" +"+money(e.price)+"</button>";}).join("")
+      +"</div></fieldset>";
+  }
+  html+="<fieldset><legend>"+esc(t("quantity"))+'</legend><span class="stepper"><button type="button" id="mMinus" aria-label="-">−</button><b data-testid="modal-qty">'+modalState.qty+'</b><button type="button" id="mPlus" aria-label="+">+</button></span></fieldset>'
+    +"<fieldset><legend>"+esc(t("note"))+'</legend><textarea id="mNote" data-testid="modal-note" placeholder="'+esc(t("notePh"))+'">'+esc(modalState.note)+"</textarea></fieldset>"
+    +'<div class="modal-foot"><button type="button" class="btn" id="mCancel">'+esc(t("cancel"))+'</button>'
+    +'<button type="button" class="btn primary" id="mAdd" data-testid="modal-add">'+esc(t("addToOrder"))+" · "+money(modalUnit()*modalState.qty)+"</button></div>";
+  $("#modal").innerHTML=html;
+}
+function closeModal(){ $("#overlay").classList.remove("open"); modalState=null; }
+function addFromModal(){
+  const tb=tables.find(x=>x.id===selectedTable);
+  if(tb.status==="cleaning"){ toast(t("pickTableFirst")); closeModal(); return; }
+  modalState.note=$("#mNote").value.trim();
+  const o=orderOf(selectedTable);
+  o.lines.push(mkLine(modalState.itemId, modalState.qty, modalState.optId, [...modalState.extras], modalState.note, "draft"));
+  if(tb.status==="available") tb.status="occupied";
+  const name=itemById(modalState.itemId)[lang];
+  closeModal(); render();
+  toast(name+" "+t("added")+" "+selectedTable);
+}
+function sendToKitchen(){
+  const o=orderOf(selectedTable); const draft=o.lines.filter(l=>l.status==="draft");
+  if(!draft.length){ toast(t("nothingToSend")); return; }
+  draft.forEach(l=>{ l.status="sent"; l.kStatus="new"; });
+  tickets.unshift({id:ticketSeq++, tableId:selectedTable, minsAgo:0, status:"new", lineUids:draft.map(l=>l.uid)});
+  const tb=tables.find(x=>x.id===selectedTable); if(tb.status==="available") tb.status="occupied";
+  render(); toast(t("sentMsg")+" "+selectedTable);
+}
+function syncTicket(tk){
+  const sts=tk.lineUids.map(u=>lineByUid(u)).filter(Boolean).map(l=>l.kStatus);
+  if(!sts.length) return;
+  tk.status = K_FLOW[Math.min(...sts.map(s=>K_FLOW.indexOf(s)))];
+}
+function advanceTicket(id){
+  const tk=tickets.find(x=>x.id===id); if(!tk) return;
+  const nxt=K_FLOW[K_FLOW.indexOf(tk.status)+1]; if(!nxt) return;
+  tk.lineUids.forEach(u=>{ const l=lineByUid(u); if(l && K_FLOW.indexOf(l.kStatus)<K_FLOW.indexOf(nxt)) l.kStatus=nxt; });
+  syncTicket(tk); render();
+}
+function advanceItem(u){
+  const l=lineByUid(u); if(!l) return;
+  const nxt=K_FLOW[K_FLOW.indexOf(l.kStatus)+1]; if(!nxt) return;
+  l.kStatus=nxt;
+  tickets.forEach(tk=>{ if(tk.lineUids.includes(u)) syncTicket(tk); });
+  render();
+}
+function requestBill(){
+  const tb=tables.find(x=>x.id===selectedTable);
+  if(!orderOf(selectedTable).lines.length) return;
+  tb.status="bill"; render(); toast(t("billMsg")+" "+selectedTable);
+}
+function payAndClose(){
+  const o=orderOf(selectedTable); if(!o.lines.length){ toast(t("nothingToPay")); return; }
+  const b=billOf(selectedTable);
+  completedBills.push({total:Math.round(b.total*100)/100});
+  tickets.forEach(tk=>{ if(tk.tableId===selectedTable && tk.status!=="served"){
+    tk.lineUids.forEach(u=>{const l=lineByUid(u); if(l) l.kStatus="served";}); tk.status="served"; }});
+  orders[selectedTable]=newOrder();
+  const tb=tables.find(x=>x.id===selectedTable); tb.status="cleaning";
+  render(); toast(t("paidMsg")+" "+selectedTable+" "+t("paidMsg2"));
+}
+function markCleaned(){
+  const tb=tables.find(x=>x.id===selectedTable);
+  if(tb.status!=="cleaning") return;
+  tb.status="available"; render(); toast(t("cleanMsg")+" "+selectedTable+" "+t("cleanMsg2"));
+}
+
+/* ============ events ============ */
+document.addEventListener("click", e=>{
+  const q=s=>e.target.closest(s);
+  let el;
+  if(el=q("[data-table]")) selectTable(+el.dataset.table);
+  else if(el=q("[data-cat]")){ activeCat=el.dataset.cat; renderMenu(); }
+  else if(el=q("[data-item]")) openModal(el.dataset.item);
+  else if(el=q("[data-pay]")){ payMethod=el.dataset.pay; renderStatic(); }
+  else if(el=q("[data-inc]")){ const l=lineByUid(+el.dataset.inc); if(l){l.qty++; render();} }
+  else if(el=q("[data-dec]")){ const l=lineByUid(+el.dataset.dec); if(l&&l.qty>1){l.qty--; render();} }
+  else if(el=q("[data-remove]")){ const o=orderOf(selectedTable); o.lines=o.lines.filter(l=>l.uid!==+el.dataset.remove); render(); }
+  else if(el=q("[data-advance]")) advanceTicket(+el.dataset.advance);
+  else if(el=q("[data-kitem]")) advanceItem(+el.dataset.kitem);
+  else if(el=q("[data-opt]")){ modalState.optId=el.dataset.opt; modalState.note=$("#mNote").value; drawModal(); }
+  else if(el=q("[data-extra]")){ const id=el.dataset.extra; modalState.extras.has(id)?modalState.extras.delete(id):modalState.extras.add(id); modalState.note=$("#mNote").value; drawModal(); }
+  else if(q("#mPlus")){ modalState.qty++; modalState.note=$("#mNote").value; drawModal(); }
+  else if(q("#mMinus")){ if(modalState.qty>1)modalState.qty--; modalState.note=$("#mNote").value; drawModal(); }
+  else if(q("#mAdd")) addFromModal();
+  else if(q("#mCancel")) closeModal();
+  else if(e.target.id==="overlay") closeModal();
+  else if(q("#sendBtn")) sendToKitchen();
+  else if(q("#billBtn")) requestBill();
+  else if(q("#payBtn")) payAndClose();
+  else if(q("#cleanBtn")) markCleaned();
+  else if(q("#guestPlus")){ orderOf(selectedTable).guests++; renderOrder(); }
+  else if(q("#guestMinus")){ const o=orderOf(selectedTable); if(o.guests>1)o.guests--; renderOrder(); }
+  else if(q("#splitPlus")){ orderOf(selectedTable).split++; renderOrder(); renderTables(); }
+  else if(q("#splitMinus")){ const o=orderOf(selectedTable); if(o.split>1)o.split--; renderOrder(); }
+  else if(q("#langBtn")){ lang = lang==="en"?"ar":"en"; render(); if(modalState) drawModal(); }
+  else if(q("#themeBtn")){
+    const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",next);
+    try{localStorage.setItem("tableflow-theme",next);}catch(err){}
+    renderStatic();
+  }
+});
+document.addEventListener("change", e=>{
+  if(e.target.id==="discountSel"){ orderOf(selectedTable).discount=+e.target.value; renderOrder(); renderTables(); renderMetrics(); }
+});
+$("#search").addEventListener("input", e=>{ searchQ=e.target.value; renderMenu(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"&&modalState) closeModal(); });
+setInterval(()=>{ tickets.forEach(tk=>{ if(tk.status!=="served") tk.minsAgo++; }); renderKDS(); }, 60000);
+render();
+</script>
+</body>
+</html>
