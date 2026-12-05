@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlotNest — Appointment Booking &amp; Schedule Dashboard · Portfolio Demo</title>
+<meta name="description" content="SlotNest portfolio demo: appointment booking with real conflict prevention, day/week schedule, waitlist and reminders. Sample data only.">
+<script>
+/* Theme before first paint: saved choice wins, otherwise the OS preference. */
+(function(){try{var t=localStorage.getItem('slotnest-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('slotnest-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#f3f0fa; --surface:#ffffff; --surface-2:#ece7f7; --surface-3:#e2daf3;
+  --ink:#231b38; --muted:#554b6e; --faint:#6f648c;
+  --line:#ddd3f0; --line-strong:#c6b8e6;
+  --primary:#6c3ce9; --primary-ink:#ffffff; --primary-soft:#ede6fd;
+  --accent:#d9481f; --accent-soft:#fdeee8;
+  --ok:#0b6e57; --ok-soft:#e0f2ec;
+  --warn:#8a5a00; --warn-soft:#fdf0d3;
+  --bad:#b4233a; --bad-soft:#fbe7eb;
+  --info:#1d4ed8; --info-soft:#e3ebfd;
+  --side:#241638; --side-2:#2f1d4a; --side-ink:#f2ecfd; --side-muted:#c9bce8;
+  --shadow:0 10px 30px rgba(52,32,110,.10); --shadow-sm:0 3px 12px rgba(52,32,110,.08);
+  --radius:18px; --radius-sm:12px;
+  --slot-booked:#e9e2f6; --slot-break:repeating-linear-gradient(45deg,#efeaf9 0 6px,#e3daf5 6px 12px);
+}
+html[data-theme="dark"]{
+  --bg:#161021; --surface:#221836; --surface-2:#2a1f44; --surface-3:#352757;
+  --ink:#f2edfc; --muted:#c6bade; --faint:#a99ac6;
+  --line:#3a2c5c; --line-strong:#4d3a78;
+  --primary:#a583f5; --primary-ink:#1d1233; --primary-soft:#332257;
+  --accent:#ff9a7a; --accent-soft:#40231b;
+  --ok:#4fd1ae; --ok-soft:#123b31;
+  --warn:#f5c04e; --warn-soft:#3f3010;
+  --bad:#ff8fa3; --bad-soft:#431c28;
+  --info:#8db4ff; --info-soft:#1d2f57;
+  --side:#120b20; --side-2:#1d1233; --side-ink:#f2ecfd; --side-muted:#b3a3d6;
+  --shadow:0 10px 30px rgba(0,0,0,.38); --shadow-sm:0 3px 12px rgba(0,0,0,.30);
+  --slot-booked:#2c2147; --slot-break:repeating-linear-gradient(45deg,#2a1f44 0 6px,#241838 6px 12px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic",Tahoma,sans-serif;
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:6px}
+svg{display:block}
+.muted{color:var(--muted)} .small{font-size:.86rem} .tiny{font-size:.78rem}
+[hidden]{display:none!important}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+main{padding:0 28px 56px;max-width:1320px;width:100%;margin:0 auto;min-width:0}
+section,.card,.kpi{min-width:0}
+.book-grid>*,.two-col>*,.overview-grid>*,.hero>*,.case-grid>*{min-width:0}
+html,body{overflow-x:clip}
+section{scroll-margin-top:84px;margin-top:34px}
+
+/* ---------- Sidebar ---------- */
+.sidebar{background:var(--side);color:var(--side-ink);padding:26px 20px;display:flex;flex-direction:column;gap:26px;
+  position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--side-2);border:1px solid #4d3a78;
+  display:grid;place-items:center;flex:none}
+.logo-name{font-size:1.35rem;font-weight:800;letter-spacing:.2px}
+.logo-tag{font-size:.78rem;color:var(--side-muted)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:11px;color:var(--side-muted);text-decoration:none;
+  padding:10px 12px;border-radius:11px;font-weight:600;font-size:.95rem}
+.nav a:hover{background:var(--side-2);color:var(--side-ink)}
+.nav a svg{flex:none}
+.side-card{background:var(--side-2);border:1px solid #4d3a78;border-radius:var(--radius-sm);padding:14px}
+.side-card h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--side-muted);margin-bottom:6px}
+.side-card p{font-size:.86rem;color:var(--side-ink)}
+.side-spacer{flex:1}
+.btn-ghost-side{width:100%;background:transparent;border:1px solid #6b549e;color:var(--side-ink);
+  border-radius:11px;padding:10px 12px;font-weight:700}
+.btn-ghost-side:hover{background:var(--side-2)}
+
+/* ---------- Topbar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.crumb{font-weight:800;font-size:1.02rem}
+.crumb span{color:var(--muted);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  font-size:.76rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px}
+.topbar-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lang-switch{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font-weight:700;
+  padding:6px 16px;border-radius:999px;font-size:.92rem}
+.lang-switch button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.theme-btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--line-strong);border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:var(--shadow-sm)}
+.theme-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+/* ---------- Hero + KPIs ---------- */
+.hero{margin-top:30px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:end}
+.hero h1{font-size:clamp(1.9rem,3.4vw,2.7rem);font-weight:850;letter-spacing:-.01em}
+.hero h1 .hl{color:var(--primary)}
+.hero p{color:var(--muted);margin-top:10px;max-width:58ch}
+.next-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:var(--shadow-sm);display:flex;gap:14px;align-items:flex-start}
+.next-card .ic{width:44px;height:44px;border-radius:13px;background:var(--ok-soft);color:var(--ok);
+  display:grid;place-items:center;flex:none}
+.next-card h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.next-card .big{font-size:1.18rem;font-weight:800;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow-sm)}
+.kpi .k-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.84rem;font-weight:700}
+.kpi .k-value{font-size:2rem;font-weight:850;margin-top:6px;line-height:1}
+.kpi .k-sub{color:var(--muted);font-size:.84rem;margin-top:6px}
+.meter{height:8px;border-radius:99px;background:var(--surface-2);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--primary);transition:width .4s ease}
+.meter i.ok{background:var(--ok)} .meter i.warn{background:var(--warn)} .meter i.bad{background:var(--bad)}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow-sm)}
+.card > h2{font-size:1.22rem;font-weight:800}
+.card > .sub{color:var(--muted);font-size:.92rem;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 104px;gap:12px;align-items:center;padding:9px 0;
+  border-bottom:1px dashed var(--line);font-size:.92rem}
+.bar-row:last-child{border-bottom:0}
+.bar-track{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:99px}
+.bar-row .who{font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.bar-row .num{text-align:end;color:var(--muted);font-variant-numeric:tabular-nums}
+.week-chart{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:18px;padding-top:8px}
+.wc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.wc-bar{width:100%;max-width:44px;border-radius:9px 9px 4px 4px;background:var(--primary-soft);
+  border:1.5px solid var(--primary);position:relative;min-height:6px}
+.wc-bar.today{background:var(--primary)}
+.wc-val{font-weight:800;font-size:.9rem}
+.wc-day{color:var(--muted);font-size:.8rem;font-weight:700;text-align:center}
+
+/* ---------- Section heads ---------- */
+.sec-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h2{font-size:1.55rem;font-weight:850}
+.sec-head p{color:var(--muted);max-width:70ch;margin-top:4px}
+.step-tag{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  background:var(--primary);color:var(--primary-ink);font-weight:800;font-size:.85rem;flex:none}
+.step-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;margin:24px 0 12px}
+.step-title:first-child{margin-top:0}
+.step-title .hint{font-weight:600;color:var(--muted);font-size:.86rem}
+
+/* ---------- Booking ---------- */
+.book-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.choice{text-align:start;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+  padding:15px;color:var(--ink);transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--primary)}
+.choice[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);
+  box-shadow:inset 0 0 0 1px var(--primary)}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.choice .c-top{display:flex;align-items:center;gap:10px}
+.choice .c-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:var(--surface-2);color:var(--primary)}
+.choice[aria-pressed="true"] .c-ic{background:var(--surface)}
+.choice h3{font-size:.99rem;font-weight:800}
+.choice .c-meta{color:var(--muted);font-size:.84rem;margin-top:7px;display:flex;gap:12px;flex-wrap:wrap}
+.choice .c-price{font-weight:850;color:var(--primary)}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-weight:850;color:#fff;font-size:.95rem}
+.date-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.date-btn{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+  padding:11px 4px;text-align:center;color:var(--ink)}
+.date-btn:hover{border-color:var(--primary)}
+.date-btn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.date-btn .dow{font-size:.78rem;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+.date-btn .dnum{font-size:1.3rem;font-weight:850;line-height:1.15}
+.date-btn .dmon{font-size:.76rem;opacity:.85}
+.date-btn .today-tag{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.slot-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.slot-meta strong{color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line-strong);flex:none}
+.sw.avail{background:var(--surface);border-color:var(--ok)}
+.sw.booked{background:var(--slot-booked)}
+.sw.break{background:var(--slot-break)}
+.sw.past{background:var(--surface-2);opacity:.6}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;
+  max-height:296px;overflow-y:auto;padding:2px}
+.slot{border:1.5px solid var(--ok);background:var(--surface);color:var(--ink);border-radius:11px;
+  padding:9px 4px;font-weight:750;font-size:.93rem;font-variant-numeric:tabular-nums;text-align:center}
+.slot:hover{background:var(--ok-soft)}
+.slot[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.slot:disabled{cursor:not-allowed;font-weight:600}
+.slot.booked{background:var(--slot-booked);border-color:var(--line);color:var(--faint);text-decoration:line-through}
+.slot.break{background:var(--slot-break);border-color:var(--line);color:var(--faint)}
+.slot.past{background:var(--surface-2);border-color:var(--line);color:var(--faint);opacity:.65}
+.empty-note{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);
+  color:var(--ink);border-radius:var(--radius-sm);padding:14px 16px;font-size:.94rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-weight:700;font-size:.9rem}
+.field label .req{color:var(--bad)}
+.field input,.field select,.field textarea{background:var(--surface);border:1.5px solid var(--line-strong);
+  border-radius:11px;padding:11px 13px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none;
+  box-shadow:0 0 0 3px var(--primary-soft)}
+.field .err{color:var(--bad);font-size:.84rem;font-weight:650}
+.field input.invalid{border-color:var(--bad)}
+.form-error{background:var(--bad-soft);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);
+  border-radius:var(--radius-sm);padding:12px 15px;font-weight:650;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;
+  padding:12px 22px;font-weight:800;border:1.5px solid transparent;font-size:.98rem}
+.btn-primary{background:var(--primary);color:var(--primary-ink)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-soft{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.btn-soft:hover{border-color:var(--primary)}
+.btn-sm{padding:8px 14px;font-size:.88rem;border-radius:10px}
+.btn-danger{background:var(--bad-soft);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn-ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.summary{position:sticky;top:92px}
+.summary h2{font-size:1.1rem}
+.sum-rows{margin-top:14px;display:flex;flex-direction:column}
+.sum-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+.sum-row dt{color:var(--muted);font-weight:650}
+.sum-row dd{margin:0;font-weight:750;text-align:end}
+.sum-total{display:flex;justify-content:space-between;align-items:center;padding-top:14px;font-weight:850;font-size:1.08rem}
+.success{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:var(--radius);
+  padding:20px;margin-top:16px}
+.success h3{color:var(--ok);display:flex;align-items:center;gap:9px;font-size:1.08rem}
+.success .ref{font-size:1.25rem;font-weight:850;letter-spacing:.04em;margin-top:8px}
+.success p{margin-top:6px;font-size:.94rem}
+.success .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style>
+</head>
+<body>
+<style>
+/* ---------- Timeline ---------- */
+.timeline-wrap{overflow-x:auto;padding-bottom:4px;max-width:100%}
+.timeline{min-width:720px}
+.tl-head{display:grid;grid-template-columns:74px repeat(4,1fr);gap:10px;margin-bottom:8px}
+.tl-head .th{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.92rem;min-width:0}
+.tl-head .th small{display:block;color:var(--muted);font-weight:650;font-size:.78rem}
+.tl-body{position:relative;display:grid;grid-template-columns:74px repeat(4,1fr);gap:10px}
+.tl-times{position:relative}
+.tl-times span{position:absolute;inset-inline-end:8px;transform:translateY(-50%);color:var(--muted);
+  font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-col{position:relative;border:1px solid var(--line);border-radius:12px;background:
+  repeating-linear-gradient(to bottom,var(--surface) 0,var(--surface) 51px,var(--line) 51px,var(--line) 52px)}
+.tl-col.off{background:var(--surface-2)}
+.tl-break{position:absolute;inset-inline:0;background:var(--slot-break);opacity:.85;
+  display:grid;place-items:center;color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.tl-appt{position:absolute;inset-inline:5px;border-radius:9px;padding:4px 8px;overflow:hidden;cursor:pointer;
+  border:1.5px solid;text-align:start;color:var(--ink);min-height:24px}
+.tl-appt b{display:block;font-size:.78rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-appt span{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-appt.pending{border-style:dashed}
+.tl-appt.cancelled{opacity:.45}
+.tl-appt.cancelled b{text-decoration:line-through}
+.tl-off-label{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:800;font-size:.88rem}
+.tl-now{position:absolute;inset-inline-start:84px;inset-inline-end:0;height:2px;background:var(--accent);z-index:3;pointer-events:none}
+.tl-now::before{content:"";position:absolute;inset-inline-start:-5px;top:-4px;width:10px;height:10px;
+  border-radius:50%;background:var(--accent)}
+
+/* ---------- Schedule ---------- */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:750;padding:7px 20px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.toolbar select,.toolbar input[type="search"]{background:var(--surface);border:1.5px solid var(--line-strong);
+  border-radius:11px;padding:9px 12px}
+.toolbar .grow{flex:1;min-width:170px}
+.sched-day-head{font-weight:850;font-size:1.02rem;margin:20px 0 10px;display:flex;gap:10px;align-items:center}
+.sched-day-head:first-child{margin-top:0}
+.sched-day-head .count{background:var(--primary-soft);color:var(--primary);border-radius:999px;
+  padding:1px 10px;font-size:.8rem;font-weight:800}
+.appt{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:16px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--line-strong);
+  border-radius:var(--radius-sm);padding:15px 17px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.appt.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--primary)}100%{box-shadow:var(--shadow-sm)}}
+.appt .when{font-weight:850;font-variant-numeric:tabular-nums}
+.appt .when small{display:block;color:var(--muted);font-weight:650}
+.appt .who{font-weight:800;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.appt .meta{color:var(--muted);font-size:.89rem;margin-top:3px;display:flex;gap:14px;flex-wrap:wrap}
+.appt .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:850;letter-spacing:.04em;
+  text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.confirmed{background:var(--ok-soft);color:var(--ok)}
+.status.pending{background:var(--warn-soft);color:var(--warn)}
+.status.cancelled{background:var(--bad-soft);color:var(--bad)}
+.status.completed{background:var(--info-soft);color:var(--info)}
+.status.waiting{background:var(--warn-soft);color:var(--warn)}
+.status.notified{background:var(--info-soft);color:var(--info)}
+.status.freed{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- Waitlist / reminders ---------- */
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.list-row{display:flex;gap:13px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+.list-row:last-child{border-bottom:0}
+.list-row .grow{flex:1;min-width:0}
+.list-row .t{font-weight:800;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.list-row .m{color:var(--muted);font-size:.88rem;margin-top:2px}
+.list-row .acts{display:flex;gap:7px;flex-wrap:wrap}
+.switch-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.switch-row .grow{flex:1}
+.switch{position:relative;width:50px;height:28px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch .track{position:absolute;inset:0;background:var(--surface-3);border-radius:999px;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked + .track{background:var(--primary)}
+.switch input:checked + .track::after{transform:translateX(22px)}
+[dir="rtl"] .switch input:checked + .track::after{transform:translateX(-22px)}
+.switch input:focus-visible + .track{outline:3px solid var(--primary);outline-offset:2px}
+.log{margin-top:14px;background:var(--surface-2);border-radius:var(--radius-sm);padding:13px 15px;font-size:.88rem}
+.log h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:7px}
+.log li{margin:4px 0}
+.log ul{margin:0;padding-inline-start:18px}
+
+/* ---------- Case study ---------- */
+.case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.case-grid .card h3{font-size:1.02rem;font-weight:850;display:flex;gap:9px;align-items:center}
+.case-grid ul{margin:11px 0 0;padding-inline-start:19px;color:var(--muted);font-size:.93rem}
+.case-grid li{margin:6px 0}
+.case-grid li b{color:var(--ink)}
+.limits{margin-top:16px;border-color:color-mix(in srgb,var(--warn) 55%,transparent);
+  background:color-mix(in srgb,var(--warn-soft) 55%,var(--surface))}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);
+  display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;font-size:.9rem}
+
+/* ---------- Modal + toast ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(20,12,40,.58);z-index:80;display:grid;place-items:center;padding:18px}
+.modal{background:var(--surface);color:var(--ink);border-radius:20px;max-width:640px;width:100%;
+  max-height:90vh;overflow-y:auto;padding:26px;box-shadow:var(--shadow)}
+.modal h2{font-size:1.3rem;font-weight:850}
+.modal .sub{color:var(--muted);margin-top:5px;font-size:.94rem}
+.modal .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(-50%,16px);z-index:90;
+  background:var(--side);color:var(--side-ink);border:1px solid #6b549e;border-radius:14px;
+  padding:14px 20px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;max-width:min(92vw,560px);text-align:center}
+[dir="rtl"] .toast{transform:translate(50%,16px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[dir="rtl"] .toast.show{transform:translate(50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .book-grid{grid-template-columns:1fr}
+  .summary{position:static}
+  .case-grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;padding:18px 18px 14px;gap:14px}
+  .nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .nav a{white-space:nowrap;padding:8px 12px}
+  .side-card,.side-spacer{display:none}
+  .btn-ghost-side{width:auto}
+  main{padding:0 16px 48px}
+  .hero,.overview-grid,.two-col{grid-template-columns:1fr}
+  .appt{grid-template-columns:1fr;gap:9px}
+  .appt .actions{justify-content:flex-start}
+  .form-grid{grid-template-columns:1fr}
+  .date-strip{grid-template-columns:repeat(7,minmax(58px,1fr));overflow-x:auto;padding-bottom:4px}
+  .bar-row{grid-template-columns:104px minmax(0,1fr) 82px}
+}
+@media (max-width:520px){
+  .kpis{grid-template-columns:1fr}
+  .choice-grid{grid-template-columns:1fr}
+  #serviceGrid{grid-template-columns:1fr 1fr}
+  #serviceGrid .choice{padding:12px}
+  .slot-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .topbar{gap:9px}
+  .crumb{font-size:.95rem}
+  .card{padding:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="1.8" stroke-linecap="round">
+          <path d="M3 15c2.5 3.4 5.6 5 9 5s6.5-1.6 9-5"/><path d="M5.5 11.5c1.9 2.5 4.1 3.7 6.5 3.7s4.6-1.2 6.5-3.7"/>
+          <circle cx="12" cy="7" r="3.2"/><path d="M12 5.4V7l1.2.8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">SlotNest</div>
+        <div class="logo-tag" data-i18n="tagline">Every slot, neatly nested.</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="SlotNest">
+      <a href="#book"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v6M9 16h6"/></svg><span data-i18n="nav_book">Book appointment</span></a>
+      <a href="#schedule"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.4"/></svg><span data-i18n="nav_schedule">Schedule</span></a>
+      <a href="#waitlist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span data-i18n="nav_waitlist">Waitlist &amp; reminders</span></a>
+      <a href="#overview"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span data-i18n="nav_overview">Overview</span></a>
+      <a href="#case"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 12h7M9 16h5"/></svg><span data-i18n="nav_case">Case study</span></a>
+    </nav>
+    <div class="side-card">
+      <h3 data-i18n="side_demo_h">Portfolio demo</h3>
+      <p data-i18n="side_demo_p">All names, bookings and numbers are sample data generated in your browser. Nothing is sent anywhere.</p>
+    </div>
+    <div class="side-spacer"></div>
+    <button type="button" class="btn-ghost-side" id="resetBtn" data-i18n="reset_demo">Reset demo data</button>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <main>
+    <div class="topbar">
+      <div class="crumb">SlotNest <span data-i18n="crumb">/ Appointment Booking &amp; Schedule Dashboard</span></div>
+      <span class="badge" data-i18n="demo_badge">Portfolio Demo · Sample Data</span>
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / اللغة">
+          <button type="button" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" id="langAr" aria-pressed="false">عربي</button>
+        </div>
+        <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Booking ===== -->
+    <section id="book">
+      <ol class="wizard-rail" aria-label="Booking steps">
+        <li><span>1</span><b data-i18n="step_service">Choose a service</b></li>
+        <li><span>2</span><b data-i18n="step_provider">Choose a provider</b></li>
+        <li><span>3</span><b data-i18n="step_date">Choose a day</b></li>
+        <li><span>4</span><b data-i18n="step_time">Choose a start time</b></li>
+        <li><span>5</span><b data-i18n="step_details">Your details</b></li>
+      </ol>
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="book_h">Book an appointment</h2>
+          <p data-i18n="book_p">Pick a service and provider, choose a day, and only genuinely free start times can be selected. Booked, break and past times stay visible — disabled — so the conflict rules are easy to audit.</p>
+        </div>
+      </div>
+      <div class="book-grid">
+        <div class="card">
+          <div class="step-title"><span class="step-tag">1</span><span data-i18n="step_service">Choose a service</span></div>
+          <div class="choice-grid" id="serviceGrid"></div>
+
+          <div class="step-title"><span class="step-tag">2</span><span data-i18n="step_provider">Choose a provider</span>
+            <span class="hint" data-i18n="step_provider_hint">Only providers who offer the selected service can be picked.</span></div>
+          <div class="choice-grid" id="providerGrid"></div>
+
+          <div class="step-title"><span class="step-tag">3</span><span data-i18n="step_date">Choose a day</span>
+            <span class="hint" data-i18n="step_date_hint">Next 7 days.</span></div>
+          <div class="date-strip" id="dateStrip"></div>
+
+          <div class="step-title"><span class="step-tag">4</span><span data-i18n="step_time">Choose a start time</span></div>
+          <div class="slot-meta" id="slotMeta"></div>
+          <div id="slotArea"></div>
+          <div class="legend">
+            <span><i class="sw avail"></i><span data-i18n="legend_avail">Available</span></span>
+            <span><i class="sw booked"></i><span data-i18n="legend_booked">Booked / would overlap</span></span>
+            <span><i class="sw break"></i><span data-i18n="legend_break">Break or outside hours</span></span>
+            <span><i class="sw past"></i><span data-i18n="legend_past">Already passed</span></span>
+          </div>
+
+          <div class="step-title"><span class="step-tag">5</span><span data-i18n="step_details">Your details</span>
+            <span class="hint" data-i18n="step_details_hint">Demo form — nothing is sent or stored on a server.</span></div>
+          <form id="bookForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="bkName"><span data-i18n="f_name">Full name</span> <span class="req">*</span></label>
+                <input id="bkName" type="text" autocomplete="name" data-i18n-ph="f_name_ph" placeholder="e.g. Alex Morgan">
+                <span class="err" id="errName" hidden></span>
+              </div>
+              <div class="field">
+                <label for="bkPhone"><span data-i18n="f_phone">Mobile number</span> <span class="req">*</span></label>
+                <input id="bkPhone" type="tel" autocomplete="tel" dir="ltr" style="text-align:start" data-i18n-ph="f_phone_ph" placeholder="+20 1xx xxx xxxx">
+                <span class="err" id="errPhone" hidden></span>
+              </div>
+              <div class="field full">
+                <label for="bkNotes" data-i18n="f_notes">Notes for the provider (optional)</label>
+                <textarea id="bkNotes" rows="2" data-i18n-ph="f_notes_ph" placeholder="Anything the provider should know before the visit…"></textarea>
+              </div>
+            </div>
+            <div class="form-error" id="formError" hidden></div>
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary" id="bookSubmit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span data-i18n="book_btn">Confirm booking request</span>
+              </button>
+              <button type="button" class="btn btn-soft" id="joinWaitBtn" data-i18n="join_wait_btn">No time suits me — join waitlist</button>
+            </div>
+          </form>
+          <div class="success" id="successPanel" hidden></div>
+        </div>
+
+        <aside class="card summary" aria-live="polite">
+          <h2 data-i18n="summary_h">Booking summary</h2>
+          <dl class="sum-rows">
+            <div class="sum-row"><dt data-i18n="sum_service">Service</dt><dd id="sumService">—</dd></div>
+            <div class="sum-row"><dt data-i18n="sum_provider">Provider</dt><dd id="sumProvider">—</dd></div>
+            <div class="sum-row"><dt data-i18n="sum_date">Date</dt><dd id="sumDate">—</dd></div>
+            <div class="sum-row"><dt data-i18n="sum_time">Time</dt><dd id="sumTime">—</dd></div>
+            <div class="sum-row"><dt data-i18n="sum_duration">Duration</dt><dd id="sumDuration">—</dd></div>
+            <div class="sum-row"><dt data-i18n="sum_room">Room</dt><dd id="sumRoom">—</dd></div>
+          </dl>
+          <div class="sum-total"><span data-i18n="sum_fee">Service fee</span><span id="sumPrice">—</span></div>
+          <p class="muted small" style="margin-top:10px" data-i18n="summary_note">Sample price for display only. This demo takes no payment; in production the fee would be settled through the clinic's own payment provider.</p>
+          <p class="muted small" style="margin-top:8px" data-i18n="buffer_note">A 5-minute turnover buffer after every appointment is included in the availability calculation.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== Day timeline ===== -->
+    <section id="timelineSec">
+      <div class="sec-head">
+        <div>
+          <h2><span data-i18n="timeline_h">Day timeline</span> · <span id="timelineDate">—</span></h2>
+          <p data-i18n="timeline_p">Every provider side by side for the day selected above. Hatched bands are breaks, dashed blocks are pending, and the coral line is the current time. Select any block to jump to it in the schedule.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="timeline-wrap"><div class="timeline" id="timeline"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== Schedule ===== -->
+    <section id="schedule">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="schedule_h">Schedule</h2>
+          <p data-i18n="schedule_p">Staff view: confirm pending requests, cancel, or reschedule — rescheduling re-checks availability and cannot create an overlap. Cancelling frees the slot immediately and flags matching waitlist entries.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="seg" role="group" id="viewSeg">
+            <button type="button" data-view="day" aria-pressed="true" data-i18n="view_day">Day</button>
+            <button type="button" data-view="week" aria-pressed="false" data-i18n="view_week">Week</button>
+          </div>
+          <select id="fProvider" aria-label="Provider filter"></select>
+          <select id="fStatus" aria-label="Status filter"></select>
+          <input type="search" id="fSearch" class="grow" data-i18n-ph="search_ph" placeholder="Search client name or reference…">
+          <span class="muted small" id="schedCount"></span>
+        </div>
+        <div id="scheduleList"></div>
+      </div>
+    </section>
+
+    <!-- ===== Overview ===== -->
+    <section id="overview" style="margin-top:0">
+      <div class="hero">
+        <div>
+          <h1><span data-i18n="hero_h1a">Appointments that</span> <span class="hl" data-i18n="hero_h1b">never double-book.</span></h1>
+          <p data-i18n="hero_p">SlotNest computes real availability from each service's duration, every provider's working hours and breaks, and the bookings already on the calendar — then refuses any overlap. Try booking, cancelling and rescheduling below; every number on this page is calculated live from the sample schedule.</p>
+        </div>
+        <div class="next-card">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <div>
+            <h3 data-i18n="next_avail">Next available slot</h3>
+            <div class="big" id="nextAvail">—</div>
+            <div class="muted small" id="nextAvailSub">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i18n="kpi_occ">Occupancy today</span></div>
+          <div class="k-value" id="kpiOcc">—</div>
+          <div class="meter"><i id="kpiOccBar" style="width:0%"></i></div>
+          <div class="k-sub" id="kpiOccSub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg><span data-i18n="kpi_pending">Pending confirmation</span></div>
+          <div class="k-value" id="kpiPending">—</div>
+          <div class="k-sub" data-i18n="kpi_pending_sub">Bookings waiting for staff to confirm in the schedule below.</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span data-i18n="kpi_cancel">Cancellation rate</span></div>
+          <div class="k-value" id="kpiCancel">—</div>
+          <div class="meter"><i id="kpiCancelBar" class="bad" style="width:0%"></i></div>
+          <div class="k-sub" id="kpiCancelSub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="kpi_open">Open start times today</span></div>
+          <div class="k-value" id="kpiOpen">—</div>
+          <div class="k-sub" data-i18n="kpi_open_sub">For a 30-minute service, across all providers, from now on.</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card">
+          <h2 data-i18n="prov_occ_h">Provider occupancy today</h2>
+          <p class="sub" data-i18n="prov_occ_sub">Booked minutes ÷ working minutes (breaks and days off excluded).</p>
+          <div id="providerBars" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="week_h">Bookings, next 7 days</h2>
+          <p class="sub" data-i18n="week_sub">Confirmed + pending appointments per day. Book or cancel and watch it move.</p>
+          <div class="week-chart" id="weekChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Waitlist & reminders ===== -->
+    <section id="waitlist">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="wait_h">Waitlist &amp; reminders</h2>
+          <p data-i18n="wait_p">When a cancellation frees a matching slot, the waitlist entry is flagged so staff can offer it. Reminders here are simulated — no SMS or email is actually sent.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h2 data-i18n="waitlist_h">Waitlist</h2>
+          <p class="sub" data-i18n="waitlist_sub">People hoping for an earlier or specific slot.</p>
+          <div id="waitList" style="margin-top:8px"></div>
+          <form id="waitForm" novalidate style="margin-top:18px;border-top:1px dashed var(--line);padding-top:18px">
+            <h3 style="font-size:1rem;font-weight:850;margin-bottom:12px" data-i18n="wait_add_h">Add to waitlist</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="wlName"><span data-i18n="f_name">Full name</span> <span class="req">*</span></label>
+                <input id="wlName" type="text" data-i18n-ph="f_name_ph" placeholder="e.g. Alex Morgan">
+              </div>
+              <div class="field">
+                <label for="wlPhone"><span data-i18n="f_phone">Mobile number</span> <span class="req">*</span></label>
+                <input id="wlPhone" type="tel" dir="ltr" style="text-align:start" data-i18n-ph="f_phone_ph" placeholder="+20 1xx xxx xxxx">
+              </div>
+              <div class="field">
+                <label for="wlService" data-i18n="sum_service">Service</label>
+                <select id="wlService"></select>
+              </div>
+              <div class="field">
+                <label for="wlProvider" data-i18n="sum_provider">Provider</label>
+                <select id="wlProvider"></select>
+              </div>
+              <div class="field full">
+                <label for="wlDate" data-i18n="wait_pref_date">Preferred day</label>
+                <select id="wlDate"></select>
+              </div>
+            </div>
+            <div class="form-error" id="wlError" hidden></div>
+            <button type="submit" class="btn btn-primary btn-sm" style="margin-top:14px" data-i18n="wait_add_btn">Join waitlist</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="reminders_h">Reminders</h2>
+          <p class="sub" data-i18n="reminders_sub">Demo controls. In production these would go through an SMS/email provider with consent and opt-out.</p>
+          <div style="margin-top:8px">
+            <div class="switch-row">
+              <div class="grow"><b data-i18n="rem_24">24-hour reminder</b>
+                <div class="muted small" data-i18n="rem_24_sub">Sent the day before the appointment.</div></div>
+              <label class="switch"><input type="checkbox" id="rem24" checked><span class="track"></span></label>
+            </div>
+            <div class="switch-row">
+              <div class="grow"><b data-i18n="rem_2">2-hour reminder</b>
+                <div class="muted small" data-i18n="rem_2_sub">A short nudge on the day itself.</div></div>
+              <label class="switch"><input type="checkbox" id="rem2" checked><span class="track"></span></label>
+            </div>
+          </div>
+          <h3 style="font-size:1rem;font-weight:850;margin:18px 0 4px" data-i18n="rem_upcoming">Upcoming appointments</h3>
+          <div id="reminderList"></div>
+          <div class="log">
+            <h3 data-i18n="rem_log_h">Simulated send log</h3>
+            <ul id="reminderLog"><li class="muted" data-i18n="rem_log_empty">Nothing sent yet in this demo session.</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Case study ===== -->
+    <section id="case">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="case_h">Case study — what this demo proves, and what it does not</h2>
+          <p data-i18n="case_p">An honest summary for anyone evaluating this as portfolio work.</p>
+        </div>
+      </div>
+      <div class="case-grid">
+        <div class="card">
+          <h3><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-i18n="case_problem_h">The problem</span></h3>
+          <ul>
+            <li data-i18n="case_problem_1">Clinics and studios lose time to double-bookings when availability is judged by eye from a paper diary or chat thread.</li>
+            <li data-i18n="case_problem_2">Services have different durations, providers keep different hours and breaks — a fixed grid of equal slots does not fit.</li>
+            <li data-i18n="case_problem_3">Cancellations leave gaps nobody refills, and pending requests get forgotten.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/><circle cx="12" cy="12" r="10"/></svg><span data-i18n="case_built_h">What is built here</span></h3>
+          <ul>
+            <li><b data-i18n="case_built_1b">Real interval maths:</b> <span data-i18n="case_built_1">a start time is offered only if [start, start + duration + 5-min buffer) fits inside working hours, avoids the break, and overlaps no active booking.</span></li>
+            <li><b data-i18n="case_built_2b">Full lifecycle:</b> <span data-i18n="case_built_2">book → pending → confirm / cancel / reschedule, with the same conflict check on every path.</span></li>
+            <li><b data-i18n="case_built_3b">Computed dashboard:</b> <span data-i18n="case_built_3">occupancy, cancellation rate, pending count and open slots are derived from the schedule, never hard-coded.</span></li>
+            <li><b data-i18n="case_built_4b">Bilingual + themes:</b> <span data-i18n="case_built_4">complete English/Arabic RTL interface and a persisted light/dark theme in one self-contained file.</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg><span data-i18n="case_limits_h">Production limits</span></h3>
+          <ul>
+            <li data-i18n="case_limits_1">Sample data only — no real patient or client records, and this is not a live medical system.</li>
+            <li data-i18n="case_limits_2">No accounts, authentication, database or server: state lives in the page and resets on reload.</li>
+            <li data-i18n="case_limits_3">No real payments, SMS or email. Reminders and waitlist notices are simulated in the log.</li>
+            <li data-i18n="case_limits_4">A production version needs transactional booking (database constraints/locking so two people cannot take the same slot at once), privacy and consent handling, time-zone rules, audit history and backups.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card limits">
+        <h2 style="font-size:1.05rem" data-i18n="limits_banner_h">Please read before judging the numbers</h2>
+        <p class="muted" style="margin-top:6px" data-i18n="limits_banner_p">Every name, price and booking on this page is invented sample data for a portfolio demonstration. Do not enter real personal or medical information. Nothing you type leaves your browser.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span><b>SlotNest</b> · <span data-i18n="footer_1">Appointment Booking &amp; Schedule Dashboard</span></span>
+      <span data-i18n="footer_2">Portfolio Demo · Sample Data · Single-file HTML, no external assets</span>
+    </footer>
+  </main>
+</div>
+
+
+<style>
+/* Calendar-first composition: booking workflow before analytics. */
+.app{grid-template-columns:214px minmax(0,1fr)}
+main{max-width:1380px;padding:0 22px 52px}
+.topbar{padding:11px 0}
+section{margin-top:26px}
+#book{margin-top:18px}
+.wizard-rail{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:0 0 18px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.wizard-rail li{display:flex;align-items:center;gap:9px;padding:11px 13px;border-inline-end:1px solid var(--line);font-size:.86rem;min-width:0}
+.wizard-rail li:last-child{border-inline-end:0}
+.wizard-rail span{width:25px;height:25px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--primary-ink);font-weight:850}
+.wizard-rail b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-head{margin-bottom:12px}.sec-head h2{font-size:1.38rem}
+.book-grid{grid-template-columns:minmax(0,1fr) 302px;gap:13px}
+.card{border-radius:13px;padding:19px;box-shadow:none}
+.choice,.date-btn,.slot{border-radius:9px}
+#serviceGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#providerGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.choice{padding:12px}
+.date-strip{gap:7px}
+.date-btn{padding:9px 3px}
+.slot-grid{max-height:238px}
+.summary{top:76px}
+#overview{margin-top:34px;padding-top:26px;border-top:2px solid var(--line)}
+#overview .hero{margin-top:0;align-items:center}
+#overview .hero h1{font-size:1.65rem}
+#overview .hero p{font-size:.92rem}
+#overview .next-card{border-radius:12px;padding:14px 16px;box-shadow:none}
+#overview .kpis{margin-top:14px;gap:12px}
+#overview .kpi{border-radius:12px;padding:14px;box-shadow:none}
+#overview .kpi .k-value{font-size:1.55rem}
+@media(max-width:1080px){.book-grid{grid-template-columns:1fr}.summary{position:static}#serviceGrid,#providerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:1fr}main{padding:0 14px 46px}.wizard-rail{grid-template-columns:repeat(5,minmax(112px,1fr));overflow-x:auto}.wizard-rail li{border-inline-end:1px solid var(--line)}}
+@media(max-width:520px){#serviceGrid{grid-template-columns:1fr 1fr}#providerGrid{grid-template-columns:1fr}.card{padding:15px}}
+</style>
+
+<!-- ===== Reschedule modal ===== -->
+<div class="modal-back" id="reschedBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+    <h2 id="rsTitle" data-i18n="rs_h">Reschedule appointment</h2>
+    <p class="sub" id="rsSub">—</p>
+    <div class="step-title" style="margin-top:20px"><span data-i18n="step_date">Choose a day</span></div>
+    <div class="date-strip" id="rsDates"></div>
+    <div class="step-title"><span data-i18n="step_time">Choose a start time</span></div>
+    <div class="slot-meta" id="rsMeta"></div>
+    <div id="rsSlots"></div>
+    <div class="form-error" id="rsError" hidden></div>
+    <div class="foot">
+      <button type="button" class="btn btn-soft" id="rsCancel" data-i18n="cancel_btn">Back</button>
+      <button type="button" class="btn btn-primary" id="rsConfirm" data-i18n="rs_confirm">Move appointment</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   SlotNest — portfolio demo. All data is invented sample data.
+   Availability rule: a booking occupies [start, start+duration+BUFFER).
+   A start time is offered only if that interval fits inside the
+   provider's working hours, avoids the break, is not in the past,
+   and overlaps no active (confirmed/pending) appointment.
+   ============================================================ */
+const BUFFER = 5;               // turnover minutes after each appointment
+const STEP = 15;                // candidate start times every 15 minutes
+const LEAD = 30;                // today: earliest start is now + 30 min
+const DAY_START = 8 * 60, DAY_END = 19 * 60;   // timeline window 08:00–19:00
+
+const SERVICES = [
+  {id:"consult",   dur:30, price:40, icon:"steth", name:{en:"General Consultation", ar:"استشارة عامة"}},
+  {id:"followup",  dur:15, price:20, icon:"check", name:{en:"Follow-up Visit",      ar:"زيارة متابعة"}},
+  {id:"dental",    dur:45, price:55, icon:"tooth", name:{en:"Dental Cleaning",      ar:"تنظيف أسنان"}},
+  {id:"physio",    dur:60, price:50, icon:"move",  name:{en:"Physiotherapy Session",ar:"جلسة علاج طبيعي"}},
+  {id:"skin",      dur:45, price:65, icon:"spark", name:{en:"Skin Treatment",       ar:"جلسة عناية بالبشرة"}},
+  {id:"nutrition", dur:40, price:35, icon:"leaf",  name:{en:"Nutrition Coaching",   ar:"استشارة تغذية"}},
+  {id:"lab",       dur:20, price:25, icon:"flask", name:{en:"Lab Results Review",   ar:"مراجعة نتائج تحاليل"}}
+];
+const ICONS = {
+  steth:'<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="11" r="2"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  tooth:'<path d="M7 4h10a4 4 0 0 1 4 4c0 5-2 4-2.5 8-.3 2.4-2.7 2.4-3.2 0-.4-2-1-3-3.3-3s-2.9 1-3.3 3c-.5 2.4-2.9 2.4-3.2 0C5 12 3 13 3 8a4 4 0 0 1 4-4z"/>',
+  move:'<circle cx="13" cy="4.5" r="2"/><path d="M13 8l-3 5 3 3v5M10 13l-3.5 2M13 8l3.5 2.5L19 9"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/>',
+  leaf:'<path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19c3-6 7-9 11-11"/>',
+  flask:'<path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 1.8 3h8.4A2 2 0 0 0 18 18l-5-9V3"/><path d="M8.5 15h7"/>'
+};
+function icon(name, size){
+  return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+}
+/* offDays: JS weekday numbers (0=Sun … 6=Sat) */
+const PROVIDERS = [
+  {id:"maya", color:"#6c3ce9", initials:"MH", room:{en:"Room 1",ar:"غرفة ١"},
+   name:{en:"Dr. Maya Haddad",ar:"د. مايا حداد"}, role:{en:"General Practitioner",ar:"طبيبة عامة"},
+   services:["consult","followup","lab"], open:9*60, close:17*60, brk:[13*60,14*60], offDays:[]},
+  {id:"omar", color:"#d9481f", initials:"ON", room:{en:"Room 2",ar:"غرفة ٢"},
+   name:{en:"Dr. Omar Nasser",ar:"د. عمر ناصر"}, role:{en:"Dentist",ar:"طبيب أسنان"},
+   services:["dental","followup"], open:10*60, close:18*60, brk:[14*60,15*60], offDays:[0]},
+  {id:"sara", color:"#0b6e57", initials:"SK", room:{en:"Studio A",ar:"استوديو أ"},
+   name:{en:"Sara Khalil",ar:"سارة خليل"}, role:{en:"Physiotherapist",ar:"أخصائية علاج طبيعي"},
+   services:["physio","consult","followup"], open:8*60, close:16*60, brk:[12*60,13*60], offDays:[6]},
+  {id:"lina", color:"#b45309", initials:"LA", room:{en:"Room 3",ar:"غرفة ٣"},
+   name:{en:"Lina Azar",ar:"لينا عازار"}, role:{en:"Nutrition & Skin Specialist",ar:"أخصائية تغذية وبشرة"},
+   services:["nutrition","skin"], open:11*60, close:19*60, brk:[15*60,16*60], offDays:[5]}
+];
+
+const T = {
+en:{
+  tagline:"Every slot, neatly nested.", nav_overview:"Overview", nav_book:"Book appointment",
+  nav_schedule:"Schedule", nav_waitlist:"Waitlist & reminders", nav_case:"Case study",
+  side_demo_h:"Portfolio demo",
+  side_demo_p:"All names, bookings and numbers are sample data generated in your browser. Nothing is sent anywhere.",
+  reset_demo:"Reset demo data", crumb:"/ Appointment Booking & Schedule Dashboard",
+  demo_badge:"Portfolio Demo · Sample Data", theme_dark:"Dark", theme_light:"Light",
+  hero_h1a:"Appointments that", hero_h1b:"never double-book.",
+  hero_p:"SlotNest computes real availability from each service's duration, every provider's working hours and breaks, and the bookings already on the calendar — then refuses any overlap. Try booking, cancelling and rescheduling below; every number on this page is calculated live from the sample schedule.",
+  next_avail:"Next available slot", next_none:"No open slots in the next 7 days",
+  kpi_occ:"Occupancy today", kpi_pending:"Pending confirmation",
+  kpi_pending_sub:"Bookings waiting for staff to confirm in the schedule below.",
+  kpi_cancel:"Cancellation rate", kpi_open:"Open start times today",
+  kpi_open_sub:"For a 30-minute service, across all providers, from now on.",
+  occ_sub:"{booked} of {total} working minutes booked",
+  cancel_sub:"{c} cancelled of {n} bookings (last 2 days + next 7)",
+  prov_occ_h:"Provider occupancy today",
+  prov_occ_sub:"Booked minutes ÷ working minutes (breaks and days off excluded).",
+  week_h:"Bookings, next 7 days",
+  week_sub:"Confirmed + pending appointments per day. Book or cancel and watch it move.",
+  day_off:"Day off", today:"Today", min:"min", mins:"minutes",
+  book_h:"Book an appointment",
+  book_p:"Pick a service and provider, choose a day, and only genuinely free start times can be selected. Booked, break and past times stay visible — disabled — so the conflict rules are easy to audit.",
+  step_service:"Choose a service", step_provider:"Choose a provider",
+  step_provider_hint:"Only providers who offer the selected service can be picked.",
+  step_date:"Choose a day", step_date_hint:"Next 7 days.", step_time:"Choose a start time",
+  step_details:"Your details", step_details_hint:"Demo form — nothing is sent or stored on a server.",
+  legend_avail:"Available", legend_booked:"Booked / would overlap",
+  legend_break:"Break or outside hours", legend_past:"Already passed",
+  any_provider:"Any provider", any_provider_sub:"First available specialist",
+  not_offered:"Does not offer this service",
+  hours_label:"{open} – {close}", break_label:"break {a}–{b}", off_label:"Off on {days}",
+  slot_meta:"<strong>{n}</strong> start times available · {service} ({dur} min) · {who} · {date}",
+  slot_none:"No start time fits on this day for this choice. Try another day or provider — or join the waitlist below and staff will offer you a freed slot.",
+  slot_off:"{who} is off on this day. Pick another day or provider, or join the waitlist.",
+  f_name:"Full name", f_name_ph:"e.g. Alex Morgan", f_phone:"Mobile number", f_phone_ph:"+20 1xx xxx xxxx",
+  f_notes:"Notes for the provider (optional)", f_notes_ph:"Anything the provider should know before the visit…",
+  book_btn:"Confirm booking request", join_wait_btn:"No time suits me — join waitlist",
+  err_name:"Please enter a name (at least 2 characters).",
+  err_phone:"Please enter a valid mobile number (7–15 digits, + allowed).",
+  err_slot:"Please choose an available start time first.",
+  err_conflict:"That time was just taken or no longer fits — the list has been refreshed, please pick another start time.",
+  summary_h:"Booking summary", sum_service:"Service", sum_provider:"Provider", sum_date:"Date",
+  sum_time:"Time", sum_duration:"Duration", sum_room:"Room", sum_fee:"Service fee",
+  pick_time:"Pick a time", assigned_on_book:"Assigned when you book",
+  summary_note:"Sample price for display only. This demo takes no payment; in production the fee would be settled through the clinic's own payment provider.",
+  buffer_note:"A 5-minute turnover buffer after every appointment is included in the availability calculation.",
+  success_h:"Booking request received", success_ref:"Reference",
+  success_p:"{service} with {who} on {date} at {time}. Status: pending confirmation — staff can confirm it in the schedule below, and the slot is already blocked for everyone else.",
+  success_view:"View in schedule", success_again:"Book another",
+  timeline_h:"Day timeline",
+  timeline_p:"Every provider side by side for the day selected above. Hatched bands are breaks, dashed blocks are pending, and the coral line is the current time. Select any block to jump to it in the schedule.",
+  break_word:"Break",
+  schedule_h:"Schedule",
+  schedule_p:"Staff view: confirm pending requests, cancel, or reschedule — rescheduling re-checks availability and cannot create an overlap. Cancelling frees the slot immediately and flags matching waitlist entries.",
+  view_day:"Day", view_week:"Week", search_ph:"Search client name or reference…",
+  all_providers:"All providers", all_statuses:"All statuses",
+  sched_count:"{n} appointment(s)", sched_empty:"No appointments match these filters for this view.",
+  st_confirmed:"Confirmed", st_pending:"Pending", st_cancelled:"Cancelled", st_completed:"Completed",
+  act_confirm:"Confirm", act_cancel:"Cancel", act_reschedule:"Reschedule",
+  toast_confirmed:"{ref} confirmed.", toast_cancelled:"{ref} cancelled — the slot is free again.",
+  toast_cancelled_wait:"{ref} cancelled — a waitlist entry matches the freed slot.",
+  toast_booked:"Booking {ref} added as pending.",
+  toast_rescheduled:"{ref} moved to {date} at {time}.",
+  toast_reset:"Demo data reset to the original sample schedule.",
+  wait_h:"Waitlist & reminders",
+  wait_p:"When a cancellation frees a matching slot, the waitlist entry is flagged so staff can offer it. Reminders here are simulated — no SMS or email is actually sent.",
+  waitlist_h:"Waitlist", waitlist_sub:"People hoping for an earlier or specific slot.",
+  wait_add_h:"Add to waitlist", wait_pref_date:"Preferred day", wait_add_btn:"Join waitlist",
+  wait_empty:"The waitlist is empty right now.",
+  wl_waiting:"Waiting", wl_notified:"Notified (demo)", wl_freed:"Slot freed — offer it",
+  wl_notify:"Notify (demo)", wl_remove:"Remove",
+  wl_pref:"{service} · {who} · prefers {date}",
+  wl_err:"Please add a name and a valid mobile number.",
+  toast_wl_added:"Added to the waitlist.", toast_wl_notified:"Demo notice recorded for {name} — no real message was sent.",
+  toast_wl_removed:"Removed from the waitlist.",
+  reminders_h:"Reminders",
+  reminders_sub:"Demo controls. In production these would go through an SMS/email provider with consent and opt-out.",
+  rem_24:"24-hour reminder", rem_24_sub:"Sent the day before the appointment.",
+  rem_2:"2-hour reminder", rem_2_sub:"A short nudge on the day itself.",
+  rem_upcoming:"Upcoming appointments", rem_send:"Send demo reminder",
+  rem_none:"No upcoming confirmed or pending appointments.",
+  rem_log_h:"Simulated send log", rem_log_empty:"Nothing sent yet in this demo session.",
+  rem_log_line:"{when} — demo reminder for {name} ({ref}), {date} {time}. Not actually sent.",
+  toast_rem:"Demo reminder logged — nothing was really sent.",
+  case_h:"Case study — what this demo proves, and what it does not",
+  case_p:"An honest summary for anyone evaluating this as portfolio work.",
+  case_problem_h:"The problem",
+  case_problem_1:"Clinics and studios lose time to double-bookings when availability is judged by eye from a paper diary or chat thread.",
+  case_problem_2:"Services have different durations, providers keep different hours and breaks — a fixed grid of equal slots does not fit.",
+  case_problem_3:"Cancellations leave gaps nobody refills, and pending requests get forgotten.",
+  case_built_h:"What is built here",
+  case_built_1b:"Real interval maths:",
+  case_built_1:"a start time is offered only if [start, start + duration + 5-min buffer) fits inside working hours, avoids the break, and overlaps no active booking.",
+  case_built_2b:"Full lifecycle:",
+  case_built_2:"book → pending → confirm / cancel / reschedule, with the same conflict check on every path.",
+  case_built_3b:"Computed dashboard:",
+  case_built_3:"occupancy, cancellation rate, pending count and open slots are derived from the schedule, never hard-coded.",
+  case_built_4b:"Bilingual + themes:",
+  case_built_4:"complete English/Arabic RTL interface and a persisted light/dark theme in one self-contained file.",
+  case_limits_h:"Production limits",
+  case_limits_1:"Sample data only — no real patient or client records, and this is not a live medical system.",
+  case_limits_2:"No accounts, authentication, database or server: state lives in the page and resets on reload.",
+  case_limits_3:"No real payments, SMS or email. Reminders and waitlist notices are simulated in the log.",
+  case_limits_4:"A production version needs transactional booking (database constraints/locking so two people cannot take the same slot at once), privacy and consent handling, time-zone rules, audit history and backups.",
+  limits_banner_h:"Please read before judging the numbers",
+  limits_banner_p:"Every name, price and booking on this page is invented sample data for a portfolio demonstration. Do not enter real personal or medical information. Nothing you type leaves your browser.",
+  footer_1:"Appointment Booking & Schedule Dashboard",
+  footer_2:"Portfolio Demo · Sample Data · Single-file HTML, no external assets",
+  rs_h:"Reschedule appointment",
+  rs_sub:"{name} · {service} with {who} · currently {date} at {time}. The appointment itself is ignored while checking, so keeping the same time is allowed.",
+  rs_confirm:"Move appointment", cancel_btn:"Back",
+  rs_err_slot:"Choose a new start time first.",
+  rs_err_conflict:"That time no longer fits — the list has been refreshed.",
+  am:"AM", pm:"PM"
+},
+ar:{
+  tagline:"كل موعد في مكانه الصح.", nav_overview:"نظرة عامة", nav_book:"حجز موعد",
+  nav_schedule:"الجدول", nav_waitlist:"قائمة الانتظار والتذكيرات", nav_case:"دراسة الحالة",
+  side_demo_h:"عرض بورتوفوليو",
+  side_demo_p:"كل الأسماء والحجوزات والأرقام بيانات تجريبية تُولَّد داخل متصفحك. لا يُرسَل أي شيء إلى أي مكان.",
+  reset_demo:"إعادة تعيين البيانات التجريبية", crumb:"/ لوحة حجز المواعيد والجدولة",
+  demo_badge:"عرض بورتوفوليو · بيانات تجريبية", theme_dark:"داكن", theme_light:"فاتح",
+  hero_h1a:"مواعيد", hero_h1b:"لا تتعارض أبدًا.",
+  hero_p:"يحسب SlotNest الإتاحة الحقيقية من مدة كل خدمة وساعات عمل كل مقدم خدمة واستراحاته والحجوزات الموجودة أصلًا في الجدول، ثم يرفض أي تداخل. جرّب الحجز والإلغاء وإعادة الجدولة بالأسفل؛ كل رقم في هذه الصفحة محسوب لحظيًا من الجدول التجريبي.",
+  next_avail:"أقرب موعد متاح", next_none:"لا توجد مواعيد متاحة خلال الأيام السبعة القادمة",
+  kpi_occ:"نسبة الإشغال اليوم", kpi_pending:"بانتظار التأكيد",
+  kpi_pending_sub:"حجوزات تنتظر تأكيد الموظفين من الجدول بالأسفل.",
+  kpi_cancel:"نسبة الإلغاء", kpi_open:"أوقات بداية متاحة اليوم",
+  kpi_open_sub:"لخدمة مدتها ٣٠ دقيقة، لدى كل مقدمي الخدمة، من الآن فصاعدًا.",
+  occ_sub:"تم حجز {booked} من {total} دقيقة عمل",
+  cancel_sub:"أُلغي {c} من أصل {n} حجزًا (آخر يومين + الأيام السبعة القادمة)",
+  prov_occ_h:"إشغال مقدمي الخدمة اليوم",
+  prov_occ_sub:"الدقائق المحجوزة ÷ دقائق العمل (من دون الاستراحات وأيام الإجازة).",
+  week_h:"الحجوزات خلال ٧ أيام",
+  week_sub:"المواعيد المؤكدة والمعلقة في كل يوم. احجز أو ألغِ وشاهد الأعمدة تتحرك.",
+  day_off:"يوم إجازة", today:"اليوم", min:"دقيقة", mins:"دقيقة",
+  book_h:"احجز موعدًا",
+  book_p:"اختر الخدمة ومقدم الخدمة واليوم، ولن تتمكن من اختيار إلا أوقات البداية الحرة فعليًا. الأوقات المحجوزة وأوقات الاستراحة والأوقات الماضية تبقى ظاهرة لكن معطّلة، حتى تكون قواعد منع التعارض واضحة وقابلة للمراجعة.",
+  step_service:"اختر الخدمة", step_provider:"اختر مقدم الخدمة",
+  step_provider_hint:"لا يمكن اختيار إلا مقدمي الخدمة الذين يقدمون الخدمة المحددة.",
+  step_date:"اختر اليوم", step_date_hint:"الأيام السبعة القادمة.", step_time:"اختر وقت البداية",
+  step_details:"بياناتك", step_details_hint:"نموذج تجريبي — لا يُرسَل ولا يُحفَظ أي شيء على خادم.",
+  legend_avail:"متاح", legend_booked:"محجوز / سيتداخل",
+  legend_break:"استراحة أو خارج ساعات العمل", legend_past:"وقت مضى",
+  any_provider:"أي مقدم خدمة", any_provider_sub:"أول مختص متاح",
+  not_offered:"لا يقدم هذه الخدمة",
+  hours_label:"{open} – {close}", break_label:"استراحة {a}–{b}", off_label:"إجازة يوم {days}",
+  slot_meta:"<strong>{n}</strong> وقت بداية متاح · {service} ({dur} دقيقة) · {who} · {date}",
+  slot_none:"لا يوجد وقت بداية يناسب هذا الاختيار في هذا اليوم. جرّب يومًا أو مقدم خدمة آخر — أو انضم لقائمة الانتظار بالأسفل وسيعرض عليك الموظفون أي موعد يتحرر.",
+  slot_off:"{who} في إجازة في هذا اليوم. اختر يومًا أو مقدم خدمة آخر، أو انضم لقائمة الانتظار.",
+  f_name:"الاسم بالكامل", f_name_ph:"مثال: أحمد سامي", f_phone:"رقم الموبايل", f_phone_ph:"+20 1xx xxx xxxx",
+  f_notes:"ملاحظات لمقدم الخدمة (اختياري)", f_notes_ph:"أي شيء يجب أن يعرفه مقدم الخدمة قبل الزيارة…",
+  book_btn:"تأكيد طلب الحجز", join_wait_btn:"لا يناسبني أي وقت — انضم لقائمة الانتظار",
+  err_name:"من فضلك أدخل الاسم (حرفان على الأقل).",
+  err_phone:"من فضلك أدخل رقم موبايل صحيحًا (من ٧ إلى ١٥ رقمًا، ويُسمح بعلامة +).",
+  err_slot:"من فضلك اختر وقت بداية متاحًا أولًا.",
+  err_conflict:"هذا الوقت لم يعد متاحًا أو لم يعد يناسب — تم تحديث القائمة، من فضلك اختر وقتًا آخر.",
+  summary_h:"ملخص الحجز", sum_service:"الخدمة", sum_provider:"مقدم الخدمة", sum_date:"التاريخ",
+  sum_time:"الوقت", sum_duration:"المدة", sum_room:"الغرفة", sum_fee:"رسوم الخدمة",
+  pick_time:"اختر وقتًا", assigned_on_book:"يُحدَّد عند الحجز",
+  summary_note:"سعر تجريبي للعرض فقط. هذا العرض لا يتلقى أي دفع؛ وفي الإنتاج تُسوّى الرسوم عبر مزود الدفع الخاص بالعيادة.",
+  buffer_note:"تُحتسب ٥ دقائق تجهيز بعد كل موعد ضمن حساب الإتاحة.",
+  success_h:"تم استلام طلب الحجز", success_ref:"الرقم المرجعي",
+  success_p:"{service} مع {who} يوم {date} الساعة {time}. الحالة: بانتظار التأكيد — يمكن للموظفين تأكيده من الجدول بالأسفل، والوقت محجوز من الآن ولا يمكن لأحد آخر أخذه.",
+  success_view:"عرضه في الجدول", success_again:"حجز آخر",
+  timeline_h:"الخط الزمني لليوم",
+  timeline_p:"كل مقدمي الخدمة جنبًا إلى جنب في اليوم المحدد بالأعلى. الأشرطة المخططة هي الاستراحات، والكتل ذات الإطار المتقطع معلقة، والخط المرجاني هو الوقت الحالي. اختر أي كتلة للانتقال إليها في الجدول.",
+  break_word:"استراحة",
+  schedule_h:"الجدول",
+  schedule_p:"عرض الموظفين: تأكيد الطلبات المعلقة أو إلغاؤها أو إعادة جدولتها — إعادة الجدولة تعيد فحص الإتاحة ولا يمكن أن تنشئ تداخلًا. الإلغاء يحرر الوقت فورًا وينبّه إدخالات قائمة الانتظار المطابقة.",
+  view_day:"يوم", view_week:"أسبوع", search_ph:"ابحث باسم العميل أو الرقم المرجعي…",
+  all_providers:"كل مقدمي الخدمة", all_statuses:"كل الحالات",
+  sched_count:"{n} موعد", sched_empty:"لا توجد مواعيد مطابقة لهذه الفلاتر في هذا العرض.",
+  st_confirmed:"مؤكد", st_pending:"معلق", st_cancelled:"ملغي", st_completed:"مكتمل",
+  act_confirm:"تأكيد", act_cancel:"إلغاء", act_reschedule:"إعادة جدولة",
+  toast_confirmed:"تم تأكيد {ref}.", toast_cancelled:"أُلغي {ref} — الوقت متاح من جديد.",
+  toast_cancelled_wait:"أُلغي {ref} — يوجد إدخال في قائمة الانتظار يطابق الوقت المتحرر.",
+  toast_booked:"أُضيف الحجز {ref} كطلب معلق.",
+  toast_rescheduled:"نُقل {ref} إلى {date} الساعة {time}.",
+  toast_reset:"أُعيد تعيين البيانات التجريبية إلى الجدول الأصلي.",
+  wait_h:"قائمة الانتظار والتذكيرات",
+  wait_p:"عندما يحرر إلغاءٌ موعدًا مطابقًا، يُعلَّم إدخال قائمة الانتظار ليعرضه الموظفون على صاحبه. التذكيرات هنا محاكاة — لا تُرسَل رسائل SMS أو بريد فعليًا.",
+  waitlist_h:"قائمة الانتظار", waitlist_sub:"أشخاص يأملون في موعد أبكر أو محدد.",
+  wait_add_h:"الإضافة إلى قائمة الانتظار", wait_pref_date:"اليوم المفضل", wait_add_btn:"انضم لقائمة الانتظار",
+  wait_empty:"قائمة الانتظار فارغة حاليًا.",
+  wl_waiting:"في الانتظار", wl_notified:"تم التنبيه (تجريبي)", wl_freed:"تحرر موعد — اعرضه",
+  wl_notify:"تنبيه (تجريبي)", wl_remove:"إزالة",
+  wl_pref:"{service} · {who} · يفضل {date}",
+  wl_err:"من فضلك أدخل الاسم ورقم موبايل صحيحًا.",
+  toast_wl_added:"أُضفت إلى قائمة الانتظار.", toast_wl_notified:"سُجّل تنبيه تجريبي لـ{name} — لم تُرسَل أي رسالة حقيقية.",
+  toast_wl_removed:"أُزيل من قائمة الانتظار.",
+  reminders_h:"التذكيرات",
+  reminders_sub:"أدوات تحكم تجريبية. في الإنتاج تمر عبر مزود SMS/بريد مع الموافقة وإمكانية إلغاء الاشتراك.",
+  rem_24:"تذكير قبل ٢٤ ساعة", rem_24_sub:"يُرسَل في اليوم السابق للموعد.",
+  rem_2:"تذكير قبل ساعتين", rem_2_sub:"تنبيه قصير في يوم الموعد نفسه.",
+  rem_upcoming:"المواعيد القادمة", rem_send:"إرسال تذكير تجريبي",
+  rem_none:"لا توجد مواعيد قادمة مؤكدة أو معلقة.",
+  rem_log_h:"سجل الإرسال التجريبي", rem_log_empty:"لم يُرسَل شيء بعد في هذه الجلسة التجريبية.",
+  rem_log_line:"{when} — تذكير تجريبي لـ{name} ({ref})، {date} {time}. لم يُرسَل فعليًا.",
+  toast_rem:"سُجّل التذكير التجريبي — لم يُرسَل شيء فعليًا.",
+  case_h:"دراسة الحالة — ما يثبته هذا العرض وما لا يثبته",
+  case_p:"ملخص صادق لأي شخص يقيّم هذا العمل ضمن بورتوفوليو.",
+  case_problem_h:"المشكلة",
+  case_problem_1:"تخسر العيادات والاستوديوهات وقتًا بسبب الحجوزات المزدوجة عندما تُقدَّر الإتاحة بالعين من دفتر ورقي أو محادثة.",
+  case_problem_2:"للخدمات مدد مختلفة، ولكل مقدم خدمة ساعات واستراحات مختلفة — فلا تناسب شبكة ثابتة من خانات متساوية.",
+  case_problem_3:"الإلغاءات تترك فجوات لا يملؤها أحد، والطلبات المعلقة تُنسى.",
+  case_built_h:"ما بُني هنا",
+  case_built_1b:"حساب فترات حقيقي:",
+  case_built_1:"لا يُعرض وقت بداية إلا إذا كانت الفترة [البداية، البداية + المدة + ٥ دقائق تجهيز) داخل ساعات العمل، وتتجنب الاستراحة، ولا تتداخل مع أي حجز نشط.",
+  case_built_2b:"دورة حياة كاملة:",
+  case_built_2:"حجز ← معلق ← تأكيد / إلغاء / إعادة جدولة، مع فحص التعارض نفسه في كل مسار.",
+  case_built_3b:"لوحة محسوبة:",
+  case_built_3:"نسبة الإشغال ونسبة الإلغاء وعدد المعلقة والأوقات المتاحة مشتقة من الجدول، وليست مكتوبة يدويًا أبدًا.",
+  case_built_4b:"لغتان ومظهران:",
+  case_built_4:"واجهة كاملة بالإنجليزية والعربية (RTL) ومظهر فاتح/داكن محفوظ، في ملف واحد مكتمل ذاتيًا.",
+  case_limits_h:"حدود الإنتاج",
+  case_limits_1:"بيانات تجريبية فقط — لا سجلات مرضى أو عملاء حقيقية، وليس هذا نظامًا طبيًا حيًا.",
+  case_limits_2:"لا حسابات ولا مصادقة ولا قاعدة بيانات ولا خادم: الحالة تعيش في الصفحة وتُصفَّر عند إعادة التحميل.",
+  case_limits_3:"لا مدفوعات ولا رسائل SMS ولا بريد حقيقي. التذكيرات وتنبيهات قائمة الانتظار محاكاة في السجل.",
+  case_limits_4:"يحتاج إصدار الإنتاج إلى حجز معاملاتي (قيود/قفل في قاعدة البيانات حتى لا يأخذ شخصان الوقت نفسه في اللحظة ذاتها)، ومعالجة الخصوصية والموافقة، وقواعد المناطق الزمنية، وسجل تدقيق ونسخ احتياطي.",
+  limits_banner_h:"من فضلك اقرأ قبل الحكم على الأرقام",
+  limits_banner_p:"كل اسم وسعر وحجز في هذه الصفحة بيانات تجريبية مخترعة لعرض بورتوفوليو. لا تدخل معلومات شخصية أو طبية حقيقية. لا يغادر أي شيء تكتبه متصفحك.",
+  footer_1:"لوحة حجز المواعيد والجدولة",
+  footer_2:"عرض بورتوفوليو · بيانات تجريبية · ملف HTML واحد بلا أصول خارجية",
+  rs_h:"إعادة جدولة الموعد",
+  rs_sub:"{name} · {service} مع {who} · حاليًا {date} الساعة {time}. يُتجاهل الموعد نفسه أثناء الفحص، فيجوز الإبقاء على الوقت نفسه.",
+  rs_confirm:"نقل الموعد", cancel_btn:"رجوع",
+  rs_err_slot:"اختر وقت بداية جديدًا أولًا.",
+  rs_err_conflict:"هذا الوقت لم يعد يناسب — تم تحديث القائمة.",
+  am:"ص", pm:"م"
+}};
+
+/* ---------------- State ---------------- */
+let lang = document.documentElement.getAttribute("lang") === "ar" ? "ar" : "en";
+const $ = id => document.getElementById(id);
+const t = (k, vars) => {
+  let s = (T[lang] && T[lang][k]) || T.en[k] || k;
+  if (vars) for (const key in vars) s = s.split("{" + key + "}").join(vars[key]);
+  return s;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svc = id => SERVICES.find(s => s.id === id);
+const prov = id => PROVIDERS.find(p => p.id === id);
+const L = obj => obj[lang] || obj.en;
+
+/* Dates are local ISO strings (yyyy-mm-dd); offsets are relative to today
+   so the sample schedule is always alive whenever the demo is opened. */
+function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dateOf(iso){ const p = iso.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function addDays(iso, n){ const d = dateOf(iso); d.setDate(d.getDate()+n); return isoOf(d); }
+const TODAY = isoOf(new Date());
+const DAYS = Array.from({length:7}, (_,i) => addDays(TODAY, i));
+function fmtDate(iso, style){
+  const loc = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  const opts = style === "long"
+    ? {weekday:"long", day:"numeric", month:"long"}
+    : {weekday:"short", day:"numeric", month:"short"};
+  return new Intl.DateTimeFormat(loc, opts).format(dateOf(iso));
+}
+function fmtTime(min){
+  let h = Math.floor(min/60), m = min % 60;
+  const suffix = h < 12 ? t("am") : t("pm");
+  h = h % 12; if (h === 0) h = 12;
+  return h + ":" + String(m).padStart(2,"0") + " " + suffix;
+}
+const overlaps = (aS,aE,bS,bE) => aS < bE && bS < aE;
+
+/* Seed: [dayOffset, provider, service, startMin, clientEn, clientAr, status] */
+const SEED = [
+  [-2,"maya","lab",630,"Hassan Ali","حسن علي","completed"],
+  [-2,"omar","followup",660,"Rania Fathy","رانيا فتحي","completed"],
+  [-2,"sara","physio",600,"Karim Adel","كريم عادل","cancelled"],
+  [-1,"maya","consult",570,"Mona Samir","منى سمير","completed"],
+  [-1,"omar","dental",630,"Tarek Aziz","طارق عزيز","cancelled"],
+  [-1,"sara","physio",540,"Dina Wagdy","دينا وجدي","completed"],
+  [-1,"lina","nutrition",720,"Youssef Nabil","يوسف نبيل","cancelled"],
+  [0,"maya","consult",540,"Nour El-Din","نور الدين","confirmed"],
+  [0,"maya","followup",585,"Salma Reda","سلمى رضا","confirmed"],
+  [0,"maya","lab",630,"Amr Khaled","عمرو خالد","pending"],
+  [0,"maya","consult",675,"Heba Mostafa","هبة مصطفى","confirmed"],
+  [0,"maya","consult",840,"Fady George","فادي جورج","cancelled"],
+  [0,"maya","consult",900,"Laila Hassan","ليلى حسن","pending"],
+  [0,"omar","dental",600,"Omar Sherif","عمر شريف","confirmed"],
+  [0,"omar","dental",660,"Mariam Adel","مريم عادل","pending"],
+  [0,"omar","followup",960,"Ziad Tarek","زياد طارق","confirmed"],
+  [0,"sara","physio",510,"Rami Nasser","رامي ناصر","confirmed"],
+  [0,"sara","physio",600,"Farah Adel","فرح عادل","confirmed"],
+  [0,"sara","followup",840,"Jana Walid","جنى وليد","pending"],
+  [0,"lina","nutrition",660,"Adam Samy","آدم سامي","confirmed"],
+  [0,"lina","skin",720,"Nada Khalil","ندى خليل","confirmed"],
+  [0,"lina","nutrition",1020,"Sama Adel","سما عادل","pending"],
+  [1,"maya","consult",570,"Karim Adel","كريم عادل","confirmed"],
+  [1,"maya","lab",660,"Dina Wagdy","دينا وجدي","pending"],
+  [1,"omar","dental",630,"Hassan Ali","حسن علي","confirmed"],
+  [1,"omar","followup",720,"Rania Fathy","رانيا فتحي","cancelled"],
+  [1,"omar","dental",930,"Mona Samir","منى سمير","pending"],
+  [1,"sara","physio",540,"Tarek Aziz","طارق عزيز","confirmed"],
+  [1,"lina","skin",720,"Salma Reda","سلمى رضا","pending"],
+  [1,"lina","nutrition",960,"Amr Khaled","عمرو خالد","confirmed"],
+  [2,"maya","consult",600,"Youssef Nabil","يوسف نبيل","pending"],
+  [2,"sara","physio",660,"Heba Mostafa","هبة مصطفى","confirmed"],
+  [2,"lina","nutrition",780,"Nour El-Din","نور الدين","confirmed"],
+  [2,"omar","dental",1020,"Laila Hassan","ليلى حسن","confirmed"],
+  [3,"maya","followup",540,"Mariam Adel","مريم عادل","confirmed"],
+  [3,"maya","consult",870,"Ziad Tarek","زياد طارق","confirmed"],
+  [3,"sara","physio",480,"Farah Adel","فرح عادل","pending"],
+  [3,"lina","skin",1080,"Jana Walid","جنى وليد","confirmed"],
+  [5,"omar","dental",600,"Adam Samy","آدم سامي","pending"],
+  [5,"maya","consult",960,"Nada Khalil","ندى خليل","confirmed"]
+];
+let seq = 1000;
+function seedData(){
+  seq = 1000;
+  const appts = [];
+  for (const [off,pid,sid,start,en,ar,status] of SEED){
+    const iso = addDays(TODAY, off);
+    if (prov(pid).offDays.includes(dateOf(iso).getDay())) continue; // never seed on a day off
+    appts.push({id:++seq, ref:"SN-" + (4200 + seq), date:iso, provider:pid, service:sid,
+      start, dur:svc(sid).dur, client:{en,ar}, phone:"", notes:"", status});
+  }
+  /* Anchor preferred days to days that really have a matching booking,
+     so cancelling one can flag the entry whatever weekday the demo opens. */
+  const anchorDate = (sid, pid, minOff) => {
+    const hit = appts.filter(a => a.service === sid && a.provider === pid &&
+      a.date >= addDays(TODAY, minOff) && (a.status === "confirmed" || a.status === "pending"))
+      .sort((a,b) => a.date < b.date ? -1 : 1)[0];
+    return hit ? hit.date : DAYS[minOff];
+  };
+  const wait = [
+    {id:1, name:{en:"Basma Adel",ar:"بسمة عادل"}, phone:"+20 100 000 0001", service:"dental",
+     provider:"omar", date:anchorDate("dental","omar",1), status:"waiting"},
+    {id:2, name:{en:"Sherif Nabil",ar:"شريف نبيل"}, phone:"+20 100 000 0002", service:"consult",
+     provider:"any", date:TODAY, status:"waiting"},
+    {id:3, name:{en:"Aya Mostafa",ar:"آية مصطفى"}, phone:"+20 100 000 0003", service:"physio",
+     provider:"sara", date:anchorDate("physio","sara",2), status:"waiting"}
+  ];
+  return {appts, wait, log:[]};
+}
+let DB = seedData();
+const state = {
+  service:"consult", provider:"any", date:TODAY, slot:null,
+  view:"day", fProvider:"all", fStatus:"all", search:"",
+  rsId:null, rsDate:TODAY, rsSlot:null, lastBookedId:null
+};
+
+/* ---------------- Availability engine ---------------- */
+const isActive = a => a.status === "confirmed" || a.status === "pending";
+function activeOn(date, providerId, ignoreId){
+  return DB.appts.filter(a => a.date === date && a.provider === providerId &&
+    isActive(a) && a.id !== ignoreId);
+}
+/* Classify one candidate start for one provider:
+   "available" | "booked" | "break" | "past" | "off" */
+function slotState(providerId, date, start, dur, ignoreId){
+  const p = prov(providerId);
+  if (p.offDays.includes(dateOf(date).getDay())) return "off";
+  const end = start + dur + BUFFER;
+  if (start < p.open || end > p.close) return "break";
+  if (overlaps(start, end, p.brk[0], p.brk[1])) return "break";
+  if (date === TODAY){
+    const now = new Date();
+    if (start < now.getHours()*60 + now.getMinutes() + LEAD) return "past";
+  }
+  for (const a of activeOn(date, providerId, ignoreId)){
+    if (overlaps(start, end, a.start, a.start + a.dur + BUFFER)) return "booked";
+  }
+  return "available";
+}
+function eligibleProviders(serviceId){ return PROVIDERS.filter(p => p.services.includes(serviceId)); }
+/* Candidate starts across the relevant provider(s). For "any", a start is
+   available if at least one eligible provider can take it. */
+function candidateSlots(serviceId, providerId, date, ignoreId){
+  const dur = svc(serviceId).dur;
+  const provs = providerId === "any" ? eligibleProviders(serviceId) : [prov(providerId)];
+  const from = Math.min(...provs.map(p => p.open));
+  const to = Math.max(...provs.map(p => p.close));
+  const out = [];
+  for (let s = from; s + dur <= to; s += STEP){
+    const states = provs.map(p => slotState(p.id, date, s, dur, ignoreId));
+    let st;
+    if (states.includes("available")) st = "available";
+    else if (states.every(x => x === "off")) st = "off";
+    else if (states.includes("booked")) st = "booked";
+    else if (states.includes("past") && !states.includes("break")) st = "past";
+    else st = "break";
+    out.push({start:s, state:st});
+  }
+  return out;
+}
+function firstFreeProvider(serviceId, date, start, dur, ignoreId){
+  for (const p of eligibleProviders(serviceId)){
+    if (slotState(p.id, date, start, dur, ignoreId) === "available") return p.id;
+  }
+  return null;
+}
+function workingMinutes(p, date){
+  if (p.offDays.includes(dateOf(date).getDay())) return 0;
+  return (p.close - p.open) - (p.brk[1] - p.brk[0]);
+}
+function bookedMinutes(providerId, date){
+  return DB.appts.filter(a => a.date === date && a.provider === providerId && isActive(a))
+    .reduce((sum,a) => sum + a.dur, 0);
+}
+
+/* ---------------- Toast ---------------- */
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3800);
+}
+
+/* ---------------- Overview / KPIs ---------------- */
+function renderOverview(){
+  let booked = 0, total = 0;
+  for (const p of PROVIDERS){ booked += bookedMinutes(p.id, TODAY); total += workingMinutes(p, TODAY); }
+  const occ = total ? Math.round(booked / total * 100) : 0;
+  $("kpiOcc").textContent = occ + "%";
+  $("kpiOccBar").style.width = occ + "%";
+  $("kpiOccSub").textContent = t("occ_sub", {booked, total});
+
+  $("kpiPending").textContent = DB.appts.filter(a => a.status === "pending" && a.date >= TODAY).length;
+
+  const windowAppts = DB.appts.filter(a => a.date >= addDays(TODAY,-2) && a.date <= DAYS[6]);
+  const cancelled = windowAppts.filter(a => a.status === "cancelled").length;
+  const rate = windowAppts.length ? Math.round(cancelled / windowAppts.length * 100) : 0;
+  $("kpiCancel").textContent = rate + "%";
+  $("kpiCancelBar").style.width = rate + "%";
+  $("kpiCancelSub").textContent = t("cancel_sub", {c:cancelled, n:windowAppts.length});
+
+  const openToday = candidateSlots("consult", "any", TODAY).filter(s => s.state === "available").length;
+  $("kpiOpen").textContent = openToday;
+
+  /* Next available 30-min slot in the coming week */
+  let found = null;
+  for (const d of DAYS){
+    const s = candidateSlots("consult", "any", d).find(x => x.state === "available");
+    if (s){ found = {date:d, start:s.start, pid:firstFreeProvider("consult", d, s.start, 30)}; break; }
+  }
+  if (found){
+    $("nextAvail").textContent = (found.date === TODAY ? t("today") + " · " : fmtDate(found.date) + " · ") + fmtTime(found.start);
+    $("nextAvailSub").textContent = L(svc("consult").name) + " · " + L(prov(found.pid).name);
+  } else {
+    $("nextAvail").textContent = "—";
+    $("nextAvailSub").textContent = t("next_none");
+  }
+
+  $("providerBars").innerHTML = PROVIDERS.map(p => {
+    const wm = workingMinutes(p, TODAY), bm = bookedMinutes(p.id, TODAY);
+    const pct = wm ? Math.round(bm / wm * 100) : 0;
+    const num = wm ? pct + "% (" + bm + "/" + wm + ")" : t("day_off");
+    return '<div class="bar-row"><span class="who"><i class="dot" style="background:'+p.color+'"></i>'+esc(L(p.name))+'</span>' +
+      '<span class="bar-track"><i style="width:'+pct+'%;background:'+p.color+'"></i></span>' +
+      '<span class="num">'+esc(num)+'</span></div>';
+  }).join("");
+
+  const counts = DAYS.map(d => DB.appts.filter(a => a.date === d && isActive(a)).length);
+  const max = Math.max(1, ...counts);
+  $("weekChart").innerHTML = DAYS.map((d,i) => {
+    const dow = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {weekday:"short"}).format(dateOf(d));
+    return '<div class="wc-col"><span class="wc-val">'+counts[i]+'</span>' +
+      '<div class="wc-bar'+(i===0?" today":"")+'" style="height:'+Math.max(6, counts[i]/max*100)+'%"></div>' +
+      '<span class="wc-day">'+esc(i===0 ? t("today") : dow)+'<br>'+dateOf(d).getDate()+'</span></div>';
+  }).join("");
+}
+
+/* ---------------- Booking wizard ---------------- */
+function weekdayName(n){
+  const base = new Date(2024, 0, 7 + n); /* 2024-01-07 was a Sunday */
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {weekday:"long"}).format(base);
+}
+function renderServices(){
+  $("serviceGrid").innerHTML = SERVICES.map(s =>
+    '<button type="button" class="choice" data-service="'+s.id+'" aria-pressed="'+(state.service===s.id)+'">' +
+      '<span class="c-top"><span class="c-ic">'+icon(s.icon)+'</span><h3>'+esc(L(s.name))+'</h3></span>' +
+      '<span class="c-meta"><span>'+s.dur+' '+t("min")+'</span><span class="c-price">$'+s.price+'</span></span>' +
+    '</button>').join("");
+  $("serviceGrid").querySelectorAll("[data-service]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.service = b.dataset.service;
+      if (state.provider !== "any" && !prov(state.provider).services.includes(state.service)) state.provider = "any";
+      state.slot = null;
+      renderBooking();
+    }));
+}
+function renderProviders(){
+  const anyBtn =
+    '<button type="button" class="choice" data-provider="any" aria-pressed="'+(state.provider==="any")+'">' +
+      '<span class="c-top"><span class="avatar" style="background:var(--primary)">✦</span><h3>'+t("any_provider")+'</h3></span>' +
+      '<span class="c-meta"><span>'+t("any_provider_sub")+'</span></span></button>';
+  $("providerGrid").innerHTML = anyBtn + PROVIDERS.map(p => {
+    const offers = p.services.includes(state.service);
+    const off = p.offDays.length ? " · " + t("off_label", {days:p.offDays.map(weekdayName).join(", ")}) : "";
+    return '<button type="button" class="choice" data-provider="'+p.id+'" aria-pressed="'+(state.provider===p.id)+'"'+(offers?"":" disabled")+'>' +
+      '<span class="c-top"><span class="avatar" style="background:'+p.color+'">'+p.initials+'</span>' +
+      '<span><h3>'+esc(L(p.name))+'</h3><span class="muted small">'+esc(L(p.role))+' · '+esc(L(p.room))+'</span></span></span>' +
+      '<span class="c-meta"><span>'+(offers
+        ? '<bdi>'+t("hours_label",{open:fmtTime(p.open),close:fmtTime(p.close)})+'</bdi> · <bdi>' +
+          t("break_label",{a:fmtTime(p.brk[0]),b:fmtTime(p.brk[1])})+'</bdi>' + off
+        : t("not_offered"))+'</span></span></button>';
+  }).join("");
+  $("providerGrid").querySelectorAll("[data-provider]").forEach(b =>
+    b.addEventListener("click", () => { state.provider = b.dataset.provider; state.slot = null; renderBooking(); }));
+}
+function dateStripHTML(selected, attr){
+  const loc = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  return DAYS.map(d => {
+    const dt = dateOf(d);
+    const dow = new Intl.DateTimeFormat(loc, {weekday:"short"}).format(dt);
+    const mon = new Intl.DateTimeFormat(loc, {month:"short"}).format(dt);
+    return '<button type="button" class="date-btn" '+attr+'="'+d+'" aria-pressed="'+(selected===d)+'">' +
+      '<span class="dow">'+esc(dow)+'</span><br><span class="dnum">'+dt.getDate()+'</span><br>' +
+      '<span class="dmon">'+esc(mon)+'</span>' +
+      (d === TODAY ? '<br><span class="today-tag">'+t("today")+'</span>' : '') + '</button>';
+  }).join("");
+}
+function slotGridHTML(slots, selected, attr){
+  return '<div class="slot-grid">' + slots.map(s => {
+    const dis = s.state !== "available";
+    const reason = dis ? ' title="'+esc(t("legend_"+s.state))+'" aria-label="'+esc(fmtTime(s.start)+" — "+t("legend_"+s.state))+'"' : "";
+    return '<button type="button" class="slot '+(dis?s.state:"")+'" '+attr+'="'+s.start+'"' +
+      ' aria-pressed="'+(selected===s.start)+'"'+(dis?" disabled":"")+reason+'>'+fmtTime(s.start)+'</button>';
+  }).join("") + '</div>';
+}
+function renderSlots(){
+  const slots = candidateSlots(state.service, state.provider, state.date);
+  const avail = slots.filter(s => s.state === "available").length;
+  const who = state.provider === "any" ? t("any_provider") : L(prov(state.provider).name);
+  $("slotMeta").innerHTML = t("slot_meta", {n:avail, service:esc(L(svc(state.service).name)),
+    dur:svc(state.service).dur, who:esc(who), date:esc(fmtDate(state.date))});
+  if (state.provider !== "any" && prov(state.provider).offDays.includes(dateOf(state.date).getDay())){
+    $("slotArea").innerHTML = '<div class="empty-note">'+esc(t("slot_off",{who:L(prov(state.provider).name)}))+'</div>';
+  } else if (avail === 0){
+    $("slotArea").innerHTML = '<div class="empty-note">'+t("slot_none")+'</div>' + slotGridHTML(slots, null, "data-slot");
+  } else {
+    $("slotArea").innerHTML = slotGridHTML(slots, state.slot, "data-slot");
+  }
+  $("slotArea").querySelectorAll("[data-slot]:not(:disabled)").forEach(b =>
+    b.addEventListener("click", () => { state.slot = Number(b.dataset.slot); renderSlots(); renderSummary(); }));
+}
+function renderSummary(){
+  const s = svc(state.service);
+  $("sumService").textContent = L(s.name);
+  $("sumProvider").textContent = state.provider === "any"
+    ? (state.slot != null
+        ? L(prov(firstFreeProvider(state.service, state.date, state.slot, s.dur) || eligibleProviders(state.service)[0].id).name)
+        : t("assigned_on_book"))
+    : L(prov(state.provider).name);
+  $("sumDate").textContent = fmtDate(state.date, "long");
+  $("sumTime").textContent = state.slot == null ? t("pick_time")
+    : fmtTime(state.slot) + " – " + fmtTime(state.slot + s.dur);
+  $("sumDuration").textContent = s.dur + " " + t("mins");
+  $("sumRoom").textContent = state.provider === "any"
+    ? (state.slot != null
+        ? L(prov(firstFreeProvider(state.service, state.date, state.slot, s.dur) || eligibleProviders(state.service)[0].id).room)
+        : "—")
+    : L(prov(state.provider).room);
+  $("sumPrice").textContent = "$" + s.price;
+}
+function renderBooking(){
+  renderServices(); renderProviders();
+  $("dateStrip").innerHTML = dateStripHTML(state.date, "data-date");
+  $("dateStrip").querySelectorAll("[data-date]").forEach(b =>
+    b.addEventListener("click", () => { state.date = b.dataset.date; state.slot = null; renderBooking(); renderTimeline(); renderSchedule(); }));
+  renderSlots(); renderSummary();
+}
+
+/* ---------------- Timeline ---------------- */
+function renderTimeline(){
+  $("timelineDate").textContent = fmtDate(state.date, "long");
+  const H = (DAY_END - DAY_START) / 60 * 52; /* 52px per hour */
+  const y = min => (min - DAY_START) / 60 * 52;
+  let head = '<div class="tl-head"><div></div>' + PROVIDERS.map(p =>
+    '<div class="th"><i class="dot" style="background:'+p.color+'"></i><span>'+esc(L(p.name))+
+    '<small>'+esc(L(p.role))+' · '+esc(L(p.room))+'</small></span></div>').join("") + '</div>';
+  let times = '<div class="tl-times" style="height:'+H+'px">';
+  for (let m = DAY_START; m <= DAY_END; m += 60)
+    times += '<span style="top:'+y(m)+'px">'+fmtTime(m)+'</span>';
+  times += '</div>';
+  const cols = PROVIDERS.map(p => {
+    const off = p.offDays.includes(dateOf(state.date).getDay());
+    let inner = "";
+    if (off){
+      inner = '<div class="tl-off-label">'+t("day_off")+'</div>';
+    } else {
+      inner += '<div class="tl-break" style="top:'+y(p.brk[0])+'px;height:'+(y(p.brk[1])-y(p.brk[0]))+'px">'+t("break_word")+'</div>';
+      inner += DB.appts
+        .filter(a => a.date === state.date && a.provider === p.id && a.status !== "completed")
+        .sort((a,b) => a.start - b.start)
+        .map(a => '<button type="button" class="tl-appt '+a.status+'" data-jump="'+a.id+'" ' +
+          'style="top:'+y(a.start)+'px;height:'+Math.max(24, y(a.start+a.dur)-y(a.start)-2)+'px;' +
+          'border-color:'+p.color+';background:color-mix(in srgb,'+p.color+' 14%,var(--surface))" ' +
+          'title="'+esc(L(a.client)+" · "+L(svc(a.service).name)+" · "+fmtTime(a.start)+"–"+fmtTime(a.start+a.dur)+" · "+t("st_"+a.status))+'">' +
+          '<b>'+esc(L(a.client))+'</b>'+(a.dur>=30?'<span>'+fmtTime(a.start)+' · '+esc(L(svc(a.service).name))+'</span>':'')+'</button>').join("");
+    }
+    return '<div class="tl-col'+(off?" off":"")+'" style="height:'+H+'px">'+inner+'</div>';
+  }).join("");
+  let nowLine = "";
+  if (state.date === TODAY){
+    const now = new Date(), mins = now.getHours()*60 + now.getMinutes();
+    if (mins >= DAY_START && mins <= DAY_END)
+      nowLine = '<div class="tl-now" style="top:'+y(mins)+'px"></div>';
+  }
+  $("timeline").innerHTML = head + '<div class="tl-body">' + times + cols + nowLine + '</div>';
+  $("timeline").querySelectorAll("[data-jump]").forEach(b =>
+    b.addEventListener("click", () => jumpToAppt(Number(b.dataset.jump))));
+}
+function jumpToAppt(id){
+  const a = DB.appts.find(x => x.id === id);
+  if (!a) return;
+  state.view = "day"; state.date = a.date;
+  state.fProvider = "all"; state.fStatus = "all"; state.search = "";
+  $("fSearch").value = "";
+  syncToolbar(); renderBooking(); renderTimeline(); renderSchedule();
+  const el = document.querySelector('[data-appt="'+id+'"]');
+  if (el){ el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("flash"); }
+}
+
+/* ---------------- Schedule ---------------- */
+function apptCard(a){
+  const p = prov(a.provider);
+  const actions = [];
+  if (a.status === "pending")
+    actions.push('<button type="button" class="btn btn-ok btn-sm" data-act="confirm" data-id="'+a.id+'">'+t("act_confirm")+'</button>');
+  if (a.status === "pending" || a.status === "confirmed"){
+    actions.push('<button type="button" class="btn btn-soft btn-sm" data-act="reschedule" data-id="'+a.id+'">'+t("act_reschedule")+'</button>');
+    actions.push('<button type="button" class="btn btn-danger btn-sm" data-act="cancel" data-id="'+a.id+'">'+t("act_cancel")+'</button>');
+  }
+  return '<article class="appt" data-appt="'+a.id+'" style="border-inline-start-color:'+p.color+'">' +
+    '<div class="when">'+fmtTime(a.start)+'<small>'+fmtTime(a.start+a.dur)+' · '+a.dur+' '+t("min")+'</small></div>' +
+    '<div><div class="who">'+esc(L(a.client))+' <span class="status '+a.status+'">'+t("st_"+a.status)+'</span></div>' +
+    '<div class="meta"><span>'+esc(L(svc(a.service).name))+'</span><span>'+esc(L(p.name))+' · '+esc(L(p.room))+'</span>' +
+    '<span>'+a.ref+'</span>'+(a.notes ? '<span>“'+esc(a.notes)+'”</span>' : '')+'</div></div>' +
+    '<div class="actions">'+actions.join("")+'</div></article>';
+}
+function renderSchedule(){
+  const q = state.search.trim().toLowerCase();
+  const match = a =>
+    (state.fProvider === "all" || a.provider === state.fProvider) &&
+    (state.fStatus === "all" || a.status === state.fStatus) &&
+    (!q || a.client.en.toLowerCase().includes(q) || a.client.ar.includes(q) || a.ref.toLowerCase().includes(q));
+  let html = "", total = 0;
+  const dates = state.view === "day" ? [state.date] : DAYS;
+  for (const d of dates){
+    const list = DB.appts.filter(a => a.date === d && match(a)).sort((a,b) => a.start - b.start);
+    total += list.length;
+    if (state.view === "week")
+      html += '<div class="sched-day-head">'+esc(fmtDate(d,"long"))+(d===TODAY?' · '+t("today"):'')+
+              ' <span class="count">'+list.length+'</span></div>';
+    html += list.map(apptCard).join("");
+    if (state.view === "day" && list.length === 0)
+      html = '<p class="muted">'+t("sched_empty")+'</p>';
+  }
+  if (state.view === "week" && total === 0) html = '<p class="muted">'+t("sched_empty")+'</p>';
+  $("scheduleList").innerHTML = html;
+  $("schedCount").textContent = t("sched_count", {n:total});
+  $("scheduleList").querySelectorAll("[data-act]").forEach(b =>
+    b.addEventListener("click", () => scheduleAction(b.dataset.act, Number(b.dataset.id))));
+}
+function scheduleAction(act, id){
+  const a = DB.appts.find(x => x.id === id);
+  if (!a) return;
+  if (act === "confirm"){
+    a.status = "confirmed";
+    toast(t("toast_confirmed", {ref:a.ref}));
+    renderAll();
+  } else if (act === "cancel"){
+    a.status = "cancelled";
+    let matched = false;
+    for (const w of DB.wait){
+      if (w.status === "waiting" && w.service === a.service &&
+          (w.provider === "any" || w.provider === a.provider) && w.date === a.date){
+        w.status = "freed"; matched = true;
+      }
+    }
+    toast(t(matched ? "toast_cancelled_wait" : "toast_cancelled", {ref:a.ref}));
+    renderAll();
+  } else if (act === "reschedule"){
+    openReschedule(a);
+  }
+}
+function syncToolbar(){
+  $("viewSeg").querySelectorAll("[data-view]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+  $("fProvider").value = state.fProvider;
+  $("fStatus").value = state.fStatus;
+}
+function renderFilterOptions(){
+  $("fProvider").innerHTML = '<option value="all">'+t("all_providers")+'</option>' +
+    PROVIDERS.map(p => '<option value="'+p.id+'">'+esc(L(p.name))+'</option>').join("");
+  $("fStatus").innerHTML = '<option value="all">'+t("all_statuses")+'</option>' +
+    ["confirmed","pending","cancelled","completed"].map(s =>
+      '<option value="'+s+'">'+t("st_"+s)+'</option>').join("");
+  syncToolbar();
+}
+
+/* ---------------- Waitlist & reminders ---------------- */
+function renderWaitlist(){
+  $("waitList").innerHTML = DB.wait.length === 0
+    ? '<p class="muted">'+t("wait_empty")+'</p>'
+    : DB.wait.map(w => {
+        const who = w.provider === "any" ? t("any_provider") : L(prov(w.provider).name);
+        const badge = w.status === "freed" ? "freed" : w.status;
+        return '<div class="list-row"><div class="grow">' +
+          '<div class="t">'+esc(L(w.name))+' <span class="status '+badge+'">'+t("wl_"+w.status)+'</span></div>' +
+          '<div class="m">'+esc(t("wl_pref",{service:L(svc(w.service).name), who, date:fmtDate(w.date)}))+
+          ' · <span dir="ltr">'+esc(w.phone)+'</span></div></div>' +
+          '<div class="acts">' +
+          (w.status !== "notified"
+            ? '<button type="button" class="btn '+(w.status==="freed"?"btn-primary":"btn-soft")+' btn-sm" data-wl-notify="'+w.id+'">'+t("wl_notify")+'</button>' : '') +
+          '<button type="button" class="btn btn-danger btn-sm" data-wl-remove="'+w.id+'">'+t("wl_remove")+'</button>' +
+          '</div></div>';
+      }).join("");
+  $("waitList").querySelectorAll("[data-wl-notify]").forEach(b =>
+    b.addEventListener("click", () => {
+      const w = DB.wait.find(x => x.id === Number(b.dataset.wlNotify));
+      if (!w) return;
+      w.status = "notified";
+      toast(t("toast_wl_notified", {name:L(w.name)}));
+      renderWaitlist();
+    }));
+  $("waitList").querySelectorAll("[data-wl-remove]").forEach(b =>
+    b.addEventListener("click", () => {
+      DB.wait = DB.wait.filter(x => x.id !== Number(b.dataset.wlRemove));
+      toast(t("toast_wl_removed"));
+      renderWaitlist();
+    }));
+}
+function renderWaitFormOptions(){
+  const keepS = $("wlService").value || state.service;
+  const keepP = $("wlProvider").value || "any";
+  const keepD = $("wlDate").value || state.date;
+  $("wlService").innerHTML = SERVICES.map(s =>
+    '<option value="'+s.id+'">'+esc(L(s.name))+'</option>').join("");
+  $("wlProvider").innerHTML = '<option value="any">'+t("any_provider")+'</option>' +
+    PROVIDERS.map(p => '<option value="'+p.id+'">'+esc(L(p.name))+'</option>').join("");
+  $("wlDate").innerHTML = DAYS.map(d =>
+    '<option value="'+d+'">'+esc(fmtDate(d,"long"))+(d===TODAY?" · "+t("today"):"")+'</option>').join("");
+  $("wlService").value = keepS; $("wlProvider").value = keepP; $("wlDate").value = keepD;
+}
+function renderReminders(){
+  const upcoming = DB.appts
+    .filter(a => isActive(a) && (a.date > TODAY || (a.date === TODAY &&
+      a.start > new Date().getHours()*60 + new Date().getMinutes())))
+    .sort((a,b) => a.date === b.date ? a.start - b.start : (a.date < b.date ? -1 : 1))
+    .slice(0, 4);
+  $("reminderList").innerHTML = upcoming.length === 0
+    ? '<p class="muted">'+t("rem_none")+'</p>'
+    : upcoming.map(a =>
+        '<div class="list-row"><div class="grow"><div class="t">'+esc(L(a.client))+
+        ' <span class="status '+a.status+'">'+t("st_"+a.status)+'</span></div>' +
+        '<div class="m">'+esc(L(svc(a.service).name))+' · '+esc(L(prov(a.provider).name))+' · '+
+        esc(fmtDate(a.date))+' · '+fmtTime(a.start)+' · '+a.ref+'</div></div>' +
+        '<div class="acts"><button type="button" class="btn btn-soft btn-sm" data-rem="'+a.id+'">'+t("rem_send")+'</button></div></div>'
+      ).join("");
+  $("reminderList").querySelectorAll("[data-rem]").forEach(b =>
+    b.addEventListener("click", () => {
+      const a = DB.appts.find(x => x.id === Number(b.dataset.rem));
+      if (!a) return;
+      const now = new Date();
+      DB.log.unshift(t("rem_log_line", {
+        when: fmtTime(now.getHours()*60 + now.getMinutes()),
+        name: L(a.client), ref: a.ref, date: fmtDate(a.date), time: fmtTime(a.start)}));
+      renderLog();
+      toast(t("toast_rem"));
+    }));
+}
+function renderLog(){
+  $("reminderLog").innerHTML = DB.log.length === 0
+    ? '<li class="muted">'+t("rem_log_empty")+'</li>'
+    : DB.log.map(line => '<li>'+esc(line)+'</li>').join("");
+}
+
+/* ---------------- Reschedule modal ---------------- */
+function openReschedule(a){
+  state.rsId = a.id; state.rsDate = a.date; state.rsSlot = null;
+  $("rsError").hidden = true;
+  $("rsSub").textContent = t("rs_sub", {name:L(a.client), service:L(svc(a.service).name),
+    who:L(prov(a.provider).name), date:fmtDate(a.date), time:fmtTime(a.start)});
+  renderReschedule();
+  $("reschedBack").hidden = false;
+  $("rsConfirm").focus();
+}
+function renderReschedule(){
+  const a = DB.appts.find(x => x.id === state.rsId);
+  if (!a) return;
+  $("rsDates").innerHTML = dateStripHTML(state.rsDate, "data-rsdate");
+  $("rsDates").querySelectorAll("[data-rsdate]").forEach(b =>
+    b.addEventListener("click", () => { state.rsDate = b.dataset.rsdate; state.rsSlot = null; renderReschedule(); }));
+  const slots = candidateSlots(a.service, a.provider, state.rsDate, a.id);
+  const avail = slots.filter(s => s.state === "available").length;
+  $("rsMeta").innerHTML = t("slot_meta", {n:avail, service:esc(L(svc(a.service).name)),
+    dur:a.dur, who:esc(L(prov(a.provider).name)), date:esc(fmtDate(state.rsDate))});
+  $("rsSlots").innerHTML = avail === 0
+    ? '<div class="empty-note">'+t("slot_none")+'</div>' + slotGridHTML(slots, null, "data-rsslot")
+    : slotGridHTML(slots, state.rsSlot, "data-rsslot");
+  $("rsSlots").querySelectorAll("[data-rsslot]:not(:disabled)").forEach(b =>
+    b.addEventListener("click", () => { state.rsSlot = Number(b.dataset.rsslot); renderReschedule(); }));
+}
+function closeReschedule(){ $("reschedBack").hidden = true; state.rsId = null; }
+$("rsCancel").addEventListener("click", closeReschedule);
+$("reschedBack").addEventListener("click", e => { if (e.target === $("reschedBack")) closeReschedule(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("reschedBack").hidden) closeReschedule(); });
+$("rsConfirm").addEventListener("click", () => {
+  const a = DB.appts.find(x => x.id === state.rsId);
+  if (!a) return;
+  const err = $("rsError");
+  if (state.rsSlot == null){ err.textContent = t("rs_err_slot"); err.hidden = false; return; }
+  /* Re-check at the moment of the move — never trust a stale grid. */
+  if (slotState(a.provider, state.rsDate, state.rsSlot, a.dur, a.id) !== "available"){
+    err.textContent = t("rs_err_conflict"); err.hidden = false;
+    state.rsSlot = null; renderReschedule(); return;
+  }
+  a.date = state.rsDate; a.start = state.rsSlot;
+  state.date = a.date;
+  closeReschedule();
+  toast(t("toast_rescheduled", {ref:a.ref, date:fmtDate(a.date), time:fmtTime(a.start)}));
+  renderAll();
+});
+
+/* ---------------- Booking submit ---------------- */
+const validPhone = v => /^\+?[0-9\s\-()]{7,20}$/.test(v.trim()) &&
+  v.replace(/\D/g,"").length >= 7 && v.replace(/\D/g,"").length <= 15;
+function fieldError(inputId, errId, msg){
+  const input = $(inputId), err = $(errId);
+  if (msg){ err.textContent = msg; err.hidden = false; input.classList.add("invalid"); }
+  else { err.hidden = true; input.classList.remove("invalid"); }
+  return !msg;
+}
+$("bookForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("bkName").value.trim(), phone = $("bkPhone").value.trim();
+  const okName = fieldError("bkName", "errName", name.length >= 2 ? "" : t("err_name"));
+  const okPhone = fieldError("bkPhone", "errPhone", validPhone(phone) ? "" : t("err_phone"));
+  const formErr = $("formError");
+  if (state.slot == null){
+    formErr.textContent = t("err_slot"); formErr.hidden = false;
+    $("slotArea").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  if (!okName || !okPhone){ formErr.hidden = true; return; }
+  /* Final conflict check against the live schedule before inserting. */
+  const dur = svc(state.service).dur;
+  const pid = state.provider === "any"
+    ? firstFreeProvider(state.service, state.date, state.slot, dur)
+    : (slotState(state.provider, state.date, state.slot, dur) === "available" ? state.provider : null);
+  if (!pid){
+    formErr.textContent = t("err_conflict"); formErr.hidden = false;
+    state.slot = null; renderSlots(); renderSummary();
+    return;
+  }
+  formErr.hidden = true;
+  const appt = {id:++seq, ref:"SN-" + Math.random().toString(36).slice(2,7).toUpperCase(),
+    date:state.date, provider:pid, service:state.service, start:state.slot, dur,
+    client:{en:name, ar:name}, phone, notes:$("bkNotes").value.trim(), status:"pending"};
+  DB.appts.push(appt);
+  state.lastBookedId = appt.id;
+  const panel = $("successPanel");
+  panel.innerHTML =
+    '<h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>' +
+    t("success_h")+'</h3>' +
+    '<div class="ref">'+t("success_ref")+': '+appt.ref+'</div>' +
+    '<p>'+esc(t("success_p", {service:L(svc(appt.service).name), who:L(prov(pid).name),
+      date:fmtDate(appt.date,"long"), time:fmtTime(appt.start)}))+'</p>' +
+    '<div class="row"><button type="button" class="btn btn-primary btn-sm" id="successView">'+t("success_view")+'</button>' +
+    '<button type="button" class="btn btn-soft btn-sm" id="successAgain">'+t("success_again")+'</button></div>';
+  panel.hidden = false;
+  $("successView").addEventListener("click", () => jumpToAppt(appt.id));
+  $("successAgain").addEventListener("click", () => {
+    panel.hidden = true; $("bookForm").reset(); state.slot = null; renderSlots(); renderSummary();
+    $("book").scrollIntoView({behavior:"smooth"});
+  });
+  state.slot = null;
+  toast(t("toast_booked", {ref:appt.ref}));
+  renderAll();
+  panel.scrollIntoView({behavior:"smooth", block:"center"});
+});
+$("joinWaitBtn").addEventListener("click", () => {
+  $("wlName").value = $("bkName").value;
+  $("wlPhone").value = $("bkPhone").value;
+  $("wlService").value = state.service;
+  $("wlProvider").value = state.provider;
+  $("wlDate").value = state.date;
+  $("waitlist").scrollIntoView({behavior:"smooth"});
+  $("wlName").focus();
+});
+$("waitForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("wlName").value.trim(), phone = $("wlPhone").value.trim();
+  if (name.length < 2 || !validPhone(phone)){
+    $("wlError").textContent = t("wl_err"); $("wlError").hidden = false; return;
+  }
+  $("wlError").hidden = true;
+  DB.wait.push({id:Date.now(), name:{en:name, ar:name}, phone,
+    service:$("wlService").value, provider:$("wlProvider").value,
+    date:$("wlDate").value, status:"waiting"});
+  $("wlName").value = ""; $("wlPhone").value = "";
+  toast(t("toast_wl_added"));
+  renderWaitlist();
+});
+
+/* ---------------- Toolbar / reset ---------------- */
+$("viewSeg").querySelectorAll("[data-view]").forEach(b =>
+  b.addEventListener("click", () => { state.view = b.dataset.view; syncToolbar(); renderSchedule(); }));
+$("fProvider").addEventListener("change", e => { state.fProvider = e.target.value; renderSchedule(); });
+$("fStatus").addEventListener("change", e => { state.fStatus = e.target.value; renderSchedule(); });
+$("fSearch").addEventListener("input", e => { state.search = e.target.value; renderSchedule(); });
+$("resetBtn").addEventListener("click", () => {
+  DB = seedData();
+  state.slot = null; state.date = TODAY; state.view = "day";
+  state.fProvider = "all"; state.fStatus = "all"; state.search = "";
+  $("fSearch").value = ""; $("successPanel").hidden = true; $("bookForm").reset();
+  renderAll();
+  toast(t("toast_reset"));
+});
+$("rem24").addEventListener("change", () => toast(t("toast_rem")));
+$("rem2").addEventListener("change", () => toast(t("toast_rem")));
+
+/* ---------------- Theme & language ---------------- */
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem("slotnest-theme", theme); } catch(e){}
+  const dark = theme === "dark";
+  $("themeBtn").setAttribute("aria-pressed", String(dark));
+  $("themeLabel").textContent = dark ? t("theme_light") : t("theme_dark");
+  $("themeIcon").innerHTML = dark
+    ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/>'
+    : '<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/>';
+}
+$("themeBtn").addEventListener("click", () =>
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+function applyStaticText(){
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.title = lang === "ar"
+    ? "SlotNest — لوحة حجز المواعيد والجدولة · عرض بورتوفوليو"
+    : "SlotNest — Appointment Booking & Schedule Dashboard · Portfolio Demo";
+}
+function setLang(next){
+  lang = next;
+  document.documentElement.setAttribute("lang", next);
+  document.documentElement.setAttribute("dir", next === "ar" ? "rtl" : "ltr");
+  try { localStorage.setItem("slotnest-lang", next); } catch(e){}
+  $("langEn").setAttribute("aria-pressed", String(next === "en"));
+  $("langAr").setAttribute("aria-pressed", String(next === "ar"));
+  $("successPanel").hidden = true;
+  applyStaticText();
+  applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+  renderAll();
+}
+$("langEn").addEventListener("click", () => setLang("en"));
+$("langAr").addEventListener("click", () => setLang("ar"));
+
+function renderAll(){
+  renderOverview();
+  renderBooking();
+  renderTimeline();
+  renderFilterOptions();
+  renderSchedule();
+  renderWaitFormOptions();
+  renderWaitlist();
+  renderReminders();
+  renderLog();
+}
+/* Init: theme already set pre-paint from storage / OS preference. */
+applyStaticText();
+$("langEn").setAttribute("aria-pressed", String(lang === "en"));
+$("langAr").setAttribute("aria-pressed", String(lang === "ar"));
+applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+renderAll();
+</script>
+</body>
+</html>
