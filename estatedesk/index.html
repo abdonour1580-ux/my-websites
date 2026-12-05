@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateDesk — Real Estate Listings &amp; CRM Pipeline</title>
+<meta name="description" content="Portfolio demo: real estate listings with search, filters, property details, mortgage/yield calculator, leads pipeline, viewings and follow-up tasks. Sample data only.">
+<script>
+(function(){try{var t=localStorage.getItem('estatedesk-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('estatedesk-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#f6f2e9; --bg2:#efe8d8; --surface:#fffdf7; --surface2:#faf6ec;
+  --ink:#1b2a22; --muted:#5a6a5f; --line:#e0d7c2; --line2:#cfc3a4;
+  --brand:#123c2b; --brand2:#1a5c40; --brand-ink:#ffffff;
+  --accent:#a97c24; --accent2:#c49a3f; --accent-soft:#f3e8cd;
+  --good:#1a7a4a; --warn:#b06f12; --bad:#b03a2e; --info:#2563eb;
+  --chip:#efe9d8; --shadow:0 10px 30px rgba(27,42,34,.10); --shadow-sm:0 2px 10px rgba(27,42,34,.08);
+  --radius:16px; --serif:Georgia,'Playfair Display','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#0c1410; --bg2:#0f1a14; --surface:#15211a; --surface2:#1a2920;
+  --ink:#edf3ec; --muted:#a9bcae; --line:#26382c; --line2:#35503e;
+  --brand:#2e7d5b; --brand2:#3a9a70; --brand-ink:#ffffff;
+  --accent:#d4a94e; --accent2:#e3bc66; --accent-soft:#2c2a1a;
+  --good:#4cc38a; --warn:#e0a458; --bad:#e5736a; --info:#7aa7f5;
+  --chip:#1e2f24; --shadow:0 10px 30px rgba(0,0,0,.45); --shadow-sm:0 2px 10px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+[dir="rtl"] body{font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:700;line-height:1.2}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] .serif{font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:.95rem;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:.55rem .7rem;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+label{font-size:.82rem;font-weight:600;color:var(--muted);display:block;margin-bottom:.3rem}
+svg.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:60;background:var(--brand);color:#fff;box-shadow:var(--shadow-sm)}
+html[data-theme="dark"] .topbar{background:#0a1f16;border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:16px;padding:10px 20px;max-width:1440px;margin:0 auto;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.35rem;font-weight:700;letter-spacing:.02em}
+.logo .mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,var(--accent2),var(--accent));display:grid;place-items:center;color:#1b2a22}
+.logo small{display:block;font-family:var(--sans);font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d8c690}
+.demo-badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#ffe9b0;font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.topnav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.topnav a{padding:7px 12px;border-radius:999px;font-size:.9rem;font-weight:600;color:#e8f0e9}
+.topnav a:hover{background:rgba(255,255,255,.14)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.icon-btn:hover{background:rgba(255,255,255,.16)}
+.lang-btn{width:auto;padding:0 14px}
+/* ===== Listings layout ===== */
+.listings-head{padding:26px 0 6px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.listings-head h1{font-size:clamp(1.6rem,3.4vw,2.4rem)}
+.listings-head h1 .gold{color:var(--accent)}
+.listings-head p{color:var(--muted);max-width:640px;margin-top:4px}
+.deal-seg{margin-inline-start:auto;display:flex;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:4px;box-shadow:var(--shadow-sm)}
+.deal-seg button{border:0;background:transparent;padding:8px 20px;border-radius:999px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.deal-seg button.active{background:var(--brand);color:#fff}
+html[data-theme="dark"] .deal-seg button.active{background:var(--brand2)}
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:22px;padding:18px 0 8px;align-items:start}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);position:sticky;top:76px}
+.filters h2{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.filters .field{margin-bottom:14px}
+.filters .row2{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.filters select,.filters input{font-size:.88rem}
+.checkline{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer}
+.checkline input{width:auto;accent-color:var(--brand2)}
+.btn{display:inline-flex;align-items:center;gap:7px;justify-content:center;border:1px solid var(--line2);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:11px;font-weight:700;font-size:.9rem;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+html[data-theme="dark"] .btn.primary{background:var(--brand2);border-color:var(--brand2)}
+.btn.primary:hover{filter:brightness(1.12);color:#fff}
+.btn.gold{background:linear-gradient(145deg,var(--accent2),var(--accent));border-color:var(--accent);color:#1b2a22}
+.btn.gold:hover{filter:brightness(1.07);color:#1b2a22}
+.btn.small{padding:6px 11px;font-size:.82rem;border-radius:9px}
+.btn.block{width:100%}
+.filters-toggle{display:none}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .count{font-weight:700}
+.toolbar .count span{color:var(--accent)}
+.toolbar .spacer{margin-inline-start:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar select{width:auto;padding:.5rem .6rem}
+.view-seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--surface)}
+.view-seg button{border:0;background:transparent;padding:8px 12px;color:var(--muted);display:grid;place-items:center}
+.view-seg button.active{background:var(--brand);color:#fff}
+html[data-theme="dark"] .view-seg button.active{background:var(--brand2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(302px,100%),1fr));gap:18px}
+.grid.list{grid-template-columns:1fr}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.grid.list .card{flex-direction:row}
+.grid.list .card .art{flex:0 0 320px;min-height:210px}
+.grid.list .card .art svg{height:100%}
+.art{position:relative;line-height:0}
+.art svg{width:100%;height:auto;display:block}
+.badges{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:6px;flex-wrap:wrap;line-height:1.4}
+.badge{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:999px;color:#fff;background:rgba(18,60,43,.88)}
+.badge.rent{background:rgba(37,99,235,.9)}
+.badge.status-available{background:rgba(26,122,74,.92)}
+.badge.status-reserved{background:rgba(176,111,18,.94)}
+.badge.status-offer{background:rgba(124,58,237,.9)}
+.badge.status-closed{background:rgba(90,90,90,.92)}
+.fav{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:999px;border:0;background:rgba(255,253,247,.92);color:#8a7a55;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+.fav.on{color:#c0392b}
+.fav.on svg path{fill:#c0392b}
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+.price{font-family:var(--serif);font-size:1.45rem;font-weight:700;color:var(--brand)}
+html[data-theme="dark"] .price{color:var(--accent2)}
+.price small{font-family:var(--sans);font-size:.8rem;color:var(--muted);font-weight:600}
+.card h3{font-size:1.08rem}
+.loc{color:var(--muted);font-size:.88rem;display:flex;align-items:center;gap:5px}
+.specs{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.87rem;font-weight:600;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.specs span{display:inline-flex;align-items:center;gap:5px}
+.card-foot{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.card-foot .btn{flex:1}
+.ref{font-size:.72rem;color:var(--muted);letter-spacing:.05em}
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;background:var(--surface);border:1px dashed var(--line2);border-radius:var(--radius);color:var(--muted)}
+.empty h3{color:var(--ink);margin-bottom:6px}
+/* ===== Sections ===== */
+section.block{padding:38px 0 6px}
+.sec-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head h2{font-size:clamp(1.35rem,2.6vw,1.9rem)}
+.sec-head h2 .gold{color:var(--accent)}
+.sec-head p{color:var(--muted);max-width:620px}
+.sec-head .btn{margin-inline-start:auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:20px}
+/* Pipeline */
+.kanban{display:grid;grid-template-columns:repeat(6,minmax(218px,1fr));gap:14px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:180px}
+.col-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.88rem;margin-bottom:4px}
+.col-head .dot{width:10px;height:10px;border-radius:999px;flex:none}
+.col-head .n{margin-inline-start:auto;background:var(--chip);border-radius:999px;padding:1px 9px;font-size:.78rem}
+.col .col-sum{font-size:.76rem;color:var(--muted);margin-bottom:10px;font-weight:600}
+.lead-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.lead-card h4{font-size:.95rem}
+.lead-card .meta{font-size:.8rem;color:var(--muted);margin-top:2px}
+.lead-card .budget{font-weight:800;color:var(--brand);margin-top:6px;font-size:.92rem}
+html[data-theme="dark"] .lead-card .budget{color:var(--accent2)}
+.lead-card .prop{font-size:.8rem;font-weight:600;margin-top:2px}
+.move-row{display:flex;gap:6px;margin-top:10px}
+.move-row button{flex:1;border:1px solid var(--line2);background:var(--surface2);border-radius:8px;padding:5px 4px;font-size:.74rem;font-weight:700;color:var(--ink)}
+.move-row button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.move-row button:disabled{opacity:.35;cursor:not-allowed}
+.src-chip{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
+/* Leads table + form */
+.split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:start}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:620px}
+th{text-align:start;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;padding:10px 10px;border-bottom:2px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.stage-pill{display:inline-block;font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+form .field{margin-bottom:12px}
+form h3{margin-bottom:14px;font-size:1.1rem}
+/* Schedule */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.item{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.item:last-child{border-bottom:0}
+.date-box{flex:none;width:56px;text-align:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:7px 2px}
+.date-box b{display:block;font-size:1.15rem;line-height:1.1;color:var(--accent)}
+.date-box span{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.item h4{font-size:.96rem}
+.item .meta{font-size:.82rem;color:var(--muted)}
+.item .actions{margin-inline-start:auto;display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pill.done{background:rgba(26,122,74,.16);color:var(--good)}
+.pill.cancelled{background:rgba(176,58,46,.14);color:var(--bad)}
+.pill.high{background:rgba(176,58,46,.14);color:var(--bad)}
+.pill.medium{background:rgba(176,111,18,.16);color:var(--warn)}
+.pill.low{background:rgba(37,99,235,.13);color:var(--info)}
+.task-check{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--brand2);cursor:pointer}
+.item.done-item h4{text-decoration:line-through;color:var(--muted)}
+.mini-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.mini-form .full{grid-column:1/-1}
+.mini-form h4{grid-column:1/-1;font-size:.95rem}
+/* Insights */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm)}
+.metric .k{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:flex;gap:7px;align-items:center}
+.metric .v{font-family:var(--serif);font-size:1.7rem;font-weight:700;margin-top:6px;color:var(--brand)}
+html[data-theme="dark"] .metric .v{color:var(--accent2)}
+.metric .s{font-size:.82rem;color:var(--muted);margin-top:2px}
+/* Case study */
+.case-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}
+.case-grid ul{margin-inline-start:20px;display:grid;gap:7px;color:var(--muted)}
+.case-grid ul b{color:var(--ink)}
+.case-grid h3{margin-bottom:12px}
+footer{margin-top:48px;background:var(--brand);color:#dfe9df;padding:30px 0}
+html[data-theme="dark"] footer{background:#0a1f16;border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer .serif{color:#fff;font-size:1.15rem}
+/* Drawer */
+.overlay{position:fixed;inset:0;background:rgba(10,20,15,.55);z-index:80;opacity:0;pointer-events:none;transition:.2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;inset-inline-end:0;height:100dvh;width:min(560px,100vw);background:var(--surface);z-index:90;transform:translateX(105%);transition:transform .28s ease;overflow-y:auto;box-shadow:var(--shadow)}
+[dir="rtl"] .drawer{transform:translateX(-105%)}
+.drawer.open{transform:translateX(0)!important}
+.drawer .art svg{width:100%}
+.drawer-body{padding:22px}
+.drawer-close{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:999px;border:0;background:rgba(255,253,247,.94);color:#1b2a22;font-size:1.05rem;font-weight:800;z-index:2;box-shadow:var(--shadow-sm)}
+.drawer h2{font-size:1.5rem;margin:4px 0}
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.feat-grid span{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.87rem;font-weight:600;display:flex;gap:7px;align-items:center}
+.calc{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.calc h3{font-size:1.05rem;margin-bottom:4px}
+.calc .note{font-size:.8rem;color:var(--muted);margin-bottom:12px}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc-out{margin-top:14px;background:var(--brand);color:#fff;border-radius:12px;padding:14px 16px;display:grid;gap:5px}
+html[data-theme="dark"] .calc-out{background:#0a1f16;border:1px solid var(--line2)}
+.calc-out .big{font-family:var(--serif);font-size:1.55rem;font-weight:700;color:#f0d48a}
+.calc-out .row{display:flex;justify-content:space-between;font-size:.88rem;color:#dfe9df;gap:10px}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--accent)}
+.range-val{font-weight:800;color:var(--accent)}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(-50%,80px);background:var(--brand);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;font-size:.92rem;z-index:120;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+[dir="rtl"] .toast{transform:translate(50%,80px)}
+.toast.show{transform:translate(-50%,0)}
+[dir="rtl"] .toast.show{transform:translate(50%,0)}
+@media(max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .filters{position:static;display:none}
+  .filters.open{display:block}
+  .filters-toggle{display:inline-flex}
+  .split,.two,.case-grid{grid-template-columns:1fr}
+  .grid.list .card{flex-direction:column}
+  .grid.list .card .art{flex:none}
+  .topnav{display:none}
+}
+@media(max-width:560px){
+  .wrap{padding:0 14px}
+  .deal-seg{margin-inline-start:0;width:100%}
+  .deal-seg button{flex:1;padding:8px 6px}
+  .feat-grid,.calc-grid{grid-template-columns:1fr}
+  .mini-form{grid-template-columns:1fr}
+  .logo{font-size:1.15rem}
+  .demo-badge{display:none}
+  .drawer-body{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#listings" aria-label="EstateDesk">
+      <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/><path d="M12 3v3"/></svg></span>
+      <span>EstateDesk<small data-i18n="tagline">Listings &amp; CRM Pipeline</small></span>
+    </a>
+    <span class="demo-badge" data-i18n="demoBadge">Portfolio Demo · Sample Data</span>
+    <nav class="topnav">
+      <a href="#listings" data-i18n="navListings">Listings</a>
+      <a href="#pipeline" data-i18n="navPipeline">Pipeline</a>
+      <a href="#leads" data-i18n="navLeads">Leads</a>
+      <a href="#schedule" data-i18n="navSchedule">Viewings &amp; Tasks</a>
+      <a href="#insights" data-i18n="navInsights">Insights</a>
+      <a href="#case" data-i18n="navCase">Case Study</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="Switch language">العربية</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== LISTINGS FIRST ===== -->
+  <div class="listings-head" id="listings">
+    <div>
+      <h1><span data-i18n="h1a">Find a place</span> <span class="gold" data-i18n="h1b">worth coming home to</span></h1>
+      <p data-i18n="h1sub">Browse the sample portfolio, filter by area, type and budget, open any property for a mortgage / yield estimate, then follow every enquiry through the CRM pipeline below.</p>
+    </div>
+    <div class="deal-seg" role="tablist" aria-label="Deal type">
+      <button type="button" data-deal="all" class="active" data-i18n="dealAll">All</button>
+      <button type="button" data-deal="sale" data-i18n="dealSale">For Sale</button>
+      <button type="button" data-deal="rent" data-i18n="dealRent">For Rent</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="filters" id="filtersPanel" aria-label="Filters">
+      <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-i18n="filters">Filters</span></h2>
+      <div class="field">
+        <label for="fSearch" data-i18n="search">Search</label>
+        <input id="fSearch" type="search" data-i18n-ph="searchPh" placeholder="Title, area, type, ref…">
+      </div>
+      <div class="field">
+        <label for="fType" data-i18n="type">Property type</label>
+        <select id="fType"></select>
+      </div>
+      <div class="field">
+        <label for="fArea" data-i18n="area">Area</label>
+        <select id="fArea"></select>
+      </div>
+      <div class="field">
+        <label for="fPrice" data-i18n="maxPrice">Max price</label>
+        <select id="fPrice"></select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fBeds" data-i18n="minBeds">Min. bedrooms</label>
+          <select id="fBeds">
+            <option value="0" data-i18n="any">Any</option>
+            <option value="1">1+</option><option value="2">2+</option>
+            <option value="3">3+</option><option value="4">4+</option><option value="5">5+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fStatus" data-i18n="status">Status</label>
+          <select id="fStatus"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="checkline"><input type="checkbox" id="fFav"> <span data-i18n="favOnly">Favorites only</span></label>
+      </div>
+      <button class="btn block" id="resetFilters" type="button" data-i18n="reset">Reset filters</button>
+    </aside>
+
+    <div>
+      <div class="toolbar">
+        <button class="btn small filters-toggle" id="filtersToggle" type="button" data-i18n="filters">Filters</button>
+        <div class="count" id="resultCount"></div>
+        <div class="spacer">
+          <label for="sortSel" style="margin:0" data-i18n="sortBy">Sort by</label>
+          <select id="sortSel">
+            <option value="featured" data-i18n="sortFeatured">Featured</option>
+            <option value="priceAsc" data-i18n="sortPriceAsc">Price: low to high</option>
+            <option value="priceDesc" data-i18n="sortPriceDesc">Price: high to low</option>
+            <option value="areaDesc" data-i18n="sortArea">Largest area</option>
+            <option value="bedsDesc" data-i18n="sortBeds">Most bedrooms</option>
+          </select>
+          <div class="view-seg" role="group" aria-label="View mode">
+            <button type="button" id="viewGrid" class="active" aria-label="Grid view"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+            <button type="button" id="viewList" aria-label="List view"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="grid" id="propGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== PIPELINE ===== -->
+  <section class="block" id="pipeline">
+    <div class="sec-head">
+      <div>
+        <h2><span data-i18n="pipeH1">CRM</span> <span class="gold" data-i18n="pipeH2">Pipeline</span></h2>
+        <p data-i18n="pipeSub">Every enquiry is tied to a property. Move a lead forward or back a stage — counts, stage values and the insights below recalculate instantly.</p>
+      </div>
+    </div>
+    <div class="kanban" id="kanban"></div>
+  </section>
+
+  <!-- ===== LEADS ===== -->
+  <section class="block" id="leads">
+    <div class="sec-head">
+      <div>
+        <h2><span data-i18n="leadsH1">Leads</span> <span class="gold" data-i18n="leadsH2">&amp; enquiries</span></h2>
+        <p data-i18n="leadsSub">The same leads as the pipeline, in table form. Add a new enquiry and it appears in both views at once.</p>
+      </div>
+    </div>
+    <div class="split">
+      <div class="panel table-wrap">
+        <table>
+          <thead><tr>
+            <th data-i18n="thLead">Lead</th><th data-i18n="thProperty">Property</th>
+            <th data-i18n="thBudget">Budget</th><th data-i18n="thSource">Source</th>
+            <th data-i18n="thStage">Stage</th><th data-i18n="thFollow">Next follow-up</th>
+          </tr></thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+      </div>
+      <form class="panel" id="leadForm">
+        <h3 data-i18n="addLead">Add a new lead</h3>
+        <div class="field"><label for="nlName" data-i18n="fName">Full name</label><input id="nlName" required data-i18n-ph="fNamePh" placeholder="e.g. Sara Mahmoud"></div>
+        <div class="field"><label for="nlPhone" data-i18n="fPhone">Phone</label><input id="nlPhone" type="tel" placeholder="+20 1xx xxx xxxx"></div>
+        <div class="field"><label for="nlProp" data-i18n="fProperty">Interested in</label><select id="nlProp"></select></div>
+        <div class="field"><label for="nlBudget" data-i18n="fBudget">Budget (USD)</label><input id="nlBudget" type="number" min="0" step="500" placeholder="250000"></div>
+        <div class="field"><label for="nlSource" data-i18n="fSource">Source</label><select id="nlSource"></select></div>
+        <div class="field"><label for="nlStage" data-i18n="fStage">Starting stage</label><select id="nlStage"></select></div>
+        <button class="btn gold block" type="submit" data-i18n="addLeadBtn">Add lead to pipeline</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== SCHEDULE ===== -->
+  <section class="block" id="schedule">
+    <div class="sec-head">
+      <div>
+        <h2><span data-i18n="schedH1">Viewings</span> <span class="gold" data-i18n="schedH2">&amp; follow-ups</span></h2>
+        <p data-i18n="schedSub">Book a viewing for a lead, keep follow-up tasks on track, and mark things done as the day moves.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3 class="serif" style="margin-bottom:6px" data-i18n="viewings">Upcoming viewings</h3>
+        <div id="viewingsList"></div>
+        <form class="mini-form" id="viewingForm">
+          <h4 data-i18n="bookViewing">Book a viewing</h4>
+          <div><label for="nvProp" data-i18n="fProperty">Property</label><select id="nvProp"></select></div>
+          <div><label for="nvLead" data-i18n="fLead">Lead</label><select id="nvLead"></select></div>
+          <div><label for="nvDate" data-i18n="fDate">Date</label><input id="nvDate" type="date" required></div>
+          <div><label for="nvTime" data-i18n="fTime">Time</label><input id="nvTime" type="time" value="11:00" required></div>
+          <button class="btn primary full" type="submit" data-i18n="bookBtn">Book viewing</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3 class="serif" style="margin-bottom:6px" data-i18n="tasks">Follow-up tasks</h3>
+        <div id="tasksList"></div>
+        <form class="mini-form" id="taskForm">
+          <h4 data-i18n="addTask">Add a follow-up task</h4>
+          <div class="full"><label for="ntTitle" data-i18n="fTask">Task</label><input id="ntTitle" required data-i18n-ph="fTaskPh" placeholder="e.g. Call back about the penthouse"></div>
+          <div><label for="ntDue" data-i18n="fDue">Due date</label><input id="ntDue" type="date" required></div>
+          <div><label for="ntPri" data-i18n="fPriority">Priority</label>
+            <select id="ntPri">
+              <option value="high" data-i18n="priHigh">High</option>
+              <option value="medium" selected data-i18n="priMedium">Medium</option>
+              <option value="low" data-i18n="priLow">Low</option>
+            </select>
+          </div>
+          <button class="btn primary full" type="submit" data-i18n="addTaskBtn">Add task</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INSIGHTS (computed, later) ===== -->
+  <section class="block" id="insights">
+    <div class="sec-head">
+      <div>
+        <h2><span data-i18n="insH1">Portfolio</span> <span class="gold" data-i18n="insH2">insights</span></h2>
+        <p data-i18n="insSub">Every number below is computed live from the listings, leads, viewings and tasks on this page — change something above and watch them move.</p>
+      </div>
+    </div>
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <!-- ===== CASE STUDY ===== -->
+  <section class="block" id="case" style="padding-bottom:10px">
+    <div class="sec-head">
+      <div>
+        <h2><span data-i18n="caseH1">Case study</span> <span class="gold" data-i18n="caseH2">&amp; honest limits</span></h2>
+      </div>
+    </div>
+    <div class="case-grid">
+      <div class="panel">
+        <h3 data-i18n="caseWhat">What this demo shows</h3>
+        <ul id="caseList"></ul>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="caseLimits">Production limits</h3>
+        <ul id="limitsList"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="serif">EstateDesk</div>
+      <div style="font-size:.87rem" data-i18n="footNote">Portfolio demo with sample data. No real client, listings, deals or results are claimed.</div>
+    </div>
+    <span class="demo-badge" data-i18n="demoBadge">Portfolio Demo · Sample Data</span>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Property details">
+  <div id="drawerContent"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+/* ================= i18n ================= */
+const I18N = {
+en:{tagline:'Listings & CRM Pipeline',demoBadge:'Portfolio Demo · Sample Data',
+navListings:'Listings',navPipeline:'Pipeline',navLeads:'Leads',navSchedule:'Viewings & Tasks',navInsights:'Insights',navCase:'Case Study',
+h1a:'Find a place',h1b:'worth coming home to',h1sub:'Browse the sample portfolio, filter by area, type and budget, open any property for a mortgage / yield estimate, then follow every enquiry through the CRM pipeline below.',
+dealAll:'All',dealSale:'For Sale',dealRent:'For Rent',filters:'Filters',search:'Search',searchPh:'Title, area, type, ref…',
+type:'Property type',area:'Area',maxPrice:'Max price',minBeds:'Min. bedrooms',status:'Status',any:'Any',favOnly:'Favorites only',reset:'Reset filters',
+sortBy:'Sort by',sortFeatured:'Featured',sortPriceAsc:'Price: low to high',sortPriceDesc:'Price: high to low',sortArea:'Largest area',sortBeds:'Most bedrooms',
+results:'properties',result1:'property',perMonth:'/ month',beds:'Beds',baths:'Baths',sqm:'m²',details:'View details',enquire:'Enquire',
+noResults:'No properties match those filters',noResultsSub:'Try widening the price range or clearing the search.',
+pipeH1:'CRM',pipeH2:'Pipeline',pipeSub:'Every enquiry is tied to a property. Move a lead forward or back a stage — counts, stage values and the insights below recalculate instantly.',
+leadsH1:'Leads',leadsH2:'& enquiries',leadsSub:'The same leads as the pipeline, in table form. Add a new enquiry and it appears in both views at once.',
+thLead:'Lead',thProperty:'Property',thBudget:'Budget',thSource:'Source',thStage:'Stage',thFollow:'Next follow-up',
+addLead:'Add a new lead',fName:'Full name',fNamePh:'e.g. Sara Mahmoud',fPhone:'Phone',fProperty:'Interested in',fBudget:'Budget (USD)',fSource:'Source',fStage:'Starting stage',addLeadBtn:'Add lead to pipeline',
+schedH1:'Viewings',schedH2:'& follow-ups',schedSub:'Book a viewing for a lead, keep follow-up tasks on track, and mark things done as the day moves.',
+viewings:'Upcoming viewings',bookViewing:'Book a viewing',fLead:'Lead',fDate:'Date',fTime:'Time',bookBtn:'Book viewing',
+tasks:'Follow-up tasks',addTask:'Add a follow-up task',fTask:'Task',fTaskPh:'e.g. Call back about the penthouse',fDue:'Due date',fPriority:'Priority',
+priHigh:'High',priMedium:'Medium',priLow:'Low',addTaskBtn:'Add task',
+insH1:'Portfolio',insH2:'insights',insSub:'Every number below is computed live from the listings, leads, viewings and tasks on this page — change something above and watch them move.',
+caseH1:'Case study',caseH2:'& honest limits',caseWhat:'What this demo shows',caseLimits:'Production limits',
+footNote:'Portfolio demo with sample data. No real client, listings, deals or results are claimed.',
+back:'Back',forward:'Forward',budget:'Budget',followUp:'Follow-up',
+stageNew:'New',stageContact:'Contacted',stageViewing:'Viewing',stageOffer:'Offer',stageNegotiation:'Negotiation',stageClosed:'Closed',
+srcWebsite:'Website',srcReferral:'Referral',srcWalkIn:'Walk-in',srcPortal:'Property portal',srcSocial:'Social media',
+statusAvailable:'Available',statusReserved:'Reserved',statusOffer:'Under Offer',statusSold:'Sold',statusLeased:'Leased',
+typeApartment:'Apartment',typeVilla:'Villa',typePenthouse:'Penthouse',typeTownhouse:'Townhouse',typeStudio:'Studio',typeDuplex:'Duplex',
+allTypes:'All types',allAreas:'All areas',allStatuses:'All statuses',anyPrice:'Any price',upTo:'Up to',
+scheduled:'Scheduled',done:'Done',cancelled:'Cancelled',complete:'Complete',cancel:'Cancel',reopen:'Reopen',
+noViewings:'No viewings booked yet.',noTasks:'No tasks yet. Add your first follow-up below.',
+due:'Due',overdue:'Overdue',today:'Today',tomorrow:'Tomorrow',
+mListings:'Total listings',mListingsSub:'sale + rent, all areas',mAvailable:'Available now',mAvailableSub:'ready to view today',
+mAvgSale:'Average sale price',mAvgSaleSub:'across sale listings',mAvgRent:'Average rent',mAvgRentSub:'per month, rent listings',
+mActiveLeads:'Active leads',mActiveLeadsSub:'not yet closed',mPipeline:'Active pipeline value',mPipelineSub:'sale budgets + annualised rent budgets',
+mConversion:'Closed share',mConversionSub:'closed ÷ all leads',mViewings:'Viewings scheduled',mViewingsSub:'upcoming appointments',
+mTasks:'Open tasks',mTasksSub:'follow-ups still to do',
+calcSale:'Mortgage & yield estimate',calcRent:'Move-in cost estimate',
+calcNoteSale:'Demo calculator only — not a bank offer. Adjust the sliders to see the monthly payment and gross rental yield.',
+calcNoteRent:'Demo estimate only. Deposit is set at two months of rent; agency fee at 5% of the annual rent.',
+downPayment:'Down payment',interest:'Interest rate (p.a.)',years:'Term (years)',estRent:'Expected rent / month',
+monthlyPay:'Monthly payment',loanAmount:'Loan amount',totalInterest:'Total interest over term',grossYield:'Gross rental yield',
+firstMonth:'First month rent',deposit:'Deposit (2 months)',agencyFee:'Agency fee (5% annual)',moveInTotal:'Total to move in',annualCost:'Annual rent cost',
+about:'About this property',features:'Features',refCode:'Ref',listedIn:'Listed in',enquireBtn:'Enquire about this property',
+toastLeadAdded:'Lead added to the pipeline',toastMoved:'moved to',toastViewing:'Viewing booked',toastTask:'Task added',toastTaskDone:'Task completed',toastViewingDone:'Viewing marked done',toastCancelled:'Viewing cancelled',toastFavOn:'Added to favorites',toastFavOff:'Removed from favorites',
+caseItems:['<b>Listings first:</b> search, deal/type/area/price/bedroom/status filters, sorting and grid/list views over 12 sample properties — no marketing hero in the way.',
+'<b>Property drawer:</b> full details plus a working mortgage + gross-yield calculator for sales and a move-in cost estimator for rentals.',
+'<b>CRM pipeline:</b> six stages from New to Closed; every lead is linked to a property and moving a card recalculates stage totals and insights.',
+'<b>Viewings & tasks:</b> book appointments, complete or cancel them, and manage follow-up tasks with priorities and due dates.',
+'<b>Bilingual & themed:</b> full English/Arabic RTL switching (including property names, areas and statuses) and a light/dark theme that remembers your choice.'],
+limitItems:['All properties, people, prices and dates are <b>invented sample data</b> — this is not a live agency website and no real deals are claimed.',
+'State lives only in this page (theme/language in localStorage). A production build needs a backend, database, agent accounts and permissions.',
+'Property artwork is generated SVG, not photography; a real launch needs photo uploads, floor plans and map integration.',
+'The mortgage/yield figures are simple demo estimates, not financial advice or a lender quote.',
+'No email/SMS notifications, calendar sync, contracts, payments or portal syndication (e.g. listing feeds) are included yet.']},
+ar:{tagline:'العقارات وخط عملاء CRM',demoBadge:'عرض بورتوفوليو · بيانات تجريبية',
+navListings:'العقارات',navPipeline:'خط العملاء',navLeads:'العملاء المحتملون',navSchedule:'المعاينات والمهام',navInsights:'المؤشرات',navCase:'دراسة الحالة',
+h1a:'اعثر على مكان',h1b:'يستحق أن تعود إليه',h1sub:'تصفّح المحفظة التجريبية، وصفِّ حسب المنطقة والنوع والميزانية، وافتح أي عقار لحساب القسط أو العائد، ثم تابع كل استفسار عبر خط عملاء CRM بالأسفل.',
+dealAll:'الكل',dealSale:'للبيع',dealRent:'للإيجار',filters:'الفلاتر',search:'بحث',searchPh:'الاسم، المنطقة، النوع، الكود…',
+type:'نوع العقار',area:'المنطقة',maxPrice:'أقصى سعر',minBeds:'أقل عدد غرف نوم',status:'الحالة',any:'الكل',favOnly:'المفضلة فقط',reset:'إعادة تعيين الفلاتر',
+sortBy:'ترتيب حسب',sortFeatured:'المميزة',sortPriceAsc:'السعر: من الأقل',sortPriceDesc:'السعر: من الأعلى',sortArea:'الأكبر مساحة',sortBeds:'الأكثر غرفًا',
+results:'عقار',result1:'عقار واحد',perMonth:'/ شهريًا',beds:'غرف',baths:'حمامات',sqm:'م²',details:'عرض التفاصيل',enquire:'استفسر',
+noResults:'لا توجد عقارات مطابقة لهذه الفلاتر',noResultsSub:'جرّب توسيع نطاق السعر أو مسح البحث.',
+pipeH1:'خط عملاء',pipeH2:'CRM',pipeSub:'كل استفسار مرتبط بعقار. انقل العميل مرحلة للأمام أو للخلف — وستُعاد حسابات الأعداد وقيم المراحل والمؤشرات بالأسفل فورًا.',
+leadsH1:'العملاء المحتملون',leadsH2:'والاستفسارات',leadsSub:'نفس عملاء خط الـCRM في صورة جدول. أضف استفسارًا جديدًا وسيظهر في العرضين معًا.',
+thLead:'العميل',thProperty:'العقار',thBudget:'الميزانية',thSource:'المصدر',thStage:'المرحلة',thFollow:'المتابعة التالية',
+addLead:'إضافة عميل محتمل جديد',fName:'الاسم بالكامل',fNamePh:'مثال: سارة محمود',fPhone:'الهاتف',fProperty:'مهتم بـ',fBudget:'الميزانية (دولار)',fSource:'المصدر',fStage:'مرحلة البداية',addLeadBtn:'إضافة العميل لخط العملاء',
+schedH1:'المعاينات',schedH2:'والمتابعات',schedSub:'احجز معاينة لعميل، وتابع مهام المتابعة، وعلّم ما انتهى أولًا بأول.',
+viewings:'المعاينات القادمة',bookViewing:'حجز معاينة',fLead:'العميل',fDate:'التاريخ',fTime:'الوقت',bookBtn:'حجز المعاينة',
+tasks:'مهام المتابعة',addTask:'إضافة مهمة متابعة',fTask:'المهمة',fTaskPh:'مثال: الاتصال بخصوص البنتهاوس',fDue:'تاريخ الاستحقاق',fPriority:'الأولوية',
+priHigh:'عالية',priMedium:'متوسطة',priLow:'منخفضة',addTaskBtn:'إضافة المهمة',
+insH1:'مؤشرات',insH2:'المحفظة',insSub:'كل رقم بالأسفل محسوب مباشرة من العقارات والعملاء والمعاينات والمهام في هذه الصفحة — غيّر شيئًا بالأعلى وراقب الأرقام تتحرك.',
+caseH1:'دراسة الحالة',caseH2:'وحدود صادقة',caseWhat:'ما يعرضه هذا النموذج',caseLimits:'حدود الإنتاج',
+footNote:'عرض بورتوفوليو ببيانات تجريبية. لا ادعاء لعميل أو عقارات أو صفقات أو نتائج حقيقية.',
+back:'رجوع',forward:'تقديم',budget:'الميزانية',followUp:'المتابعة',
+stageNew:'جديد',stageContact:'تم التواصل',stageViewing:'معاينة',stageOffer:'عرض',stageNegotiation:'تفاوض',stageClosed:'مغلق',
+srcWebsite:'الموقع',srcReferral:'ترشيح',srcWalkIn:'زيارة المكتب',srcPortal:'بوابة عقارات',srcSocial:'سوشيال ميديا',
+statusAvailable:'متاح',statusReserved:'محجوز',statusOffer:'تحت العرض',statusSold:'تم البيع',statusLeased:'تم التأجير',
+typeApartment:'شقة',typeVilla:'فيلا',typePenthouse:'بنتهاوس',typeTownhouse:'تاون هاوس',typeStudio:'استوديو',typeDuplex:'دوبلكس',
+allTypes:'كل الأنواع',allAreas:'كل المناطق',allStatuses:'كل الحالات',anyPrice:'أي سعر',upTo:'حتى',
+scheduled:'مجدولة',done:'تمت',cancelled:'ملغاة',complete:'إتمام',cancel:'إلغاء',reopen:'إعادة فتح',
+noViewings:'لا توجد معاينات محجوزة بعد.',noTasks:'لا توجد مهام بعد. أضف أول متابعة بالأسفل.',
+due:'الاستحقاق',overdue:'متأخرة',today:'اليوم',tomorrow:'غدًا',
+mListings:'إجمالي العقارات',mListingsSub:'بيع + إيجار، كل المناطق',mAvailable:'متاح الآن',mAvailableSub:'جاهز للمعاينة اليوم',
+mAvgSale:'متوسط سعر البيع',mAvgSaleSub:'عبر عقارات البيع',mAvgRent:'متوسط الإيجار',mAvgRentSub:'شهريًا، عقارات الإيجار',
+mActiveLeads:'عملاء نشطون',mActiveLeadsSub:'لم يُغلقوا بعد',mPipeline:'قيمة الخط النشط',mPipelineSub:'ميزانيات البيع + ميزانيات الإيجار سنويًا',
+mConversion:'نسبة الإغلاق',mConversionSub:'المغلق ÷ كل العملاء',mViewings:'معاينات مجدولة',mViewingsSub:'مواعيد قادمة',
+mTasks:'مهام مفتوحة',mTasksSub:'متابعات لم تُنجز بعد',
+calcSale:'حاسبة القسط والعائد',calcRent:'حاسبة تكلفة الانتقال',
+calcNoteSale:'حاسبة تجريبية فقط — ليست عرض بنك. حرّك المنزلقات لرؤية القسط الشهري والعائد الإيجاري الإجمالي.',
+calcNoteRent:'تقدير تجريبي فقط. التأمين محسوب بشهرين إيجار، وعمولة الوكالة ٥٪ من الإيجار السنوي.',
+downPayment:'المقدم',interest:'الفائدة (سنويًا)',years:'المدة (سنوات)',estRent:'الإيجار المتوقع / شهر',
+monthlyPay:'القسط الشهري',loanAmount:'مبلغ القرض',totalInterest:'إجمالي الفائدة طوال المدة',grossYield:'العائد الإيجاري الإجمالي',
+firstMonth:'إيجار أول شهر',deposit:'التأمين (شهران)',agencyFee:'عمولة الوكالة (٥٪ سنوي)',moveInTotal:'إجمالي تكلفة الانتقال',annualCost:'تكلفة الإيجار السنوية',
+about:'عن هذا العقار',features:'المميزات',refCode:'الكود',listedIn:'مدرج في',enquireBtn:'استفسر عن هذا العقار',
+toastLeadAdded:'تمت إضافة العميل لخط العملاء',toastMoved:'انتقل إلى',toastViewing:'تم حجز المعاينة',toastTask:'تمت إضافة المهمة',toastTaskDone:'تم إتمام المهمة',toastViewingDone:'تم تعليم المعاينة كمنتهية',toastCancelled:'تم إلغاء المعاينة',toastFavOn:'أُضيف للمفضلة',toastFavOff:'أُزيل من المفضلة',
+caseItems:['<b>العقارات أولًا:</b> بحث وفلاتر (بيع/إيجار، نوع، منطقة، سعر، غرف، حالة) وترتيب وعرض بطاقات/قائمة على ١٢ عقارًا تجريبيًا — بدون واجهة تسويقية تعترض الطريق.',
+'<b>درج تفاصيل العقار:</b> تفاصيل كاملة مع حاسبة قسط وعائد إجمالي تعمل فعليًا للبيع، وحاسبة تكلفة انتقال للإيجار.',
+'<b>خط عملاء CRM:</b> ست مراحل من «جديد» إلى «مغلق»؛ كل عميل مرتبط بعقار، ونقل البطاقة يعيد حساب إجماليات المراحل والمؤشرات.',
+'<b>المعاينات والمهام:</b> حجز مواعيد وإتمامها أو إلغاؤها، وإدارة مهام متابعة بالأولويات وتواريخ الاستحقاق.',
+'<b>ثنائي اللغة والمظهر:</b> تبديل كامل إنجليزي/عربي RTL (شامل أسماء العقارات والمناطق والحالات) ووضع نهاري/مظلم يتذكر اختيارك.'],
+limitItems:['كل العقارات والأشخاص والأسعار والتواريخ <b>بيانات تجريبية مخترعة</b> — هذا ليس موقع وكالة حقيقيًا ولا ادعاء لصفقات حقيقية.',
+'الحالة تعيش داخل الصفحة فقط (المظهر/اللغة في localStorage). نسخة الإنتاج تحتاج خادمًا وقاعدة بيانات وحسابات وكلاء وصلاحيات.',
+'رسوم العقارات SVG مولّدة وليست صورًا فوتوغرافية؛ الإطلاق الحقيقي يحتاج رفع صور ومخططات ودمج خرائط.',
+'أرقام القسط/العائد تقديرات تجريبية بسيطة، ليست نصيحة مالية ولا عرض مقرض.',
+'لا إشعارات بريد/رسائل ولا مزامنة تقويم ولا عقود ولا مدفوعات ولا نشر على بوابات العقارات بعد.']}
+};
+
+/* ================= Sample data ================= */
+const AREAS = {
+  palm:{en:'Palm Heights',ar:'بالم هايتس'}, marina:{en:'Marina Bay',ar:'مارينا باي'},
+  oldtown:{en:'Old Town',ar:'المدينة القديمة'}, garden:{en:'Garden District',ar:'حي الحدائق'},
+  hill:{en:'Hillcrest',ar:'هيلكريست'}, river:{en:'Riverside',ar:'ضفة النهر'}
+};
+const TYPES = ['apartment','villa','penthouse','townhouse','studio','duplex'];
+const STAGES = ['new','contact','viewing','offer','negotiation','closed'];
+const STAGE_COLORS = {new:'#2563eb',contact:'#0891b2',viewing:'#7c3aed',offer:'#b06f12',negotiation:'#c2410c',closed:'#1a7a4a'};
+const SOURCES = ['website','referral','walkin','portal','social'];
+
+const PROPS = [
+{id:'ED-101',deal:'sale',type:'penthouse',area:'marina',price:685000,beds:4,baths:3,sqm:246,status:'available',hue:205,featured:1,
+ title:{en:'Skyline Penthouse with Marina Terrace',ar:'بنتهاوس سكاي لاين بتراس على المارينا'},
+ desc:{en:'Top-floor penthouse with a wraparound terrace over the marina, double-height living room, private elevator lobby and two parking bays.',ar:'بنتهاوس بالطابق الأخير بتراس دائري يطل على المارينا، وغرفة معيشة بارتفاع مضاعف، وردهة مصعد خاصة وموقفين للسيارات.'},
+ feats:{en:['Wraparound terrace','Private elevator','Sea view','2 parking bays','Smart home','Gym & pool'],ar:['تراس دائري','مصعد خاص','إطلالة بحرية','موقفا سيارات','منزل ذكي','جيم وحمام سباحة']}},
+{id:'ED-102',deal:'sale',type:'villa',area:'palm',price:920000,beds:5,baths:4,sqm:410,status:'available',hue:140,featured:2,
+ title:{en:'Palm Court Garden Villa',ar:'فيلا بالم كورت بحديقة'},
+ desc:{en:'Detached villa on a quiet cul-de-sac with a mature garden, pool deck, guest suite and a shaded outdoor kitchen.',ar:'فيلا مستقلة في شارع هادئ بحديقة ناضجة ومنطقة حمام سباحة وجناح ضيوف ومطبخ خارجي مظلل.'},
+ feats:{en:['Private pool','Guest suite','Mature garden','Outdoor kitchen','3-car garage','Solar panels'],ar:['حمام سباحة خاص','جناح ضيوف','حديقة ناضجة','مطبخ خارجي','جراج ٣ سيارات','ألواح شمسية']}},
+{id:'ED-103',deal:'rent',type:'apartment',area:'oldtown',price:1450,beds:2,baths:1,sqm:92,status:'available',hue:32,featured:3,
+ title:{en:'Heritage Apartment by the Old Market',ar:'شقة تراثية بجوار السوق القديم'},
+ desc:{en:'Bright second-floor apartment in a restored heritage building, steps from the old market, with original shutters and a balcony over the lane.',ar:'شقة مشرقة بالطابق الثاني في مبنى تراثي مرمم، على خطوات من السوق القديم، بشيش أصلي وبلكونة تطل على الحارة.'},
+ feats:{en:['Balcony','Restored heritage','Furnished option','High ceilings','Near metro'],ar:['بلكونة','تراث مرمم','خيار مفروش','أسقف عالية','قرب المترو']}},
+{id:'ED-104',deal:'sale',type:'apartment',area:'river',price:238000,beds:2,baths:2,sqm:108,status:'reserved',hue:190,featured:4,
+ title:{en:'Riverside Corner Apartment',ar:'شقة ركنية على ضفة النهر'},
+ desc:{en:'Corner unit with river views from both bedrooms, open kitchen and a residents\u2019 roof garden. Currently reserved pending paperwork.',ar:'وحدة ركنية بإطلالة نهرية من غرفتي النوم، ومطبخ مفتوح وحديقة سطح للسكان. محجوزة حاليًا لحين إنهاء الأوراق.'},
+ feats:{en:['River view','Corner unit','Roof garden','Open kitchen','Storage room'],ar:['إطلالة نهرية','وحدة ركنية','حديقة سطح','مطبخ مفتوح','غرفة تخزين']}},
+{id:'ED-105',deal:'rent',type:'villa',area:'garden',price:3900,beds:4,baths:3,sqm:320,status:'available',hue:110,featured:5,
+ title:{en:'Garden District Family Villa',ar:'فيلا عائلية في حي الحدائق'},
+ desc:{en:'Family villa opposite the district park with a play lawn, study room and a landlord-maintained garden service included.',ar:'فيلا عائلية أمام حديقة الحي بمساحة لعب وغرفة مكتب وخدمة صيانة حديقة على المالك.'},
+ feats:{en:['Facing park','Study room','Garden service','Play lawn','Double garage'],ar:['أمام الحديقة','غرفة مكتب','خدمة حديقة','مساحة لعب','جراج مزدوج']}},
+{id:'ED-106',deal:'sale',type:'townhouse',area:'hill',price:412000,beds:3,baths:3,sqm:186,status:'offer',hue:265,featured:6,
+ title:{en:'Hillcrest Townhouse with Roof Deck',ar:'تاون هاوس هيلكريست بسطح خاص'},
+ desc:{en:'Three-storey townhouse with a roof deck over the valley, ground-floor patio and a flexible basement room. Under offer.',ar:'تاون هاوس من ثلاثة طوابق بسطح يطل على الوادي وفناء أرضي وغرفة بدروم متعددة الاستخدام. تحت العرض حاليًا.'},
+ feats:{en:['Roof deck','Valley view','Patio','Basement room','Fireplace'],ar:['سطح خاص','إطلالة وادي','فناء','غرفة بدروم','مدفأة']}},
+{id:'ED-107',deal:'rent',type:'studio',area:'marina',price:780,beds:0,baths:1,sqm:44,status:'available',hue:210,featured:7,
+ title:{en:'Marina Studio for Professionals',ar:'استوديو مارينا للمحترفين'},
+ desc:{en:'Compact furnished studio above the marina promenade with a work nook, weekly cleaning option and all utilities included.',ar:'استوديو مفروش مدمج فوق ممشى المارينا بركن عمل وخيار تنظيف أسبوعي وجميع المرافق مشمولة.'},
+ feats:{en:['Furnished','Utilities included','Work nook','Promenade view'],ar:['مفروش','المرافق مشمولة','ركن عمل','إطلالة الممشى']}},
+{id:'ED-108',deal:'sale',type:'duplex',area:'garden',price:356000,beds:3,baths:2,sqm:164,status:'available',hue:85,featured:8,
+ title:{en:'Duplex with Private Garden Entrance',ar:'دوبلكس بمدخل حديقة خاص'},
+ desc:{en:'Ground-and-first duplex with its own garden entrance, renovated kitchen and a quiet street of mature trees.',ar:'دوبلكس أرضي وأول بمدخل حديقة خاص ومطبخ مجدد وشارع هادئ بأشجار ناضجة.'},
+ feats:{en:['Private entrance','Garden','Renovated kitchen','Tree-lined street'],ar:['مدخل خاص','حديقة','مطبخ مجدد','شارع مشجر']}},
+{id:'ED-109',deal:'rent',type:'penthouse',area:'palm',price:5200,beds:3,baths:3,sqm:228,status:'available',hue:45,featured:9,
+ title:{en:'Palm Heights Penthouse Residence',ar:'بنتهاوس بالم هايتس السكني'},
+ desc:{en:'Full-floor residence with panoramic glazing, concierge service, private plunge pool and housekeeping twice a week.',ar:'وحدة بطابق كامل بزجاج بانورامي وخدمة كونسيرج وحمام غطس خاص وتنظيف مرتين أسبوعيًا.'},
+ feats:{en:['Full floor','Plunge pool','Concierge','Housekeeping','Panoramic view'],ar:['طابق كامل','حمام غطس','كونسيرج','خدمة تنظيف','إطلالة بانورامية']}},
+{id:'ED-110',deal:'sale',type:'apartment',area:'oldtown',price:159000,beds:1,baths:1,sqm:64,status:'available',hue:18,featured:10,
+ title:{en:'Old Town Starter Apartment',ar:'شقة بداية في المدينة القديمة'},
+ desc:{en:'An easy first purchase or rental investment: renovated bathroom, fitted wardrobes and strong rental demand on the street.',ar:'شراء أول سهل أو استثمار إيجاري: حمام مجدد ودواليب مدمجة وطلب إيجاري قوي في الشارع.'},
+ feats:{en:['Renovated bath','Fitted wardrobes','Investment pick','Low service charge'],ar:['حمام مجدد','دواليب مدمجة','خيار استثماري','رسوم خدمة منخفضة']}},
+{id:'ED-111',deal:'rent',type:'townhouse',area:'river',price:2300,beds:3,baths:2,sqm:172,status:'closed',hue:175,featured:11,
+ title:{en:'Riverside Townhouse by the Bridge',ar:'تاون هاوس ضفة النهر بجوار الجسر'},
+ desc:{en:'Townhouse a minute from the footbridge with a riverside terrace. Recently leased — join the waitlist for similar homes.',ar:'تاون هاوس على بعد دقيقة من جسر المشاة بتراس نهري. تم تأجيره مؤخرًا — انضم لقائمة الانتظار لوحدات مشابهة.'},
+ feats:{en:['Riverside terrace','Near footbridge','Garage','Waitlist open'],ar:['تراس نهري','قرب الجسر','جراج','قائمة انتظار مفتوحة']}},
+{id:'ED-112',deal:'sale',type:'villa',area:'hill',price:1240000,beds:6,baths:5,sqm:520,status:'available',hue:280,featured:12,
+ title:{en:'Hillcrest Signature Estate Villa',ar:'فيلا هيلكريست الفاخرة'},
+ desc:{en:'Signature estate at the top of Hillcrest: infinity edge pool, cinema room, staff quarters and sunset views across the valley.',ar:'فيلا فاخرة في قمة هيلكريست: حمام سباحة إنفينيتي وغرفة سينما وسكن عاملين وإطلالة غروب على الوادي.'},
+ feats:{en:['Infinity pool','Cinema room','Staff quarters','Sunset view','Wine cellar','4-car garage'],ar:['حمام إنفينيتي','غرفة سينما','سكن عاملين','إطلالة غروب','قبو نبيذ','جراج ٤ سيارات']}}
+];
+
+function daysFromNow(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+let LEADS = [
+{id:1,name:{en:'Sara Mahmoud',ar:'سارة محمود'},phone:'+20 100 234 8810',prop:'ED-101',budget:640000,source:'website',stage:'viewing',follow:daysFromNow(1)},
+{id:2,name:{en:'Omar Khalil',ar:'عمر خليل'},phone:'+20 122 555 0143',prop:'ED-102',budget:880000,source:'referral',stage:'negotiation',follow:daysFromNow(0)},
+{id:3,name:{en:'Lena Fischer',ar:'لينا فيشر'},phone:'+49 171 555 9021',prop:'ED-103',budget:1500,source:'portal',stage:'contact',follow:daysFromNow(2)},
+{id:4,name:{en:'Karim Adel',ar:'كريم عادل'},phone:'+20 109 876 2210',prop:'ED-106',budget:405000,source:'walkin',stage:'offer',follow:daysFromNow(1)},
+{id:5,name:{en:'Maya Nasser',ar:'مايا ناصر'},phone:'+961 3 555 778',prop:'ED-105',budget:3800,source:'social',stage:'new',follow:daysFromNow(3)},
+{id:6,name:{en:'David Osei',ar:'ديفيد أوسي'},phone:'+44 7700 555 312',prop:'ED-112',budget:1180000,source:'referral',stage:'viewing',follow:daysFromNow(4)},
+{id:7,name:{en:'Hana Youssef',ar:'هنا يوسف'},phone:'+20 111 340 6652',prop:'ED-110',budget:155000,source:'website',stage:'closed',follow:daysFromNow(-2)},
+{id:8,name:{en:'Tomas Rivera',ar:'توماس ريفيرا'},phone:'+34 612 555 940',prop:'ED-109',budget:5000,source:'portal',stage:'contact',follow:daysFromNow(2)},
+{id:9,name:{en:'Nour ElDin',ar:'نور الدين'},phone:'+20 128 990 1174',prop:'ED-108',budget:340000,source:'social',stage:'new',follow:daysFromNow(5)}
+];
+let VIEWINGS = [
+{id:1,prop:'ED-101',leadId:1,date:daysFromNow(1),time:'11:00',status:'scheduled'},
+{id:2,prop:'ED-112',leadId:6,date:daysFromNow(2),time:'16:30',status:'scheduled'},
+{id:3,prop:'ED-106',leadId:4,date:daysFromNow(3),time:'10:00',status:'scheduled'},
+{id:4,prop:'ED-103',leadId:3,date:daysFromNow(0),time:'13:00',status:'done'}
+];
+let TASKS = [
+{id:1,title:{en:'Send comparable sales to Omar before negotiation call',ar:'إرسال مبيعات مقارنة لعمر قبل مكالمة التفاوض'},due:daysFromNow(0),pri:'high',done:false},
+{id:2,title:{en:'Confirm terrace measurements for ED-101',ar:'تأكيد قياسات تراس ED-101'},due:daysFromNow(1),pri:'medium',done:false},
+{id:3,title:{en:'Chase reserved paperwork for ED-104',ar:'متابعة أوراق حجز ED-104'},due:daysFromNow(-1),pri:'high',done:false},
+{id:4,title:{en:'Photograph garden villa for relisting',ar:'تصوير فيلا الحديقة لإعادة الإدراج'},due:daysFromNow(4),pri:'low',done:false},
+{id:5,title:{en:'Welcome pack sent to Hana (closed)',ar:'تم إرسال حزمة الترحيب لهنا (مغلق)'},due:daysFromNow(-2),pri:'low',done:true}
+];
+
+/* ================= State & helpers ================= */
+let lang = document.documentElement.getAttribute('lang')==='ar' ? 'ar' : 'en';
+const state = {deal:'all',search:'',type:'all',area:'all',maxPrice:0,beds:0,status:'all',favOnly:false,sort:'featured',view:'grid',favs:new Set()};
+let nextLeadId=10,nextViewingId=5,nextTaskId=6,currentProp=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const t=k=>(I18N[lang][k]!==undefined?I18N[lang][k]:k);
+const loc=o=>o[lang]||o.en;
+const propById=id=>PROPS.find(p=>p.id===id);
+const leadById=id=>LEADS.find(l=>l.id===id);
+function money(n){return '$'+new Intl.NumberFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-US',{maximumFractionDigits:0}).format(Math.round(n));}
+function num(n){return new Intl.NumberFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-US').format(n);}
+function fmtDate(iso){const d=new Date(iso+'T12:00:00');return d.toLocaleDateString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function typeLabel(ty){return t('type'+ty.charAt(0).toUpperCase()+ty.slice(1));}
+function stageLabel(s){return t('stage'+s.charAt(0).toUpperCase()+s.slice(1));}
+function sourceLabel(s){return t({website:'srcWebsite',referral:'srcReferral',walkin:'srcWalkIn',portal:'srcPortal',social:'srcSocial'}[s]);}
+function budgetValue(l){const p=propById(l.prop);return p&&p.deal==='rent'?l.budget*12:l.budget;}
+function statusLabel(p){if(p.status==='closed')return t(p.deal==='rent'?'statusLeased':'statusSold');return t({available:'statusAvailable',reserved:'statusReserved',offer:'statusOffer'}[p.status]);}
+let toastTimer=null;
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
+
+/* ================= SVG property artwork (internal, generated) ================= */
+function seeded(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function artSVG(p,h){
+  const rnd=seeded(parseInt(p.id.slice(3),10)*77+13);
+  const hue=p.hue, W=640,H=h||400, gy=H*0.82;
+  const sky1=`hsl(${hue},55%,${lang==='x'?0:82}%)`, sky2=`hsl(${hue},45%,62%)`;
+  let windows='',buildings='',trees='';
+  const win=(x,y,w,hh)=>{for(let r=0;r<Math.floor(hh/26);r++)for(let c=0;c<Math.floor(w/24);c++){const lit=rnd()>0.45;windows+=`<rect x="${x+8+c*24}" y="${y+10+r*26}" width="13" height="16" rx="2" fill="${lit?'#ffd97a':'rgba(255,255,255,.55)'}"/>`;}};
+  if(p.type==='villa'||p.type==='townhouse'){
+    const bx=W*0.24,bw=W*0.52,bh=H*0.42,by=gy-bh;
+    buildings=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="hsl(${hue},30%,38%)"/>
+      <polygon points="${bx-26},${by} ${bx+bw/2},${by-H*0.2} ${bx+bw+26},${by}" fill="hsl(${hue},35%,26%)"/>
+      <rect x="${bx+bw/2-26}" y="${gy-H*0.2}" width="52" height="${H*0.2}" rx="4" fill="hsl(28,45%,30%)"/>
+      <rect x="${bx+34}" y="${by+34}" width="64" height="52" rx="4" fill="#ffe3a1"/><rect x="${bx+bw-98}" y="${by+34}" width="64" height="52" rx="4" fill="#ffe3a1"/>
+      <rect x="${bx+bw*0.68}" y="${by-H*0.16}" width="26" height="${H*0.13}" fill="hsl(${hue},30%,30%)"/>`;
+    if(p.type==='townhouse')buildings+=`<rect x="${bx+bw+8}" y="${by+H*0.1}" width="${W*0.13}" height="${bh-H*0.1}" fill="hsl(${hue},26%,46%)"/><rect x="${bx-W*0.13-8}" y="${by+H*0.16}" width="${W*0.13}" height="${bh-H*0.16}" fill="hsl(${hue},26%,50%)"/>`;
+  }else{
+    const towers=p.type==='penthouse'?[[0.3,0.34,0.66],[0.08,0.2,0.44],[0.68,0.22,0.52]]:p.type==='studio'?[[0.36,0.28,0.52],[0.1,0.2,0.38],[0.7,0.2,0.44]]:[[0.14,0.26,0.56],[0.44,0.3,0.7],[0.78,0.18,0.42]];
+    towers.forEach((tw,i)=>{const x=W*tw[0],w=W*tw[1],hh=H*tw[2],y=gy-hh;
+      buildings+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="5" fill="hsl(${hue},${30+i*6}%,${34+i*7}%)"/>`;
+      if(p.type==='penthouse'&&i===0)buildings+=`<rect x="${x-6}" y="${y-14}" width="${w+12}" height="16" rx="4" fill="hsl(42,60%,52%)"/>`;
+      win(x,y+6,w,hh-16);});
+  }
+  for(let i=0;i<7;i++){const x=20+rnd()*(W-40),s=0.7+rnd()*0.8;
+    trees+=`<rect x="${x-3}" y="${gy-16*s}" width="6" height="${18*s}" fill="hsl(28,40%,28%)"/><circle cx="${x}" cy="${gy-30*s}" r="${17*s}" fill="hsl(130,38%,${30+rnd()*14}%)"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(loc(p.title))}" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sky${p.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky${p.id})"/>
+    <circle cx="${W*0.84}" cy="${H*0.18}" r="${H*0.075}" fill="#ffdf8e" opacity="0.95"/>
+    <ellipse cx="${W*0.2}" cy="${H*0.16}" rx="${W*0.13}" ry="${H*0.045}" fill="rgba(255,255,255,.75)"/>
+    <ellipse cx="${W*0.58}" cy="${H*0.1}" rx="${W*0.1}" ry="${H*0.035}" fill="rgba(255,255,255,.6)"/>
+    ${buildings}${windows}
+    <rect y="${gy}" width="${W}" height="${H-gy}" fill="hsl(130,34%,30%)"/>
+    <rect y="${gy}" width="${W}" height="7" fill="hsl(42,55%,50%)"/>
+    ${trees}</svg>`;
+}
+const ICONS={
+ bed:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 18h18"/><path d="M3 21v-3M21 21v-3"/><path d="M6 10V7h12v3"/></svg>',
+ bath:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2Z"/><path d="M6 12V5a2 2 0 0 1 4 0"/></svg>',
+ area:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>',
+ pin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+ heart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 6.1-8.5 11.2-8.5 11.2Z"/></svg>',
+ check:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>',
+ sun:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ moon:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>'};
+
+/* ================= Listings ================= */
+function priceBuckets(){
+  if(state.deal==='rent')return[800,1200,2000,3000,6000];
+  if(state.deal==='sale')return[200000,350000,500000,750000,1000000];
+  return[1500,3000,200000,500000,1000000];
+}
+function buildFilterOptions(){
+  const keep={type:state.type,area:state.area,status:state.status,price:state.maxPrice};
+  $('#fType').innerHTML=`<option value="all">${t('allTypes')}</option>`+TYPES.map(ty=>`<option value="${ty}">${typeLabel(ty)}</option>`).join('');
+  $('#fArea').innerHTML=`<option value="all">${t('allAreas')}</option>`+Object.keys(AREAS).map(a=>`<option value="${a}">${loc(AREAS[a])}</option>`).join('');
+  $('#fStatus').innerHTML=`<option value="all">${t('allStatuses')}</option>`+['available','reserved','offer','closed'].map(s=>`<option value="${s}">${s==='closed'?t('statusSold')+' / '+t('statusLeased'):t({available:'statusAvailable',reserved:'statusReserved',offer:'statusOffer'}[s])}</option>`).join('');
+  $('#fPrice').innerHTML=`<option value="0">${t('anyPrice')}</option>`+priceBuckets().map(v=>`<option value="${v}">${t('upTo')} ${money(v)}${state.deal==='rent'?' '+t('perMonth'):''}</option>`).join('');
+  $('#fType').value=keep.type;$('#fArea').value=keep.area;$('#fStatus').value=keep.status;
+  $('#fPrice').value=priceBuckets().includes(keep.price)?String(keep.price):'0';
+  state.maxPrice=parseInt($('#fPrice').value,10)||0;
+}
+function filteredProps(){
+  const q=state.search.trim().toLowerCase();
+  let list=PROPS.filter(p=>{
+    if(state.deal!=='all'&&p.deal!==state.deal)return false;
+    if(state.type!=='all'&&p.type!==state.type)return false;
+    if(state.area!=='all'&&p.area!==state.area)return false;
+    if(state.status!=='all'&&p.status!==state.status)return false;
+    if(state.maxPrice&&p.price>state.maxPrice)return false;
+    if(p.beds<state.beds)return false;
+    if(state.favOnly&&!state.favs.has(p.id))return false;
+    if(q){const hay=(p.title.en+' '+p.title.ar+' '+AREAS[p.area].en+' '+AREAS[p.area].ar+' '+typeLabel(p.type)+' '+I18N.en['type'+p.type[0].toUpperCase()+p.type.slice(1)]+' '+p.id).toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  });
+  const by={featured:(a,b)=>a.featured-b.featured,priceAsc:(a,b)=>a.price-b.price,priceDesc:(a,b)=>b.price-a.price,areaDesc:(a,b)=>b.sqm-a.sqm,bedsDesc:(a,b)=>b.beds-a.beds};
+  return list.sort(by[state.sort]);
+}
+function renderListings(){
+  const list=filteredProps();
+  $('#resultCount').innerHTML=`<span>${num(list.length)}</span> ${list.length===1?t('result1'):t('results')}`;
+  const grid=$('#propGrid');
+  grid.className='grid'+(state.view==='list'?' list':'');
+  if(!list.length){grid.innerHTML=`<div class="empty"><h3>${t('noResults')}</h3><p>${t('noResultsSub')}</p></div>`;return;}
+  grid.innerHTML=list.map(p=>`
+  <article class="card">
+    <div class="art">${artSVG(p)}
+      <div class="badges"><span class="badge ${p.deal==='rent'?'rent':''}">${p.deal==='rent'?t('dealRent'):t('dealSale')}</span>
+      <span class="badge status-${p.status}">${statusLabel(p)}</span></div>
+      <button class="fav ${state.favs.has(p.id)?'on':''}" data-fav="${p.id}" type="button" aria-label="Favorite ${p.id}">${ICONS.heart}</button>
+    </div>
+    <div class="card-body">
+      <div class="price">${money(p.price)}${p.deal==='rent'?` <small>${t('perMonth')}</small>`:''}</div>
+      <h3>${esc(loc(p.title))}</h3>
+      <div class="loc">${ICONS.pin}${loc(AREAS[p.area])} · ${typeLabel(p.type)} <span class="ref">${t('refCode')} ${p.id}</span></div>
+      <div class="specs">
+        <span>${ICONS.bed}${num(p.beds)} ${t('beds')}</span>
+        <span>${ICONS.bath}${num(p.baths)} ${t('baths')}</span>
+        <span>${ICONS.area}${num(p.sqm)} ${t('sqm')}</span>
+      </div>
+      <div class="card-foot">
+        <button class="btn primary" type="button" data-detail="${p.id}">${t('details')}</button>
+        <button class="btn" type="button" data-enquire="${p.id}">${t('enquire')}</button>
+      </div>
+    </div>
+  </article>`).join('');
+}
+
+/* ================= Drawer + calculator ================= */
+function openDrawer(p){
+  currentProp=p;
+  const calc = p.deal==='sale' ? `
+    <div class="calc"><h3>${t('calcSale')}</h3><p class="note">${t('calcNoteSale')}</p>
+      <div class="calc-grid">
+        <div><label>${t('downPayment')}: <span class="range-val" id="cDownVal"></span></label><input type="range" id="cDown" min="0" max="80" step="5" value="20"></div>
+        <div><label>${t('interest')}: <span class="range-val" id="cRateVal"></span></label><input type="range" id="cRate" min="0" max="20" step="0.25" value="7.5"></div>
+        <div><label>${t('years')}: <span class="range-val" id="cYearsVal"></span></label><input type="range" id="cYears" min="5" max="30" step="1" value="20"></div>
+        <div><label for="cRent">${t('estRent')}</label><input type="number" id="cRent" min="0" step="50" value="${Math.round(p.price*0.004/50)*50}"></div>
+      </div>
+      <div class="calc-out" id="calcOut"></div>
+    </div>` : `
+    <div class="calc"><h3>${t('calcRent')}</h3><p class="note">${t('calcNoteRent')}</p>
+      <div class="calc-out" id="calcOut"></div>
+    </div>`;
+  $('#drawerContent').innerHTML=`
+    <div class="art">${artSVG(p,340)}
+      <div class="badges"><span class="badge ${p.deal==='rent'?'rent':''}">${p.deal==='rent'?t('dealRent'):t('dealSale')}</span>
+      <span class="badge status-${p.status}">${statusLabel(p)}</span></div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="price" style="font-size:1.9rem">${money(p.price)}${p.deal==='rent'?` <small>${t('perMonth')}</small>`:''}</div>
+      <h2>${esc(loc(p.title))}</h2>
+      <div class="loc">${ICONS.pin}${loc(AREAS[p.area])} · ${typeLabel(p.type)} · ${t('refCode')} ${p.id}</div>
+      <div class="specs" style="border:0;padding-top:12px">
+        <span>${ICONS.bed}${num(p.beds)} ${t('beds')}</span><span>${ICONS.bath}${num(p.baths)} ${t('baths')}</span><span>${ICONS.area}${num(p.sqm)} ${t('sqm')}</span>
+        <span>${money(Math.round(p.price/p.sqm))} / ${t('sqm')}${p.deal==='rent'?' '+t('perMonth'):''}</span>
+      </div>
+      <h3 class="serif" style="margin-top:16px">${t('about')}</h3>
+      <p style="color:var(--muted);margin-top:6px">${esc(loc(p.desc))}</p>
+      <h3 class="serif" style="margin-top:16px">${t('features')}</h3>
+      <div class="feat-grid">${loc(p.feats).map(f=>`<span>${ICONS.check}${esc(f)}</span>`).join('')}</div>
+      ${calc}
+      <button class="btn gold block" id="drawerEnquire" type="button" style="margin-top:16px">${t('enquireBtn')}</button>
+    </div>`;
+  $('#overlay').classList.add('open');$('#drawer').classList.add('open');
+  document.body.style.overflow='hidden';
+  $('#drawerClose').onclick=closeDrawer;
+  $('#drawerEnquire').onclick=()=>{closeDrawer();prefillLead(p);};
+  if(p.deal==='sale'){['cDown','cRate','cYears','cRent'].forEach(id=>$('#'+id).addEventListener('input',updateCalc));}
+  updateCalc();
+}
+function updateCalc(){
+  const p=currentProp;if(!p)return;const out=$('#calcOut');if(!out)return;
+  if(p.deal==='rent'){
+    const dep=p.price*2, fee=p.price*12*0.05;
+    out.innerHTML=`<div class="row"><span>${t('firstMonth')}</span><b>${money(p.price)}</b></div>
+      <div class="row"><span>${t('deposit')}</span><b>${money(dep)}</b></div>
+      <div class="row"><span>${t('agencyFee')}</span><b>${money(fee)}</b></div>
+      <div class="row"><span>${t('annualCost')}</span><b>${money(p.price*12)}</b></div>
+      <div class="big">${money(p.price+dep+fee)}</div><div class="row"><span>${t('moveInTotal')}</span></div>`;
+    return;
+  }
+  const downPct=+$('#cDown').value, rate=+$('#cRate').value, years=+$('#cYears').value, rent=+$('#cRent').value||0;
+  $('#cDownVal').textContent=num(downPct)+'% ('+money(p.price*downPct/100)+')';
+  $('#cRateVal').textContent=num(rate)+'%';$('#cYearsVal').textContent=num(years);
+  const principal=p.price*(1-downPct/100), r=rate/100/12, n=years*12;
+  const monthly=r>0?principal*r/(1-Math.pow(1+r,-n)):principal/n;
+  const totalInterest=monthly*n-principal;
+  const yld=p.price>0?(rent*12/p.price*100):0;
+  out.innerHTML=`<div class="big">${money(monthly)} <span style="font-size:.9rem;font-family:var(--sans)">${t('perMonth')}</span></div>
+    <div class="row"><span>${t('monthlyPay')}</span></div>
+    <div class="row"><span>${t('loanAmount')}</span><b>${money(principal)}</b></div>
+    <div class="row"><span>${t('totalInterest')}</span><b>${money(totalInterest)}</b></div>
+    <div class="row"><span>${t('grossYield')}</span><b>${num(Math.round(yld*10)/10)}%</b></div>`;
+}
+function closeDrawer(){$('#overlay').classList.remove('open');$('#drawer').classList.remove('open');document.body.style.overflow='';}
+function prefillLead(p){
+  $('#nlProp').value=p.id;
+  $('#nlBudget').value=p.deal==='rent'?p.price:p.price;
+  document.getElementById('leads').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>$('#nlName').focus(),450);
+}
+
+/* ================= Pipeline & leads ================= */
+function renderPipeline(){
+  $('#kanban').innerHTML=STAGES.map((s,i)=>{
+    const leads=LEADS.filter(l=>l.stage===s);
+    const sum=leads.reduce((a,l)=>a+budgetValue(l),0);
+    return `<div class="col" data-stage="${s}">
+      <div class="col-head"><span class="dot" style="background:${STAGE_COLORS[s]}"></span>${stageLabel(s)}<span class="n">${num(leads.length)}</span></div>
+      <div class="col-sum">${t('budget')}: ${money(sum)}</div>
+      ${leads.map(l=>{const p=propById(l.prop);return `<div class="lead-card">
+        <span class="src-chip">${sourceLabel(l.source)}</span>
+        <h4 style="margin-top:6px">${esc(loc(l.name))}</h4>
+        <div class="prop">${p?esc(loc(p.title)):''}</div>
+        <div class="meta">${esc(l.phone)} · ${t('followUp')}: ${fmtDate(l.follow)}</div>
+        <div class="budget">${money(l.budget)}${p&&p.deal==='rent'?' '+t('perMonth'):''}</div>
+        <div class="move-row">
+          <button type="button" data-move="${l.id}" data-dir="-1" ${i===0?'disabled':''}>${lang==='ar'?'→':'←'} ${t('back')}</button>
+          <button type="button" data-move="${l.id}" data-dir="1" ${i===STAGES.length-1?'disabled':''}>${t('forward')} ${lang==='ar'?'←':'→'}</button>
+        </div></div>`;}).join('')}
+    </div>`;}).join('');
+}
+function renderLeads(){
+  $('#leadsBody').innerHTML=LEADS.map(l=>{const p=propById(l.prop);return `<tr>
+    <td><b>${esc(loc(l.name))}</b><div class="meta" style="color:var(--muted);font-size:.8rem">${esc(l.phone)}</div></td>
+    <td>${p?esc(loc(p.title)):'—'}<div style="color:var(--muted);font-size:.8rem">${p?p.id+' · '+loc(AREAS[p.area]):''}</div></td>
+    <td><b>${money(l.budget)}</b>${p&&p.deal==='rent'?' '+t('perMonth'):''}</td>
+    <td>${sourceLabel(l.source)}</td>
+    <td><span class="stage-pill" style="background:${STAGE_COLORS[l.stage]}">${stageLabel(l.stage)}</span></td>
+    <td>${fmtDate(l.follow)}</td></tr>`;}).join('');
+}
+function buildFormOptions(){
+  const propOpts=PROPS.map(p=>`<option value="${p.id}">${p.id} · ${esc(loc(p.title))} — ${money(p.price)}${p.deal==='rent'?' '+t('perMonth'):''}</option>`).join('');
+  const keepP=$('#nlProp').value,keepV=$('#nvProp').value;
+  $('#nlProp').innerHTML=propOpts;$('#nvProp').innerHTML=propOpts;
+  if(keepP)$('#nlProp').value=keepP;if(keepV)$('#nvProp').value=keepV;
+  $('#nlSource').innerHTML=SOURCES.map(s=>`<option value="${s}">${sourceLabel(s)}</option>`).join('');
+  $('#nlStage').innerHTML=STAGES.map(s=>`<option value="${s}">${stageLabel(s)}</option>`).join('');
+  $('#nvLead').innerHTML=LEADS.filter(l=>l.stage!=='closed').map(l=>`<option value="${l.id}">${esc(loc(l.name))} — ${stageLabel(l.stage)}</option>`).join('');
+}
+
+/* ================= Viewings & tasks ================= */
+function dueLabel(iso){
+  const today=new Date();today.setHours(0,0,0,0);
+  const d=new Date(iso+'T00:00:00');const diff=Math.round((d-today)/86400000);
+  if(diff<0)return t('overdue');if(diff===0)return t('today');if(diff===1)return t('tomorrow');return fmtDate(iso);
+}
+function renderSchedule(){
+  const vs=[...VIEWINGS].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $('#viewingsList').innerHTML=vs.length?vs.map(v=>{const p=propById(v.prop),l=leadById(v.leadId);
+    const d=new Date(v.date+'T12:00:00');
+    return `<div class="item">
+      <div class="date-box"><b>${num(d.getDate())}</b><span>${d.toLocaleDateString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{month:'short'})}</span></div>
+      <div><h4>${p?esc(loc(p.title)):''}</h4>
+      <div class="meta">${l?esc(loc(l.name)):''} · ${fmtDate(v.date)} · ${v.time} · ${p?loc(AREAS[p.area]):''}</div>
+      <span class="pill ${v.status==='done'?'done':v.status==='cancelled'?'cancelled':''}">${t(v.status)}</span></div>
+      <div class="actions">${v.status==='scheduled'
+        ?`<button class="btn small" type="button" data-view-done="${v.id}">${t('complete')}</button><button class="btn small" type="button" data-view-cancel="${v.id}">${t('cancel')}</button>`
+        :`<button class="btn small" type="button" data-view-reopen="${v.id}">${t('reopen')}</button>`}</div>
+    </div>`;}).join(''):`<p style="color:var(--muted);padding:10px 0">${t('noViewings')}</p>`;
+  const ts=[...TASKS].sort((a,b)=>(a.done-b.done)||a.due.localeCompare(b.due));
+  $('#tasksList').innerHTML=ts.length?ts.map(x=>`<div class="item ${x.done?'done-item':''}">
+      <input type="checkbox" class="task-check" data-task="${x.id}" ${x.done?'checked':''} aria-label="Task done">
+      <div><h4>${esc(loc(x.title))}</h4>
+      <div class="meta">${t('due')}: ${dueLabel(x.due)} (${fmtDate(x.due)})</div>
+      <span class="pill ${x.pri}">${t('pri'+x.pri[0].toUpperCase()+x.pri.slice(1))}</span>
+      ${x.done?`<span class="pill done">${t('done')}</span>`:''}</div>
+    </div>`).join(''):`<p style="color:var(--muted);padding:10px 0">${t('noTasks')}</p>`;
+}
+
+/* ================= Insights (all computed) ================= */
+function renderMetrics(){
+  const sale=PROPS.filter(p=>p.deal==='sale'),rent=PROPS.filter(p=>p.deal==='rent');
+  const avail=PROPS.filter(p=>p.status==='available');
+  const avg=a=>a.length?a.reduce((s,p)=>s+p.price,0)/a.length:0;
+  const active=LEADS.filter(l=>l.stage!=='closed'),closed=LEADS.filter(l=>l.stage==='closed');
+  const pipeVal=active.reduce((s,l)=>s+budgetValue(l),0);
+  const conv=LEADS.length?closed.length/LEADS.length*100:0;
+  const sched=VIEWINGS.filter(v=>v.status==='scheduled').length;
+  const openTasks=TASKS.filter(x=>!x.done).length;
+  const M=[
+    ['mListings',num(PROPS.length),'mListingsSub'],['mAvailable',num(avail.length),'mAvailableSub'],
+    ['mAvgSale',money(avg(sale)),'mAvgSaleSub'],['mAvgRent',money(avg(rent))+' '+t('perMonth'),'mAvgRentSub'],
+    ['mActiveLeads',num(active.length),'mActiveLeadsSub'],['mPipeline',money(pipeVal),'mPipelineSub'],
+    ['mConversion',num(Math.round(conv*10)/10)+'%','mConversionSub'],['mViewings',num(sched),'mViewingsSub'],
+    ['mTasks',num(openTasks),'mTasksSub']];
+  $('#metrics').innerHTML=M.map(m=>`<div class="metric"><div class="k">${t(m[0])}</div><div class="v">${m[1]}</div><div class="s">${t(m[2])}</div></div>`).join('');
+}
+function renderCase(){
+  $('#caseList').innerHTML=t('caseItems').map(i=>`<li>${i}</li>`).join('');
+  $('#limitsList').innerHTML=t('limitItems').map(i=>`<li>${i}</li>`).join('');
+}
+function renderAll(){buildFilterOptions();buildFormOptions();renderListings();renderPipeline();renderLeads();renderSchedule();renderMetrics();renderCase();}
+
+/* ================= Language & theme ================= */
+function applyLang(){
+  document.documentElement.setAttribute('lang',lang);
+  document.documentElement.setAttribute('dir',lang==='ar'?'rtl':'ltr');
+  $$('[data-i18n]').forEach(el=>{el.innerHTML=t(el.getAttribute('data-i18n'));});
+  $$('[data-i18n-ph]').forEach(el=>{el.setAttribute('placeholder',t(el.getAttribute('data-i18n-ph')));});
+  $('#langBtn').textContent=lang==='ar'?'English':'العربية';
+  document.title=lang==='ar'?'EstateDesk — العقارات وخط عملاء CRM':'EstateDesk — Real Estate Listings & CRM Pipeline';
+  try{localStorage.setItem('estatedesk-lang',lang);}catch(e){}
+  renderAll();
+  if($('#drawer').classList.contains('open')&&currentProp)openDrawer(currentProp);
+}
+function applyThemeIcon(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  $('#themeBtn').innerHTML=dark?ICONS.sun:ICONS.moon;
+  $('#themeBtn').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+}
+
+/* ================= Events ================= */
+$('#langBtn').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';applyLang();});
+$('#themeBtn').addEventListener('click',()=>{
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('estatedesk-theme',next);}catch(e){}
+  applyThemeIcon();
+});
+$$('.deal-seg button').forEach(b=>b.addEventListener('click',()=>{
+  $$('.deal-seg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  state.deal=b.dataset.deal;state.maxPrice=0;buildFilterOptions();renderListings();
+}));
+$('#fSearch').addEventListener('input',e=>{state.search=e.target.value;renderListings();});
+$('#fType').addEventListener('change',e=>{state.type=e.target.value;renderListings();});
+$('#fArea').addEventListener('change',e=>{state.area=e.target.value;renderListings();});
+$('#fPrice').addEventListener('change',e=>{state.maxPrice=parseInt(e.target.value,10)||0;renderListings();});
+$('#fBeds').addEventListener('change',e=>{state.beds=parseInt(e.target.value,10)||0;renderListings();});
+$('#fStatus').addEventListener('change',e=>{state.status=e.target.value;renderListings();});
+$('#fFav').addEventListener('change',e=>{state.favOnly=e.target.checked;renderListings();});
+$('#sortSel').addEventListener('change',e=>{state.sort=e.target.value;renderListings();});
+$('#resetFilters').addEventListener('click',()=>{
+  Object.assign(state,{deal:'all',search:'',type:'all',area:'all',maxPrice:0,beds:0,status:'all',favOnly:false,sort:'featured'});
+  $('#fSearch').value='';$('#fBeds').value='0';$('#fFav').checked=false;$('#sortSel').value='featured';
+  $$('.deal-seg button').forEach(x=>x.classList.toggle('active',x.dataset.deal==='all'));
+  buildFilterOptions();renderListings();
+});
+$('#viewGrid').addEventListener('click',()=>{state.view='grid';$('#viewGrid').classList.add('active');$('#viewList').classList.remove('active');renderListings();});
+$('#viewList').addEventListener('click',()=>{state.view='list';$('#viewList').classList.add('active');$('#viewGrid').classList.remove('active');renderListings();});
+$('#filtersToggle').addEventListener('click',()=>$('#filtersPanel').classList.toggle('open'));
+$('#overlay').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
+document.addEventListener('click',e=>{
+  const fav=e.target.closest('[data-fav]');
+  if(fav){const id=fav.dataset.fav;
+    if(state.favs.has(id)){state.favs.delete(id);toast(t('toastFavOff'));}else{state.favs.add(id);toast(t('toastFavOn'));}
+    renderListings();return;}
+  const det=e.target.closest('[data-detail]');
+  if(det){openDrawer(propById(det.dataset.detail));return;}
+  const enq=e.target.closest('[data-enquire]');
+  if(enq){prefillLead(propById(enq.dataset.enquire));return;}
+  const mv=e.target.closest('[data-move]');
+  if(mv){const lead=leadById(+mv.dataset.move);const i=STAGES.indexOf(lead.stage)+(+mv.dataset.dir);
+    if(i>=0&&i<STAGES.length){lead.stage=STAGES[i];renderPipeline();renderLeads();renderMetrics();buildFormOptions();
+      toast(loc(lead.name)+' '+t('toastMoved')+' '+stageLabel(lead.stage));}return;}
+  const vd=e.target.closest('[data-view-done]');
+  if(vd){VIEWINGS.find(v=>v.id===+vd.dataset.viewDone).status='done';renderSchedule();renderMetrics();toast(t('toastViewingDone'));return;}
+  const vc=e.target.closest('[data-view-cancel]');
+  if(vc){VIEWINGS.find(v=>v.id===+vc.dataset.viewCancel).status='cancelled';renderSchedule();renderMetrics();toast(t('toastCancelled'));return;}
+  const vr=e.target.closest('[data-view-reopen]');
+  if(vr){VIEWINGS.find(v=>v.id===+vr.dataset.viewReopen).status='scheduled';renderSchedule();renderMetrics();return;}
+});
+document.addEventListener('change',e=>{
+  const tc=e.target.closest('[data-task]');
+  if(tc){const task=TASKS.find(x=>x.id===+tc.dataset.task);task.done=tc.checked;renderSchedule();renderMetrics();
+    if(task.done)toast(t('toastTaskDone'));}
+});
+
+$('#leadForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#nlName').value.trim();if(!name)return;
+  const p=propById($('#nlProp').value);
+  const budget=parseFloat($('#nlBudget').value)||(p?p.price:0);
+  LEADS.unshift({id:nextLeadId++,name:{en:name,ar:name},phone:$('#nlPhone').value.trim()||'—',
+    prop:$('#nlProp').value,budget:budget,source:$('#nlSource').value,stage:$('#nlStage').value,follow:daysFromNow(2)});
+  e.target.reset();buildFormOptions();renderPipeline();renderLeads();renderMetrics();
+  toast(t('toastLeadAdded'));
+  document.getElementById('pipeline').scrollIntoView({behavior:'smooth'});
+});
+$('#viewingForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  VIEWINGS.push({id:nextViewingId++,prop:$('#nvProp').value,leadId:+$('#nvLead').value,
+    date:$('#nvDate').value,time:$('#nvTime').value,status:'scheduled'});
+  renderSchedule();renderMetrics();toast(t('toastViewing'));
+});
+$('#taskForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('#ntTitle').value.trim();if(!title)return;
+  TASKS.push({id:nextTaskId++,title:{en:title,ar:title},due:$('#ntDue').value,pri:$('#ntPri').value,done:false});
+  e.target.reset();$('#ntDue').value=daysFromNow(1);
+  renderSchedule();renderMetrics();toast(t('toastTask'));
+});
+
+/* ================= Init ================= */
+$('#nvDate').value=daysFromNow(1);
+$('#ntDue').value=daysFromNow(1);
+applyThemeIcon();
+applyLang();
+</script>
+</body>
+</html>
