@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLoop — Learning Platform &amp; Course Progress · Portfolio Demo</title>
+<meta name="description" content="LearnLoop portfolio demo: course catalog, lesson paths, quizzes, assignments and teacher progress tracking with sample data.">
+<script>
+(function(){try{var t=localStorage.getItem('learnloop-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('learnloop-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#fff6ea;--bg2:#ffeeda;--surface:#fffdf8;--surface2:#fff1de;--ink:#2b2140;--muted:#6f6486;
+  --line:#f0ddc4;--coral:#f4583c;--coral-soft:#ffe3da;--violet:#6c4cf1;--violet-soft:#e7e0ff;
+  --teal:#0b9480;--teal-soft:#d8f3ec;--amber:#e8930c;--amber-soft:#fdeecb;--pink:#d6407f;--pink-soft:#fbe0ec;
+  --good:#0b9480;--warn:#e8930c;--bad:#d63c3c;--shadow:0 10px 28px rgba(90,55,10,.10);--radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#17122b;--bg2:#1e1738;--surface:#221a3e;--surface2:#2a2050;--ink:#f4efff;--muted:#b3a8d4;
+  --line:#3a2f63;--coral:#ff7a5c;--coral-soft:#4a2a33;--violet:#9d85ff;--violet-soft:#342a63;
+  --teal:#2fd4b6;--teal-soft:#173f3c;--amber:#ffb84d;--amber-soft:#4a3a17;--pink:#ff7ab0;--pink-soft:#472238;
+  --good:#2fd4b6;--warn:#ffb84d;--bad:#ff7a7a;--shadow:0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+  background-image:radial-gradient(var(--line) 1.4px,transparent 1.4px);background-size:26px 26px}
+h1,h2,h3{margin:0;line-height:1.25}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--violet-soft);outline-offset:1px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 18px 56px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:2px dashed var(--line)}
+.top-in{max-width:1360px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:44px;height:44px;flex:0 0 auto}
+.brand h1{font-size:1.35rem;letter-spacing:.2px}
+.brand h1 .loop{color:var(--coral)}
+.brand p{margin:0;color:var(--muted);font-size:.82rem}
+.badge{background:var(--amber-soft);color:var(--amber);border:1.5px dashed var(--amber);font-weight:700;font-size:.78rem;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.top-actions{margin-inline-start:auto;display:flex;gap:9px;flex-wrap:wrap}
+.tgl{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:700;box-shadow:var(--shadow)}
+.tgl:hover{border-color:var(--violet)}
+section{margin-top:26px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-size:1.3rem}
+.sec-head .sub{color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+/* Catalog */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters input[type="search"]{flex:1 1 220px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+html[data-theme="dark"] .chip[aria-pressed="true"]{color:#17122b}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+.course{padding:17px;display:flex;flex-direction:column;gap:9px;text-align:start;border-top:6px solid var(--c,var(--violet));transition:transform .15s,border-color .15s}
+.course:hover{transform:translateY(-3px)}
+.course.selected{outline:3px solid var(--c,var(--violet));outline-offset:-1px}
+.course .icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.45rem;background:var(--cs,var(--violet-soft))}
+.course h3{font-size:1.05rem}
+.course .desc{color:var(--muted);font-size:.9rem;margin:0;flex:1}
+.meta{display:flex;gap:7px;flex-wrap:wrap;font-size:.78rem;font-weight:700}
+.pill{padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.pill.cat{background:var(--cs,var(--violet-soft));color:var(--c,var(--violet))}
+.bar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--violet));transition:width .4s}
+.course .prog-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);font-weight:600}
+.open-btn{background:var(--c,var(--violet));color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800}
+html[data-theme="dark"] .open-btn{color:#17122b}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+/* Workspace */
+.workspace{display:grid;grid-template-columns:300px minmax(0,1fr) 310px;gap:16px;align-items:start}
+.panel{padding:18px}
+.panel h3{font-size:1.05rem;margin-bottom:4px}
+.panel .hint{color:var(--muted);font-size:.86rem;margin:0 0 13px}
+.module{margin-top:14px}
+.module>h4{margin:0 0 8px;font-size:.86rem;text-transform:uppercase;letter-spacing:.06em;color:var(--violet)}
+.lesson{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:transparent;border:1.5px solid transparent;border-radius:13px;padding:9px 10px;color:var(--ink)}
+.lesson:hover{background:var(--surface2)}
+.lesson.active{background:var(--violet-soft);border-color:var(--violet)}
+.lesson .dot{width:27px;height:27px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;border:2px solid var(--line);background:var(--surface);color:var(--muted)}
+.lesson.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.lesson.current .dot{border-color:var(--coral);color:var(--coral)}
+.lesson.locked{opacity:.55;cursor:not-allowed}
+.lesson .lt{flex:1;min-width:0;font-weight:600;font-size:.93rem}
+.lesson .lm{font-size:.76rem;color:var(--muted);white-space:nowrap}
+.state-tag{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st-done{background:var(--teal-soft);color:var(--teal)} .st-current{background:var(--coral-soft);color:var(--coral)} .st-locked{background:var(--surface2);color:var(--muted)}
+/* Player */
+.player .crumb{color:var(--violet);font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+.player h3{font-size:1.45rem;margin:5px 0 4px}
+.player .lmeta{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+.screen{border-radius:16px;padding:26px 22px;color:#fff;background:linear-gradient(135deg,var(--violet),var(--coral));position:relative;overflow:hidden;margin-bottom:16px}
+html[data-theme="dark"] .screen{color:#17122b}
+.screen::after{content:"";position:absolute;inset-inline-end:-34px;top:-34px;width:150px;height:150px;border-radius:50%;border:26px solid rgba(255,255,255,.22)}
+.screen .play{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--coral);display:grid;place-items:center;font-size:1.35rem;margin-bottom:12px;position:relative;z-index:1}
+.screen p{margin:0;font-weight:700;position:relative;z-index:1;max-width:520px}
+.lesson-body p{margin:0 0 11px}
+.lesson-body .key{background:var(--amber-soft);border-inline-start:5px solid var(--amber);border-radius:10px;padding:11px 14px;font-weight:600}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:13px;padding:12px 20px;font-weight:800;box-shadow:var(--shadow)}
+html[data-theme="dark"] .btn{color:#17122b}
+.btn:disabled{background:var(--teal);cursor:default}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.feedback{font-weight:700}
+.feedback.ok{color:var(--teal)}
+/* Quiz */
+.quiz{margin-top:18px;border-top:2px dashed var(--line);padding-top:16px}
+.q{margin-bottom:16px}
+.q p{font-weight:700;margin:0 0 9px}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:600}
+.opt:hover{border-color:var(--violet)}
+.opt.picked{border-color:var(--violet);background:var(--violet-soft)}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--coral-soft)}
+.score{font-size:1.05rem;font-weight:800}
+/* Progress + assignments */
+.ring-wrap{display:flex;align-items:center;gap:15px;margin-bottom:12px}
+.ring{width:92px;height:92px;flex:0 0 auto}
+.ring text{font-weight:800;fill:var(--ink)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--surface2);border-radius:14px;padding:11px 13px}
+.stat b{display:block;font-size:1.3rem}
+.stat span{color:var(--muted);font-size:.8rem;font-weight:600}
+.assign{border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px}
+.assign h4{margin:0 0 3px;font-size:.95rem}
+.assign p{margin:0;color:var(--muted);font-size:.83rem}
+.assign .row{margin-top:9px;justify-content:space-between}
+.due{font-size:.78rem;font-weight:800;padding:3px 9px;border-radius:99px}
+.due.soon{background:var(--amber-soft);color:var(--amber)} .due.over{background:var(--coral-soft);color:var(--bad)}
+.due.ok{background:var(--teal-soft);color:var(--teal)} .due.done{background:var(--teal-soft);color:var(--teal)}
+.small-btn{background:var(--violet);color:#fff;border:0;border-radius:10px;padding:7px 13px;font-weight:800;font-size:.85rem}
+html[data-theme="dark"] .small-btn{color:#17122b}
+.small-btn:disabled{background:var(--teal);cursor:default}
+/* Teacher */
+.teacher-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:11px 12px;text-align:start;border-bottom:1.5px solid var(--line);font-size:.93rem}
+th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;color:#fff;margin-inline-end:9px;vertical-align:middle}
+html[data-theme="dark"] .avatar{color:#17122b}
+.mini-bar{height:8px;border-radius:99px;background:var(--surface2);min-width:90px;overflow:hidden}
+.mini-bar>i{display:block;height:100%;background:var(--teal)}
+.risk{font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:99px}
+.risk.on{background:var(--teal-soft);color:var(--teal)} .risk.watch{background:var(--amber-soft);color:var(--amber)} .risk.risk{background:var(--coral-soft);color:var(--bad)}
+.kpi{display:flex;flex-direction:column;gap:11px}
+.kpi .stat b{font-size:1.55rem}
+/* Case */
+.case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.case-grid .card{padding:19px}
+.case-grid h3{margin-bottom:9px}
+.case-grid p,.case-grid li{color:var(--muted);font-size:.94rem}
+.case-grid ul{margin:0;padding-inline-start:19px}
+footer{margin-top:34px;color:var(--muted);font-size:.86rem;text-align:center;border-top:2px dashed var(--line);padding-top:18px}
+@media(max-width:1080px){.workspace{grid-template-columns:270px minmax(0,1fr)}#sideCol{grid-column:1/-1;flex-direction:row!important;align-items:start}#sideCol>*{flex:1;min-width:0}}
+@media(max-width:760px){
+  .workspace{grid-template-columns:minmax(0,1fr)} #sideCol{flex-direction:column!important}
+  .teacher-grid,.case-grid{grid-template-columns:minmax(0,1fr)}
+  .brand p{display:none} .player h3{font-size:1.25rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#6c4cf1" stroke-width="6" stroke-dasharray="80 27" stroke-linecap="round" transform="rotate(-40 24 24)"/><circle cx="38" cy="13" r="6" fill="#f4583c"/><path d="M17 24l5 5 9-10" fill="none" stroke="#0b9480" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1>Learn<span class="loop">Loop</span></h1><p data-i18n="tagline">Learning Platform &amp; Course Progress</p></div>
+    </div>
+    <span class="badge" data-i18n="badge">Portfolio Demo · Sample Data</span>
+    <div class="top-actions">
+      <button class="tgl" id="langBtn" type="button">العربية</button>
+      <button class="tgl" id="themeBtn" type="button" aria-label="Toggle theme">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Catalog -->
+  <section aria-labelledby="catH">
+    <div class="sec-head"><h2 id="catH" data-i18n="catalog">Course catalog</h2><span class="sub" id="catCount"></span></div>
+    <div class="filters">
+      <input type="search" id="search" data-i18n-ph="searchPh" placeholder="Search courses…" aria-label="Search courses">
+      <div class="chips" id="catChips" role="group" aria-label="Category"></div>
+      <select id="levelSel" aria-label="Level"></select>
+    </div>
+    <div class="course-grid" id="courseGrid"></div>
+  </section>
+
+  <!-- Workspace -->
+  <section aria-labelledby="wsH">
+    <div class="sec-head"><h2 id="wsH" data-i18n="workspace">Your learning workspace</h2><span class="sub" data-i18n="workspaceSub">Pick a course above — lessons unlock one by one as you complete them.</span></div>
+    <div class="workspace">
+      <div class="card panel" id="pathPanel"></div>
+      <div class="card panel player" id="playerPanel"></div>
+      <div class="side" style="display:contents">
+        <div style="display:flex;flex-direction:column;gap:16px;min-width:0" id="sideCol">
+          <div class="card panel" id="progressPanel"></div>
+          <div class="card panel" id="assignPanel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teacher -->
+  <section aria-labelledby="teachH">
+    <div class="sec-head"><h2 id="teachH" data-i18n="teacher">Teacher view — class progress</h2><span class="sub" data-i18n="teacherSub">Sample students; every average below is computed from this table.</span></div>
+    <div class="teacher-grid">
+      <div class="card panel tbl-wrap" id="studentsPanel"></div>
+      <div class="kpi" id="kpiPanel"></div>
+    </div>
+  </section>
+
+  <!-- Case study -->
+  <section aria-labelledby="caseH">
+    <div class="sec-head"><h2 id="caseH" data-i18n="case">Case study</h2></div>
+    <div class="case-grid" id="caseGrid"></div>
+  </section>
+
+  <footer data-i18n="footer">LearnLoop is a portfolio demo with sample data. No real students, payments, messages or certificates — progress lives only in this page.</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- i18n ---------- */
+const T={
+en:{tagline:"Learning Platform & Course Progress",badge:"Portfolio Demo · Sample Data",catalog:"Course catalog",searchPh:"Search courses…",
+all:"All",allLevels:"All levels",beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced",
+coursesShown:n=>n+" course"+(n===1?"":"s")+" shown",lessons:"lessons",hours:"h",openCourse:"Open course",continueCourse:"Continue",
+workspace:"Your learning workspace",workspaceSub:"Pick a course above — lessons unlock one by one as you complete them.",
+path:"Lesson path",pathHint:"Completed, current and locked lessons for the selected course.",module:"Module",
+done:"Done",current:"Current",locked:"Locked",min:"min",
+demoLesson:"Demo lesson player — sample content, no real video is streamed.",
+keyIdea:"Key idea",markComplete:"Mark lesson complete ✓",completedBtn:"Lesson completed ✓",nextLesson:"Next lesson →",
+lessonDoneMsg:"Nice work — progress updated and the next lesson is unlocked.",lockedMsg:"Complete the current lesson to unlock this one.",
+quiz:"Quick check quiz",quizHint:"Answer all questions, then check your score instantly.",checkAnswers:"Check answers",
+score:(a,b)=>"You scored "+a+" / "+b,quizPerfect:"Perfect — every answer correct!",quizGood:"Good effort — review the highlighted answers and try again.",
+yourProgress:"Your progress",overall:"Overall completion",lessonsDone:"Lessons completed",lessonsLeft:"Lessons remaining",
+currentCourse:"Current course",assignments:"Assignments & deadlines",assignHint:"Submit sample assignments to update their status.",
+due:"Due",submit:"Submit",submitted:"Submitted ✓",overdue:"Overdue",dueSoon:"Due soon",onTrack:"On track",
+teacher:"Teacher view — class progress",teacherSub:"Sample students; every average below is computed from this table.",
+student:"Student",courseCol:"Course",progressCol:"Progress",quizAvg:"Quiz avg",streak:"Streak (days)",status:"Status",
+onTrackS:"On track",watch:"Watch",atRisk:"At risk",avgProgress:"Class average progress",avgQuiz:"Class average quiz score",
+activeStudents:"Active students (streak ≥ 3 days)",needSupport:"Students needing support",
+case:"Case study",problem:"The problem",solution:"The solution",limits:"Production limits",
+footer:"LearnLoop is a portfolio demo with sample data. No real students, payments, messages or certificates — progress lives only in this page.",
+noResults:"No courses match your search and filters. Try clearing them.",quizBest:"Best quiz score"},
+ar:{tagline:"منصة تعليمية وتتبّع تقدّم الدورات",badge:"عرض بورتوفوليو · بيانات تجريبية",catalog:"كتالوج الدورات",searchPh:"ابحث عن دورة…",
+all:"الكل",allLevels:"كل المستويات",beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم",
+coursesShown:n=>"يظهر "+n+" دورة",lessons:"درس",hours:"ساعة",openCourse:"افتح الدورة",continueCourse:"أكمل الدورة",
+workspace:"مساحة التعلّم الخاصة بك",workspaceSub:"اختر دورة من الأعلى — الدروس تُفتح واحدًا تلو الآخر كلما أكملت درسًا.",
+path:"مسار الدروس",pathHint:"الدروس المكتملة والحالية والمقفلة للدورة المختارة.",module:"الوحدة",
+done:"مكتمل",current:"الحالي",locked:"مقفل",min:"دقيقة",
+demoLesson:"مشغّل درس تجريبي — محتوى تجريبي، لا يوجد بث فيديو حقيقي.",
+keyIdea:"الفكرة الأساسية",markComplete:"علّم الدرس كمكتمل ✓",completedBtn:"اكتمل الدرس ✓",nextLesson:"الدرس التالي ←",
+lessonDoneMsg:"أحسنت — تم تحديث التقدم وفُتح الدرس التالي.",lockedMsg:"أكمل الدرس الحالي لفتح هذا الدرس.",
+quiz:"اختبار قصير",quizHint:"أجب عن كل الأسئلة ثم اعرف نتيجتك فورًا.",checkAnswers:"صحّح الإجابات",
+score:(a,b)=>"نتيجتك "+a+" / "+b,quizPerfect:"ممتاز — كل الإجابات صحيحة!",quizGood:"محاولة جيدة — راجع الإجابات المظللة وحاول مرة أخرى.",
+yourProgress:"تقدّمك",overall:"نسبة الإكمال الكلية",lessonsDone:"دروس مكتملة",lessonsLeft:"دروس متبقية",
+currentCourse:"الدورة الحالية",assignments:"الواجبات ومواعيد التسليم",assignHint:"سلّم الواجبات التجريبية لتحديث حالتها.",
+due:"التسليم",submit:"تسليم",submitted:"تم التسليم ✓",overdue:"متأخر",dueSoon:"قريبًا",onTrack:"في الموعد",
+teacher:"لوحة المدرس — تقدّم الفصل",teacherSub:"طلاب تجريبيون؛ كل المتوسطات أدناه محسوبة من هذا الجدول.",
+student:"الطالب",courseCol:"الدورة",progressCol:"التقدم",quizAvg:"متوسط الاختبارات",streak:"أيام متتالية",status:"الحالة",
+onTrackS:"منتظم",watch:"يحتاج متابعة",atRisk:"في خطر",avgProgress:"متوسط تقدم الفصل",avgQuiz:"متوسط نتائج الاختبارات",
+activeStudents:"طلاب نشطون (٣ أيام متتالية فأكثر)",needSupport:"طلاب يحتاجون دعمًا",
+case:"دراسة الحالة",problem:"المشكلة",solution:"الحل",limits:"حدود الإنتاج",
+footer:"LearnLoop عرض بورتوفوليو ببيانات تجريبية. لا طلاب حقيقيون ولا دفع ولا رسائل ولا شهادات — التقدم يعيش داخل هذه الصفحة فقط.",
+noResults:"لا توجد دورات مطابقة لبحثك وفلاترك. جرّب مسحها.",quizBest:"أفضل نتيجة اختبار"}
+};
+let lang=localStorage.getItem('learnloop-lang')==='ar'?'ar':'en';
+const t=()=>T[lang], L=o=>o[lang]||o.en;
+
+/* ---------- Data ---------- */
+const CATS={
+ programming:{en:"Programming",ar:"البرمجة",icon:"💻",c:"#6c4cf1",cs:"var(--violet-soft)"},
+ design:{en:"Design",ar:"التصميم",icon:"🎨",c:"#d6407f",cs:"var(--pink-soft)"},
+ business:{en:"Business",ar:"الأعمال",icon:"📈",c:"#e8930c",cs:"var(--amber-soft)"},
+ language:{en:"Languages",ar:"اللغات",icon:"🗣️",c:"#0b9480",cs:"var(--teal-soft)"},
+ math:{en:"Math",ar:"الرياضيات",icon:"🧮",c:"#f4583c",cs:"var(--coral-soft)"}
+};
+/* modules: [moduleTitle, [[lessonEn,lessonAr,minutes],...]] */
+const COURSES=[
+{id:"js",cat:"programming",level:"beginner",hours:6,icon:"⚡",done:4,
+ title:{en:"JavaScript from Zero",ar:"جافاسكريبت من الصفر"},
+ desc:{en:"Variables, loops, functions and DOM basics with small exercises after every lesson.",ar:"المتغيرات والحلقات والدوال وأساسيات DOM مع تمارين صغيرة بعد كل درس."},
+ modules:[
+  [{en:"Getting started",ar:"البداية"},[["What JavaScript does in the browser","ماذا تفعل جافاسكريبت في المتصفح",8],["Variables and data types","المتغيرات وأنواع البيانات",12],["Conditions: if / else","الشروط: if / else",10]]],
+  [{en:"Building blocks",ar:"لبنات البناء"},[["Loops without fear","الحلقات بدون خوف",14],["Functions that do one job","دوال تؤدي مهمة واحدة",13],["Arrays and objects","المصفوفات والكائنات",15]]],
+  [{en:"On the page",ar:"على الصفحة"},[["Selecting and changing elements","اختيار العناصر وتعديلها",12],["Events and buttons","الأحداث والأزرار",11],["Mini project: a counter app","مشروع صغير: تطبيق عدّاد",20]]]]},
+{id:"html",cat:"programming",level:"beginner",hours:4,icon:"🧱",done:9,
+ title:{en:"HTML & CSS Foundations",ar:"أساسيات HTML وCSS"},
+ desc:{en:"Semantic pages, flexbox, grid and responsive layouts you can publish anywhere.",ar:"صفحات دلالية وFlexbox وGrid وتصميمات متجاوبة تنشرها في أي مكان."},
+ modules:[
+  [{en:"Page structure",ar:"بنية الصفحة"},[["Tags, headings and links","الوسوم والعناوين والروابط",9],["Forms that make sense","نماذج مفهومة",12],["Semantic landmarks","المعالم الدلالية",8]]],
+  [{en:"Styling",ar:"التنسيق"},[["Colors, fonts and spacing","الألوان والخطوط والمسافات",11],["Flexbox in practice","Flexbox عمليًا",14],["Grid layouts","تخطيطات Grid",13]]],
+  [{en:"Responsive",ar:"التجاوب"},[["Media queries","استعلامات الوسائط",10],["Mobile-first thinking","التفكير بالموبايل أولًا",9],["Publish your first page","انشر صفحتك الأولى",16]]]]},
+{id:"python",cat:"programming",level:"intermediate",hours:8,icon:"🐍",done:2,
+ title:{en:"Python for Everyday Automation",ar:"بايثون للأتمتة اليومية"},
+ desc:{en:"Rename files, clean spreadsheets and fetch data with short, readable scripts.",ar:"أعد تسمية الملفات ونظّف الجداول واجلب البيانات بسكربتات قصيرة واضحة."},
+ modules:[
+  [{en:"Python basics",ar:"أساسيات بايثون"},[["Running your first script","تشغيل أول سكربت",10],["Lists and dictionaries","القوائم والقواميس",13],["Reading and writing files","قراءة الملفات وكتابتها",12]]],
+  [{en:"Automation",ar:"الأتمتة"},[["Cleaning CSV data","تنظيف بيانات CSV",15],["Working with folders","التعامل مع المجلدات",11],["Scheduling a script","جدولة سكربت",9]]]]},
+{id:"ui",cat:"design",level:"beginner",hours:5,icon:"🖌️",done:0,
+ title:{en:"UI Design Essentials",ar:"أساسيات تصميم الواجهات"},
+ desc:{en:"Layout, typography and color systems — design screens that feel calm and clear.",ar:"التخطيط والخطوط وأنظمة الألوان — صمّم شاشات هادئة وواضحة."},
+ modules:[
+  [{en:"Seeing design",ar:"رؤية التصميم"},[["Hierarchy and whitespace","التسلسل البصري والمساحات",10],["Typography that reads well","خطوط تُقرأ بسهولة",12],["Color with intent","اللون بقصد",11]]],
+  [{en:"Building screens",ar:"بناء الشاشات"},[["Components and states","المكونات وحالاتها",14],["Forms and feedback","النماذج والتغذية الراجعة",12],["Design critique basics","أساسيات نقد التصميم",9]]]]},
+{id:"brand",cat:"design",level:"advanced",hours:7,icon:"✒️",done:0,
+ title:{en:"Brand Identity Studio",ar:"استوديو الهوية البصرية"},
+ desc:{en:"From brief to logo system, palette and a one-page brand guide.",ar:"من الموجز إلى نظام الشعار ولوحة الألوان ودليل هوية من صفحة واحدة."},
+ modules:[
+  [{en:"Strategy",ar:"الاستراتيجية"},[["Reading the brief","قراءة الموجز",11],["Audience and tone","الجمهور والنبرة",10]]],
+  [{en:"Identity system",ar:"نظام الهوية"},[["Logo directions","اتجاهات الشعار",16],["Palette and type pairing","الألوان وازدواج الخطوط",13],["The one-page brand guide","دليل الهوية من صفحة",15]]]]},
+{id:"biz",cat:"business",level:"intermediate",hours:5,icon:"🧭",done:1,
+ title:{en:"Freelancing Without Chaos",ar:"العمل الحر بدون فوضى"},
+ desc:{en:"Pricing, proposals and client communication that protects your time.",ar:"التسعير والعروض والتواصل مع العملاء بما يحمي وقتك."},
+ modules:[
+  [{en:"Offers",ar:"العروض"},[["Packaging your service","تغليف خدمتك",12],["Pricing with confidence","التسعير بثقة",13]]],
+  [{en:"Clients",ar:"العملاء"},[["Proposals that get replies","عروض تُجاب",11],["Scope and revisions","النطاق والتعديلات",10],["Getting paid on time","القبض في الموعد",9]]]]},
+{id:"mkt",cat:"business",level:"beginner",hours:4,icon:"📣",done:0,
+ title:{en:"Social Media Marketing Basics",ar:"أساسيات التسويق عبر السوشيال ميديا"},
+ desc:{en:"Content pillars, a weekly calendar and reading simple analytics.",ar:"ركائز المحتوى وتقويم أسبوعي وقراءة تحليلات بسيطة."},
+ modules:[
+  [{en:"Foundations",ar:"الأساسيات"},[["Choosing your channels","اختيار قنواتك",9],["Content pillars","ركائز المحتوى",11]]],
+  [{en:"Execution",ar:"التنفيذ"},[["A weekly content calendar","تقويم محتوى أسبوعي",12],["Reading analytics","قراءة التحليلات",10]]]]},
+{id:"eng",cat:"language",level:"beginner",hours:9,icon:"🇬🇧",done:6,
+ title:{en:"English for Daily Life A1–A2",ar:"الإنجليزية للحياة اليومية A1–A2"},
+ desc:{en:"Everyday phrases, listening practice and speaking drills in small daily steps.",ar:"عبارات يومية وتدريب استماع ومحادثة في خطوات يومية صغيرة."},
+ modules:[
+  [{en:"First steps",ar:"الخطوات الأولى"},[["Greetings and introductions","التحيات والتعارف",8],["Numbers, days and time","الأرقام والأيام والوقت",10],["At the shop","في المتجر",11]]],
+  [{en:"Everyday talk",ar:"حديث يومي"},[["Talking about your day","الحديث عن يومك",12],["Asking for directions","السؤال عن الاتجاهات",10],["Phone and messages","الهاتف والرسائل",11]]],
+  [{en:"Confidence",ar:"الثقة"},[["Past tense stories","قصص بالماضي",13],["Plans and invitations","الخطط والدعوات",10]]]]},
+{id:"math",cat:"math",level:"intermediate",hours:6,icon:"➗",done:0,
+ title:{en:"Mental Math & Number Sense",ar:"الحساب الذهني وحس الأعداد"},
+ desc:{en:"Fast addition, percentages and estimation tricks for school and daily life.",ar:"جمع سريع ونسب مئوية وحيل تقدير للمدرسة والحياة اليومية."},
+ modules:[
+  [{en:"Speed basics",ar:"أساسيات السرعة"},[["Adding in chunks","الجمع على أجزاء",9],["Multiplication shortcuts","اختصارات الضرب",12]]],
+  [{en:"Real life",ar:"الحياة الواقعية"},[["Percentages in your head","النسب المئوية ذهنيًا",11],["Estimating before calculating","التقدير قبل الحساب",10],["Squares and square roots","المربعات والجذور التربيعية",13]]]]}
+];
+/* flatten lessons */
+COURSES.forEach(c=>{c.lessons=[];c.modules.forEach((m,mi)=>m[1].forEach((ls,li)=>{
+  c.lessons.push({id:c.id+"-"+mi+"-"+li,module:mi,title:{en:ls[0],ar:ls[1]},mins:ls[2]});
+}));});
+const state={courseId:"js",lessonId:null,done:{},quiz:{},quizBest:{},assignDone:{}};
+COURSES.forEach(c=>{state.done[c.id]=new Set(c.lessons.slice(0,c.done).map(x=>x.id));});
+function currentLesson(c){return c.lessons.find(x=>!state.done[c.id].has(x.id))||null;}
+function lessonState(c,ls){
+  if(state.done[c.id].has(ls.id))return"done";
+  const cur=currentLesson(c);return cur&&cur.id===ls.id?"current":"locked";
+}
+function courseProgress(c){return Math.round(state.done[c.id].size/c.lessons.length*100);}
+
+/* Quiz bank per category: [q, [opts], correctIndex] bilingual */
+const QUIZ={
+programming:[
+ {q:{en:"What does a variable do?",ar:"ما وظيفة المتغير؟"},opts:[{en:"Stores a value you can reuse",ar:"يخزّن قيمة يمكنك إعادة استخدامها"},{en:"Deletes the page",ar:"يحذف الصفحة"},{en:"Changes your password",ar:"يغيّر كلمة المرور"}],a:0},
+ {q:{en:"Which structure repeats an action?",ar:"أي بنية تكرر إجراءً؟"},opts:[{en:"A comment",ar:"تعليق"},{en:"A loop",ar:"حلقة تكرار"},{en:"A heading",ar:"عنوان"}],a:1},
+ {q:{en:"A function should ideally…",ar:"الدالة المثالية يجب أن…"},opts:[{en:"Do everything at once",ar:"تفعل كل شيء دفعة واحدة"},{en:"Do one clear job",ar:"تؤدي مهمة واحدة واضحة"},{en:"Never return a value",ar:"لا تُرجع قيمة أبدًا"}],a:1},
+ {q:{en:"What is an array?",ar:"ما المصفوفة؟"},opts:[{en:"An ordered list of values",ar:"قائمة مرتبة من القيم"},{en:"A type of image",ar:"نوع من الصور"},{en:"A browser tab",ar:"تبويب متصفح"}],a:0}],
+design:[
+ {q:{en:"Visual hierarchy mainly helps users to…",ar:"التسلسل البصري يساعد المستخدم أساسًا على…"},opts:[{en:"See what matters first",ar:"رؤية الأهم أولًا"},{en:"Load pages faster",ar:"تحميل الصفحات أسرع"},{en:"Avoid reading",ar:"تجنّب القراءة"}],a:0},
+ {q:{en:"Whitespace in a layout…",ar:"المساحات الفارغة في التخطيط…"},opts:[{en:"Is wasted space",ar:"مساحة ضائعة"},{en:"Improves readability and focus",ar:"تحسّن القراءة والتركيز"},{en:"Must always be white",ar:"يجب أن تكون بيضاء دائمًا"}],a:1},
+ {q:{en:"A good color system defines…",ar:"نظام الألوان الجيد يحدد…"},opts:[{en:"Random colors per page",ar:"ألوانًا عشوائية لكل صفحة"},{en:"Roles like primary, surface and text",ar:"أدوارًا كالأساسي والسطح والنص"},{en:"Only one color ever",ar:"لونًا واحدًا فقط دائمًا"}],a:1}],
+business:[
+ {q:{en:"A clear service package helps clients to…",ar:"باقة خدمة واضحة تساعد العميل على…"},opts:[{en:"Understand exactly what they get",ar:"فهم ما سيحصل عليه بالضبط"},{en:"Pay less automatically",ar:"الدفع أقل تلقائيًا"},{en:"Skip the contract",ar:"تجاوز العقد"}],a:0},
+ {q:{en:"Scope creep is best handled by…",ar:"أفضل تعامل مع توسّع النطاق هو…"},opts:[{en:"Accepting everything silently",ar:"قبول كل شيء بصمت"},{en:"Agreeing changes and price in writing",ar:"الاتفاق على التغييرات والسعر كتابةً"},{en:"Ignoring the client",ar:"تجاهل العميل"}],a:1},
+ {q:{en:"A content calendar mainly gives you…",ar:"تقويم المحتوى يمنحك أساسًا…"},opts:[{en:"Guaranteed sales",ar:"مبيعات مضمونة"},{en:"Consistency and less daily stress",ar:"استمرارية وضغطًا يوميًا أقل"},{en:"Free advertising",ar:"إعلانًا مجانيًا"}],a:1}],
+language:[
+ {q:{en:"“How much is this?” is used…",ar:"تُستخدم «How much is this?»…"},opts:[{en:"To ask the price",ar:"للسؤال عن السعر"},{en:"To say goodbye",ar:"للوداع"},{en:"To ask the time",ar:"للسؤال عن الوقت"}],a:0},
+ {q:{en:"Yesterday I ___ to the market.",ar:"Yesterday I ___ to the market."},opts:[{en:"go",ar:"go"},{en:"went",ar:"went"},{en:"goes",ar:"goes"}],a:1},
+ {q:{en:"Which is a polite request?",ar:"أيها طلب مهذب؟"},opts:[{en:"Give me that now.",ar:"Give me that now."},{en:"Could you help me, please?",ar:"Could you help me, please?"},{en:"You, help!",ar:"You, help!"}],a:1}],
+math:[
+ {q:{en:"15% of 200 equals…",ar:"١٥٪ من ٢٠٠ تساوي…"},opts:[{en:"20",ar:"٢٠"},{en:"30",ar:"٣٠"},{en:"45",ar:"٤٥"}],a:1},
+ {q:{en:"Estimating before calculating helps you…",ar:"التقدير قبل الحساب يساعدك على…"},opts:[{en:"Catch unreasonable answers",ar:"اكتشاف الإجابات غير المعقولة"},{en:"Skip the answer",ar:"تخطي الإجابة"},{en:"Avoid numbers",ar:"تجنّب الأرقام"}],a:0},
+ {q:{en:"The square root of 144 is…",ar:"الجذر التربيعي لـ١٤٤ هو…"},opts:[{en:"14",ar:"١٤"},{en:"12",ar:"١٢"},{en:"16",ar:"١٦"}],a:1}]
+};
+const ASSIGNMENTS=[
+{id:"a1",course:"js",title:{en:"Build a click counter page",ar:"ابنِ صفحة عدّاد نقرات"},dueDays:2},
+{id:"a2",course:"eng",title:{en:"Record a 1-minute self-introduction",ar:"سجّل تعريفًا بنفسك لمدة دقيقة"},dueDays:0},
+{id:"a3",course:"html",title:{en:"Responsive landing page exercise",ar:"تمرين صفحة هبوط متجاوبة"},dueDays:-1},
+{id:"a4",course:"js",title:{en:"Loops worksheet — 10 questions",ar:"ورقة عمل الحلقات — ١٠ أسئلة"},dueDays:5},
+{id:"a5",course:"biz",title:{en:"Draft your first service package",ar:"اكتب مسودة أول باقة خدمة لك"},dueDays:3}
+];
+const STUDENTS=[
+{name:{en:"Maya Hassan",ar:"مايا حسن"},course:"js",progress:82,quiz:90,streak:12,color:"#6c4cf1"},
+{name:{en:"Omar Adel",ar:"عمر عادل"},course:"eng",progress:64,quiz:78,streak:6,color:"#0b9480"},
+{name:{en:"Sara Nabil",ar:"سارة نبيل"},course:"ui",progress:45,quiz:71,streak:3,color:"#d6407f"},
+{name:{en:"Karim Samy",ar:"كريم سامي"},course:"js",progress:28,quiz:54,streak:1,color:"#f4583c"},
+{name:{en:"Lina Fares",ar:"لينا فارس"},course:"math",progress:91,quiz:96,streak:18,color:"#e8930c"},
+{name:{en:"Youssef Ali",ar:"يوسف علي"},course:"python",progress:57,quiz:83,streak:5,color:"#0b9480"},
+{name:{en:"Nour ElDin",ar:"نور الدين"},course:"eng",progress:18,quiz:49,streak:0,color:"#d63c3c"},
+{name:{en:"Hana Mostafa",ar:"هنا مصطفى"},course:"biz",progress:73,quiz:88,streak:9,color:"#6c4cf1"}
+];
+const CASE={
+ problem:{en:"Small course creators and tutors track learners in scattered chats and spreadsheets: nobody sees who is stuck, which lessons are finished, or which assignments are late until it is too late.",
+          ar:"صنّاع الدورات والمدرّسون الصغار يتتبعون المتعلمين في محادثات وجداول متناثرة: لا أحد يرى من تعثّر، أو أي الدروس اكتملت، أو أي الواجبات تأخرت إلا بعد فوات الأوان."},
+ solution:{en:"LearnLoop puts the catalog, a locked-step lesson path, an instant-check quiz, assignments with deadlines and a teacher progress table in one calm workspace. Every percentage and average on this page is computed live from the sample data — complete a lesson or submit an assignment and the numbers move.",
+          ar:"LearnLoop يجمع الكتالوج ومسار دروس متدرجًا مقفلًا واختبارًا بتصحيح فوري وواجبات بمواعيد وجدول تقدم للمدرس في مساحة عمل واحدة هادئة. كل نسبة ومتوسط في هذه الصفحة محسوب لحظيًا من البيانات التجريبية — أكمل درسًا أو سلّم واجبًا وستتحرك الأرقام."},
+ limits:{en:["Sample data only — no real accounts, video streaming, payments, messaging or certificates.","Progress is kept in page memory; a production version needs a backend, authentication and a database.","Quiz answers are checked in the browser for the demo; real grading must happen server-side."],
+         ar:["بيانات تجريبية فقط — لا حسابات حقيقية ولا بث فيديو ولا دفع ولا رسائل ولا شهادات.","التقدم محفوظ في ذاكرة الصفحة؛ النسخة الإنتاجية تحتاج خادمًا وتسجيل دخول وقاعدة بيانات.","إجابات الاختبار تُصحَّح في المتصفح للعرض؛ التصحيح الحقيقي يجب أن يكون على الخادم."]}
+};
+const LESSON_BODY={
+en:["In this demo lesson we break the topic into one small, clear idea, show a short worked example, then ask you to try it yourself before moving on. Short lessons with a visible next step keep momentum high and make progress easy to measure.",
+    "Work through the example slowly. Change one value at a time and predict what will happen before you check — that prediction step is where most of the learning happens."],
+ar:["في هذا الدرس التجريبي نقسم الموضوع إلى فكرة صغيرة واضحة واحدة، ونعرض مثالًا محلولًا قصيرًا، ثم نطلب منك أن تجرّب بنفسك قبل الانتقال. الدروس القصيرة بخطوة تالية واضحة تحافظ على الحماس وتجعل التقدم سهل القياس.",
+    "اعمل على المثال ببطء. غيّر قيمة واحدة في كل مرة وتوقّع ما سيحدث قبل أن تتحقق — خطوة التوقع هذه هي حيث يحدث معظم التعلم."]
+};
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const courseById=id=>COURSES.find(c=>c.id===id);
+let filterCat="all",filterLevel="all",searchQ="";
+
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const v=t()[el.dataset.i18n];if(typeof v==="string")el.textContent=v;});
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=t()[el.dataset.i18nPh];});
+  $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  $("#themeBtn").textContent=dark?"☀️":"🌙";
+  $("#levelSel").innerHTML='<option value="all">'+t().allLevels+'</option>'+["beginner","intermediate","advanced"].map(lv=>'<option value="'+lv+'"'+(filterLevel===lv?" selected":"")+'>'+t()[lv]+'</option>').join("");
+  $("#catChips").innerHTML=['<button type="button" class="chip" data-cat="all" aria-pressed="'+(filterCat==="all")+'">'+t().all+'</button>']
+    .concat(Object.keys(CATS).map(k=>'<button type="button" class="chip" data-cat="'+k+'" aria-pressed="'+(filterCat===k)+'">'+CATS[k].icon+" "+L(CATS[k])+'</button>')).join("");
+  document.querySelectorAll("#catChips .chip").forEach(b=>b.onclick=()=>{filterCat=b.dataset.cat;renderAll();});
+}
+function renderCatalog(){
+  const q=searchQ.trim().toLowerCase();
+  const list=COURSES.filter(c=>(filterCat==="all"||c.cat===filterCat)&&(filterLevel==="all"||c.level===filterLevel)&&
+    (!q||(c.title.en+" "+c.title.ar+" "+c.desc.en+" "+c.desc.ar).toLowerCase().includes(q)));
+  $("#catCount").textContent=t().coursesShown(list.length);
+  $("#courseGrid").innerHTML=list.length?list.map(c=>{
+    const p=courseProgress(c),cat=CATS[c.cat];
+    return '<article class="card course'+(c.id===state.courseId?" selected":"")+'" style="--c:'+cat.c+';--cs:'+cat.cs+'">'
+      +'<div class="icon" aria-hidden="true">'+c.icon+'</div><h3>'+esc(L(c.title))+'</h3><p class="desc">'+esc(L(c.desc))+'</p>'
+      +'<div class="meta"><span class="pill cat">'+cat.icon+" "+esc(L(cat))+'</span><span class="pill">'+t()[c.level]+'</span>'
+      +'<span class="pill">'+c.lessons.length+" "+t().lessons+'</span><span class="pill">'+c.hours+" "+t().hours+'</span></div>'
+      +'<div class="prog-row"><span>'+state.done[c.id].size+"/"+c.lessons.length+" "+t().lessons+'</span><span>'+p+'%</span></div>'
+      +'<div class="bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></div>'
+      +'<button type="button" class="open-btn" data-open="'+c.id+'">'+(p>0?t().continueCourse:t().openCourse)+'</button></article>';
+  }).join(""):'<div class="card empty" style="grid-column:1/-1">'+t().noResults+'</div>';
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{selectCourse(b.dataset.open,true);});
+}
+function selectCourse(id,scroll){
+  state.courseId=id;const c=courseById(id);const cur=currentLesson(c);
+  state.lessonId=(cur||c.lessons[c.lessons.length-1]).id;
+  renderAll();
+  if(scroll)$("#wsH").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderPath(){
+  const c=courseById(state.courseId);
+  let html='<h3>'+t().path+'</h3><p class="hint">'+esc(L(c.title))+" · "+t().pathHint+'</p>';
+  c.modules.forEach((m,mi)=>{
+    html+='<div class="module"><h4>'+t().module+" "+(mi+1)+" — "+esc(L(m[0]))+'</h4>';
+    c.lessons.filter(x=>x.module===mi).forEach(ls=>{
+      const st=lessonState(c,ls);
+      const icon=st==="done"?"✓":st==="locked"?"🔒":"▶";
+      html+='<button type="button" class="lesson '+st+(ls.id===state.lessonId?" active":"")+'" data-lesson="'+ls.id+'" '+(st==="locked"?'aria-disabled="true"':'')+'>'
+        +'<span class="dot">'+icon+'</span><span class="lt">'+esc(L(ls.title))+'</span>'
+        +'<span class="lm">'+ls.mins+" "+t().min+'</span><span class="state-tag st-'+st+'">'+t()[st==="done"?"done":st]+'</span></button>';
+    });
+    html+='</div>';
+  });
+  $("#pathPanel").innerHTML=html;
+  document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{
+    const ls=c.lessons.find(x=>x.id===b.dataset.lesson);
+    if(lessonState(c,ls)==="locked"){const f=$("#lessonFeedback");if(f){f.textContent=t().lockedMsg;f.className="feedback";}return;}
+    state.lessonId=ls.id;renderAll();
+  });
+}
+function renderPlayer(){
+  const c=courseById(state.courseId);
+  const ls=c.lessons.find(x=>x.id===state.lessonId)||currentLesson(c)||c.lessons[0];
+  state.lessonId=ls.id;
+  const st=lessonState(c,ls),mod=c.modules[ls.module][0];
+  const quiz=QUIZ[c.cat],qs=state.quiz[c.id]||{picks:{},checked:false};
+  let html='<div class="crumb">'+esc(L(c.title))+" · "+t().module+" "+(ls.module+1)+" — "+esc(L(mod))+'</div>'
+    +'<h3>'+esc(L(ls.title))+'</h3><div class="lmeta">⏱ '+ls.mins+" "+t().min+" · "+t()[c.level]+" · "+esc(L(CATS[c.cat]))+'</div>'
+    +'<div class="screen"><div class="play" aria-hidden="true">▶</div><p>'+t().demoLesson+'</p></div>'
+    +'<div class="lesson-body">'+LESSON_BODY[lang].map(p=>"<p>"+esc(p)+"</p>").join("")
+    +'<p class="key">💡 '+t().keyIdea+": "+esc(L(ls.title))+"</p></div>"
+    +'<div class="row"><button type="button" class="btn" id="completeBtn" '+(st==="done"?"disabled":"")+'>'+(st==="done"?t().completedBtn:t().markComplete)+'</button>'
+    +'<span class="feedback" id="lessonFeedback" role="status"></span></div>'
+    +'<div class="quiz"><h3>📝 '+t().quiz+'</h3><p class="hint">'+t().quizHint+'</p>';
+  quiz.forEach((q,qi)=>{
+    html+='<div class="q"><p>'+(qi+1)+". "+esc(L(q.q))+'</p><div class="opts">';
+    q.opts.forEach((o,oi)=>{
+      let cls="opt";
+      if(qs.checked&&oi===q.a)cls+=" right";
+      else if(qs.checked&&qs.picks[qi]===oi&&oi!==q.a)cls+=" wrong";
+      else if(qs.picks[qi]===oi)cls+=" picked";
+      html+='<button type="button" class="'+cls+'" data-q="'+qi+'" data-o="'+oi+'">'+esc(L(o))+'</button>';
+    });
+    html+='</div></div>';
+  });
+  html+='<div class="row"><button type="button" class="btn" id="checkQuiz">'+t().checkAnswers+'</button><span class="score" id="quizScore" role="status">';
+  if(qs.checked){
+    const score=quiz.filter((q,qi)=>qs.picks[qi]===q.a).length;
+    html+=t().score(score,quiz.length)+" — "+(score===quiz.length?t().quizPerfect:t().quizGood);
+  }
+  html+='</span></div></div>';
+  $("#playerPanel").innerHTML=html;
+  const cb=$("#completeBtn");
+  if(cb&&st!=="done")cb.onclick=()=>{
+    state.done[c.id].add(ls.id);
+    const nxt=currentLesson(c);
+    renderAll();
+    const f=$("#lessonFeedback");if(f){f.textContent=t().lessonDoneMsg;f.className="feedback ok";}
+    if(nxt){const nb=document.createElement("button");nb.type="button";nb.className="btn ghost";nb.textContent=t().nextLesson;
+      nb.onclick=()=>{state.lessonId=nxt.id;renderAll();};cb.after(nb);}
+  };
+  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
+    const s=state.quiz[c.id]||(state.quiz[c.id]={picks:{},checked:false});
+    s.picks[b.dataset.q]=Number(b.dataset.o);s.checked=false;renderPlayer();
+  });
+  $("#checkQuiz").onclick=()=>{
+    const s=state.quiz[c.id]||(state.quiz[c.id]={picks:{},checked:false});
+    s.checked=true;
+    const score=quiz.filter((q,qi)=>s.picks[qi]===q.a).length;
+    const pct=Math.round(score/quiz.length*100);
+    state.quizBest[c.id]=Math.max(state.quizBest[c.id]||0,pct);
+    renderAll();
+  };
+}
+function renderProgress(){
+  const total=COURSES.reduce((a,c)=>a+c.lessons.length,0);
+  const done=COURSES.reduce((a,c)=>a+state.done[c.id].size,0);
+  const pct=Math.round(done/total*100),c=courseById(state.courseId),cp=courseProgress(c);
+  const R=38,C=2*Math.PI*R;
+  $("#progressPanel").innerHTML='<h3>'+t().yourProgress+'</h3><p class="hint">'+t().overall+'</p>'
+    +'<div class="ring-wrap"><svg class="ring" viewBox="0 0 92 92" role="img" aria-label="'+pct+'%">'
+    +'<circle cx="46" cy="46" r="'+R+'" fill="none" stroke="var(--surface2)" stroke-width="11"/>'
+    +'<circle cx="46" cy="46" r="'+R+'" fill="none" stroke="var(--teal)" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(C*pct/100)+" "+C+'" transform="rotate(-90 46 46)"/>'
+    +'<text x="46" y="52" text-anchor="middle" font-size="19">'+pct+'%</text></svg>'
+    +'<div><b>'+esc(L(c.title))+'</b><div class="hint" style="margin:2px 0 8px">'+t().currentCourse+" · "+cp+'%</div>'
+    +'<div class="bar" style="min-width:130px"><i style="width:'+cp+'%"></i></div></div></div>'
+    +'<div class="stat-grid"><div class="stat"><b>'+done+"</b><span>"+t().lessonsDone+'</span></div>'
+    +'<div class="stat"><b>'+(total-done)+"</b><span>"+t().lessonsLeft+'</span></div>'
+    +'<div class="stat"><b>'+(state.quizBest[c.id]!=null?state.quizBest[c.id]+"%":"—")+"</b><span>"+t().quizBest+'</span></div>'
+    +'<div class="stat"><b>'+ASSIGNMENTS.filter(a=>state.assignDone[a.id]).length+"/"+ASSIGNMENTS.length+"</b><span>"+t().assignments+'</span></div></div>';
+}
+function dueLabel(a){
+  if(state.assignDone[a.id])return[t().submitted,"done"];
+  if(a.dueDays<0)return[t().overdue,"over"];
+  if(a.dueDays<=2)return[t().dueSoon,"soon"];
+  return[t().onTrack,"ok"];
+}
+function renderAssignments(){
+  const fmt=new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short"});
+  $("#assignPanel").innerHTML='<h3>'+t().assignments+'</h3><p class="hint">'+t().assignHint+'</p>'
+    +ASSIGNMENTS.map(a=>{
+      const d=new Date();d.setDate(d.getDate()+a.dueDays);
+      const[lab,cls]=dueLabel(a),done=!!state.assignDone[a.id];
+      return '<div class="assign"><h4>'+esc(L(a.title))+'</h4><p>'+esc(L(courseById(a.course).title))+" · "+t().due+": "+fmt.format(d)+'</p>'
+        +'<div class="row"><span class="due '+cls+'">'+lab+'</span>'
+        +'<button type="button" class="small-btn" data-assign="'+a.id+'" '+(done?"disabled":"")+'>'+(done?t().submitted:t().submit)+'</button></div></div>';
+    }).join("");
+  document.querySelectorAll("[data-assign]").forEach(b=>b.onclick=()=>{state.assignDone[b.dataset.assign]=true;renderAll();});
+}
+function renderTeacher(){
+  const status=s=>s.progress>=60?["onTrackS","on"]:s.progress>=35?["watch","watch"]:["atRisk","risk"];
+  $("#studentsPanel").innerHTML='<table><thead><tr><th>'+t().student+'</th><th>'+t().courseCol+'</th><th>'+t().progressCol+'</th><th>'+t().quizAvg+'</th><th>'+t().streak+'</th><th>'+t().status+'</th></tr></thead><tbody>'
+    +STUDENTS.map(s=>{
+      const[lab,cls]=status(s);
+      return '<tr><td><span class="avatar" style="background:'+s.color+'">'+esc(L(s.name).charAt(0))+'</span><b>'+esc(L(s.name))+'</b></td>'
+        +'<td>'+esc(L(courseById(s.course).title))+'</td>'
+        +'<td><div class="mini-bar"><i style="width:'+s.progress+'%"></i></div>'+s.progress+'%</td>'
+        +'<td>'+s.quiz+'%</td><td>🔥 '+s.streak+'</td><td><span class="risk '+cls+'">'+t()[lab]+'</span></td></tr>';
+    }).join("")+'</tbody></table>';
+  const avgP=Math.round(STUDENTS.reduce((a,s)=>a+s.progress,0)/STUDENTS.length);
+  const avgQ=Math.round(STUDENTS.reduce((a,s)=>a+s.quiz,0)/STUDENTS.length);
+  const active=STUDENTS.filter(s=>s.streak>=3).length;
+  const support=STUDENTS.filter(s=>s.progress<35).length;
+  $("#kpiPanel").innerHTML=
+    '<div class="card stat"><b>'+avgP+'%</b><span>'+t().avgProgress+'</span></div>'
+    +'<div class="card stat"><b>'+avgQ+'%</b><span>'+t().avgQuiz+'</span></div>'
+    +'<div class="card stat"><b>'+active+" / "+STUDENTS.length+'</b><span>'+t().activeStudents+'</span></div>'
+    +'<div class="card stat"><b>'+support+'</b><span>'+t().needSupport+'</span></div>';
+}
+function renderCase(){
+  $("#caseGrid").innerHTML=
+    '<div class="card"><h3>🧩 '+t().problem+'</h3><p>'+esc(L(CASE.problem))+'</p></div>'
+    +'<div class="card"><h3>🔁 '+t().solution+'</h3><p>'+esc(L(CASE.solution))+'</p></div>'
+    +'<div class="card"><h3>🚧 '+t().limits+'</h3><ul>'+CASE.limits[lang].map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul></div>';
+}
+function renderAll(){applyStatic();renderCatalog();renderPath();renderPlayer();renderProgress();renderAssignments();renderTeacher();renderCase();}
+
+/* ---------- Controls ---------- */
+$("#search").addEventListener("input",e=>{searchQ=e.target.value;renderCatalog();});
+$("#levelSel").addEventListener("change",e=>{filterLevel=e.target.value;renderAll();});
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem('learnloop-lang',lang);}catch(e){}renderAll();};
+$("#themeBtn").onclick=()=>{
+  const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{localStorage.setItem('learnloop-theme',next);}catch(e){}
+  applyStatic();
+};
+selectCourse("js",false);
+</script>
+</body>
+</html>
