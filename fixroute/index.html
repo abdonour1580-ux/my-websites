@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FixRoute — Field Service Dispatch &amp; Work Orders · Portfolio Demo</title>
+<meta name="description" content="FixRoute portfolio demo: field-service dispatch board with an abstract zone map, work-order queue, technician assignment with load and time-conflict checks, parts and cost estimates. Sample data only.">
+<script>
+/* Theme + language before first paint: saved choice wins, otherwise the OS preference. */
+(function(){try{var t=localStorage.getItem('fixroute-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('fixroute-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eceff2; --surface:#ffffff; --surface-2:#f4f6f8; --surface-3:#e3e9ee;
+  --ink:#16202b; --muted:#44566a; --faint:#5d7186;
+  --line:#d3dce4; --line-strong:#aebfcc;
+  --primary:#b45309; --primary-ink:#ffffff; --primary-soft:#fdf0dd;
+  --steel:#1f3a52; --steel-2:#2a4d6d; --steel-ink:#eef4fa; --steel-muted:#b9cbdd;
+  --ok:#0b6e4f; --ok-soft:#dff2e9;
+  --warn:#8a5a00; --warn-soft:#fbeecd;
+  --bad:#b42318; --bad-soft:#fdecea;
+  --info:#175cd3; --info-soft:#e4edfd;
+  --violet:#6941c6; --violet-soft:#efe9fd;
+  --shadow:0 12px 32px rgba(22,42,64,.12); --shadow-sm:0 3px 12px rgba(22,42,64,.09);
+  --radius:10px; --radius-sm:7px;
+  --map-bg:#e8eef2; --map-road:#ffffff; --map-road-line:#c3d0dc;
+  --zone-north:#dbe7f5; --zone-west:#e2efdd; --zone-central:#fbeecd; --zone-east:#f3e2ee; --zone-south:#ddefec;
+  --zone-label:#3c546e;
+}
+html[data-theme="dark"]{
+  --bg:#0e141b; --surface:#18222d; --surface-2:#1e2a38; --surface-3:#27374a;
+  --ink:#e9eff6; --muted:#b3c2d4; --faint:#93a7bd;
+  --line:#2b3b4e; --line-strong:#41576f;
+  --primary:#f0a13c; --primary-ink:#2a1a02; --primary-soft:#3d2c10;
+  --steel:#0a1017; --steel-2:#16222f; --steel-ink:#eef4fa; --steel-muted:#9db4ca;
+  --ok:#4cc79a; --ok-soft:#10352a;
+  --warn:#f5c04e; --warn-soft:#3d3010;
+  --bad:#ff8a7a; --bad-soft:#421d18;
+  --info:#84b3ff; --info-soft:#172e52;
+  --violet:#b79cff; --violet-soft:#2c2150;
+  --shadow:0 12px 32px rgba(0,0,0,.45); --shadow-sm:0 3px 12px rgba(0,0,0,.35);
+  --map-bg:#121c26; --map-road:#223447; --map-road-line:#314a63;
+  --zone-north:#1d3350; --zone-west:#1e3626; --zone-central:#3d3010; --zone-east:#37203a; --zone-south:#173a38;
+  --zone-label:#a9c0d8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic",Tahoma,sans-serif;
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:4px}
+svg{display:block}
+.muted{color:var(--muted)} .small{font-size:.86rem} .tiny{font-size:.78rem}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.wrap{max-width:1440px;margin:0 auto;padding:0 22px 64px}
+section{scroll-margin-top:78px;margin-top:30px;min-width:0}
+
+/* ---------- Top bar ---------- */
+.topbar{background:var(--steel);color:var(--steel-ink);position:sticky;top:0;z-index:50;
+  border-bottom:3px solid var(--primary)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px;min-width:0}
+.logo-mark{width:42px;height:42px;border-radius:9px;background:var(--primary);display:grid;place-items:center;flex:none}
+.logo-name{font-size:1.28rem;font-weight:800;letter-spacing:.2px;line-height:1.1}
+.logo-tag{font-size:.74rem;color:var(--steel-muted)}
+.demo-chip{border:1.5px dashed var(--primary);color:#ffd9a0;border-radius:999px;padding:3px 12px;
+  font-size:.78rem;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+html[data-theme="dark"] .demo-chip{color:var(--primary)}
+.topnav{display:flex;gap:2px;margin-inline-start:auto;flex-wrap:wrap}
+.topnav a{color:var(--steel-muted);text-decoration:none;font-size:.88rem;font-weight:600;padding:7px 10px;border-radius:6px}
+.topnav a:hover{color:var(--steel-ink);background:var(--steel-2)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.tool-btn{display:inline-flex;align-items:center;gap:7px;background:var(--steel-2);color:var(--steel-ink);
+  border:1px solid #3d5a76;border-radius:8px;padding:8px 13px;font-size:.88rem;font-weight:700}
+.tool-btn:hover{border-color:var(--primary)}
+
+/* ---------- Dispatch board ---------- */
+.board-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:24px}
+.board-head h1{font-size:1.55rem;font-weight:800}
+.board-head .sub{color:var(--muted);font-size:.92rem}
+.clock-chip{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:700;box-shadow:var(--shadow-sm)}
+.clock-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.board{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 302px;align-items:start}
+.board>*{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-head h2{font-size:1.02rem;font-weight:800}
+.panel-head .hint{font-size:.78rem;color:var(--faint)}
+.panel-head .spacer{margin-inline-start:auto}
+
+/* Map */
+.map-box{padding:10px 10px 4px}
+.map-box svg{width:100%;height:auto;border-radius:8px}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 16px 14px;font-size:.78rem;color:var(--muted)}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-dot{width:11px;height:11px;border-radius:50%;flex:none;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line-strong)}
+.lg-sq{width:11px;height:11px;border-radius:3px;flex:none;background:var(--steel);border:1.5px solid var(--primary)}
+.pin{cursor:pointer}
+.pin:focus-visible{outline:none}
+.pin:focus-visible .pin-ring{stroke:var(--primary);stroke-width:3}
+.pin.dim{opacity:.22}
+.pin .pin-ring{fill:none;stroke:transparent;stroke-width:2.5}
+.pin.selected .pin-ring{stroke:var(--primary)}
+.pin.urgent-open .pulse{fill:none;stroke:var(--bad);stroke-width:2;opacity:.75;transform-origin:center;transform-box:fill-box;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.55);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pin.urgent-open .pulse{animation:none;opacity:.5}html{scroll-behavior:auto}}
+
+/* Filters + queue */
+.filters{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:4px 12px;
+  font-size:.8rem;font-weight:700;color:var(--muted)}
+.fchip:hover{border-color:var(--primary);color:var(--ink)}
+.fchip[aria-pressed="true"]{background:var(--steel);border-color:var(--steel);color:var(--steel-ink)}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filter-grid .search{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.74rem;font-weight:700;color:var(--faint);letter-spacing:.3px;text-transform:uppercase}
+.field input,.field select,.field textarea{border:1.5px solid var(--line-strong);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-soft)}
+.queue{list-style:none;margin:0;padding:8px;max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.wo{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:11px;width:100%;text-align:start;
+  background:var(--surface-2);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px 10px 0;
+  padding-inline-start:0;align-items:stretch}
+[dir="rtl"] .wo{padding:10px 0 10px 12px}
+.wo:hover{border-color:var(--line-strong)}
+.wo.selected{border-color:var(--primary);background:var(--primary-soft)}
+.wo .stripe{border-radius:0 4px 4px 0}
+[dir="rtl"] .wo .stripe{border-radius:4px 0 0 4px}
+.wo-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+.wo-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wo-id{font-weight:800;font-size:.86rem}
+.wo-service{font-weight:700;font-size:.94rem}
+.wo-meta{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 10px}
+.wo-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;justify-content:center}
+[dir="rtl"] .wo-side{align-items:flex-start}
+.wo-cost{font-weight:800;font-size:.92rem}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:.92rem}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:800;white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.st-unassigned{background:var(--bad-soft);color:var(--bad)}
+.st-assigned{background:var(--info-soft);color:var(--info)}
+.st-enroute{background:var(--violet-soft);color:var(--violet)}
+.st-inprogress{background:var(--warn-soft);color:var(--warn)}
+.st-completed{background:var(--ok-soft);color:var(--ok)}
+.pr-urgent{background:var(--bad);color:#fff}
+.pr-high{background:var(--warn-soft);color:var(--warn)}
+.pr-normal{background:var(--surface-3);color:var(--muted)}
+.pr-low{background:var(--surface-3);color:var(--faint)}
+.zone-tag{background:var(--surface-3);color:var(--muted);border-radius:5px;padding:1px 7px;font-size:.74rem;font-weight:700}
+
+/* Technicians */
+.tech-list{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tech{border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;background:var(--surface-2)}
+.tech.off{opacity:.62}
+.tech-top{display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:9px;background:var(--steel);color:#ffd9a0;font-weight:800;
+  display:grid;place-items:center;font-size:.85rem;flex:none;border:2px solid var(--primary)}
+.tech-name{font-weight:800;font-size:.94rem;line-height:1.25}
+.tech-sub{font-size:.76rem;color:var(--muted)}
+.tech-status{margin-inline-start:auto}
+.load-row{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:.76rem;color:var(--muted);font-weight:700}
+.load-bar{flex:1;height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.load-fill{height:100%;border-radius:99px;background:var(--ok)}
+.load-fill.near{background:var(--warn)} .load-fill.full{background:var(--bad)}
+.skill-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.skill{background:var(--surface);border:1px solid var(--line-strong);color:var(--muted);
+  border-radius:5px;padding:1px 8px;font-size:.72rem;font-weight:700}
+.tech-next{margin-top:8px;font-size:.78rem;color:var(--muted)}
+
+/* ---------- Detail ---------- */
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0}
+.detail-main{padding:18px 20px;min-width:0}
+.detail-side{padding:18px 20px;border-inline-start:1px solid var(--line);background:var(--surface-2);
+  border-radius:0 var(--radius) var(--radius) 0;min-width:0}
+[dir="rtl"] .detail-side{border-radius:var(--radius) 0 0 var(--radius)}
+.detail-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detail-title h2{font-size:1.25rem;font-weight:800}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin-top:14px}
+.kv dt{font-size:.72rem;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.4px}
+.kv dd{margin:1px 0 0;font-weight:700;font-size:.94rem}
+.stepper{display:flex;align-items:flex-start;margin:20px 0 4px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-align:center}
+.step::before{content:"";position:absolute;top:13px;inset-inline-start:-50%;width:100%;height:3px;background:var(--line-strong);z-index:0}
+.step:first-child::before{display:none}
+.step.done::before,.step.current::before{background:var(--primary)}
+.step .ball{width:27px;height:27px;border-radius:50%;background:var(--surface-3);color:var(--faint);
+  display:grid;place-items:center;font-weight:800;font-size:.8rem;position:relative;z-index:1;border:2px solid var(--line-strong)}
+.step.done .ball{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.step.current .ball{background:var(--surface);border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.step .step-label{font-size:.72rem;font-weight:700;color:var(--faint);line-height:1.3}
+.step.current .step-label,.step.done .step-label{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:10px 18px;font-weight:800;
+  font-size:.92rem;border:1.5px solid transparent}
+.btn-primary{background:var(--primary);color:var(--primary-ink)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--primary)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.assign-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end;margin-top:6px}
+.msg{border-radius:8px;padding:10px 13px;font-size:.88rem;font-weight:600;margin-top:12px;display:flex;gap:9px;align-items:flex-start}
+.msg-error{background:var(--bad-soft);color:var(--bad)}
+.msg-warn{background:var(--warn-soft);color:var(--warn)}
+.msg-ok{background:var(--ok-soft);color:var(--ok)}
+.side-h{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);margin:0 0 10px}
+.parts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.part-name{font-weight:700;font-size:.9rem}
+.part-unit{font-size:.76rem;color:var(--muted)}
+.qty{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.qty button{width:30px;height:32px;border:0;background:var(--surface-2);font-weight:800;font-size:1rem;line-height:1}
+.qty button:hover{background:var(--primary-soft)}
+.qty .n{min-width:30px;text-align:center;font-weight:800}
+.part-total{font-weight:800;min-width:64px;text-align:end}
+.add-part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:10px;align-items:end}
+.cost-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.92rem}
+.cost-table td{padding:7px 0;border-bottom:1px dashed var(--line-strong)}
+.cost-table td:last-child{text-align:end;font-weight:700}
+.cost-table tr.grand td{border-bottom:0;border-top:2px solid var(--ink);font-size:1.05rem;font-weight:800;padding-top:10px}
+.closeout{margin-top:18px;border:1.5px dashed var(--primary);border-radius:var(--radius);padding:16px;background:var(--primary-soft)}
+.stars{display:flex;gap:4px}
+.star{background:none;border:0;padding:3px;color:var(--line-strong)}
+.star.on{color:var(--primary)}
+.done-note{background:var(--ok-soft);border-radius:8px;padding:12px 14px;margin-top:16px;font-size:.92rem}
+
+/* ---------- Schedule ---------- */
+.sched{padding:16px 18px;overflow-x:auto}
+.sched-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.sched-row:last-child{border-bottom:0}
+.sched-name{font-weight:800;font-size:.88rem;line-height:1.3}
+.sched-name .muted{font-weight:600;font-size:.76rem;display:block}
+.track{position:relative;height:38px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;min-width:520px}
+.track .hour{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.block{position:absolute;top:4px;bottom:4px;border-radius:6px;border:1.5px solid;padding:2px 8px;
+  font-size:.72rem;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:start}
+.block:hover{filter:brightness(1.05)}
+.now-line{position:absolute;top:-4px;bottom:-4px;width:2.5px;background:var(--bad);z-index:3;border-radius:2px}
+.now-line::after{content:attr(data-label);position:absolute;top:-19px;inset-inline-start:50%;transform:translateX(-50%);
+  font-size:.68rem;font-weight:800;color:var(--bad);white-space:nowrap}
+[dir="rtl"] .now-line::after{transform:translateX(50%)}
+.sched-scale{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;margin-bottom:2px}
+.scale-track{position:relative;height:18px;min-width:520px}
+.scale-track span{position:absolute;transform:translateX(-50%);font-size:.7rem;color:var(--faint);font-weight:700}
+[dir="rtl"] .scale-track span{transform:translateX(50%)}
+.sched-inner{min-width:700px}
+
+/* ---------- Metrics / forms / case ---------- */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm)}
+.metric .m-label{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--faint)}
+.metric .m-value{font-size:1.85rem;font-weight:800;line-height:1.15;margin-top:3px}
+.metric .m-note{font-size:.8rem;color:var(--muted);margin-top:3px}
+.status-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+.status-bar div{min-width:0}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.two-col>*{min-width:0}
+.form-panel{padding:18px 20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-grid .full{grid-column:1/-1}
+.case{padding:22px}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:14px}
+.case h3{font-size:.95rem;font-weight:800;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.case ul{margin:0;padding-inline-start:19px;color:var(--muted);font-size:.92rem;display:flex;flex-direction:column;gap:6px}
+.case .lead{color:var(--muted);max-width:78ch}
+footer{margin-top:38px;border-top:1px solid var(--line);padding-top:18px;color:var(--faint);font-size:.85rem;
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(-50%,16px);z-index:80;
+  background:var(--steel);color:var(--steel-ink);border:1.5px solid var(--primary);border-radius:10px;
+  padding:12px 20px;font-weight:700;font-size:.92rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;max-width:min(92vw,560px);text-align:center}
+[dir="rtl"] .toast{transform:translate(50%,16px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[dir="rtl"] .toast.show{transform:translate(50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .board{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .board .techs-panel{grid-column:1/-1}
+  .tech-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
+@media (max-width:860px){
+  .wrap{padding:0 14px 48px}
+  .board{grid-template-columns:minmax(0,1fr)}
+  .detail-grid{grid-template-columns:minmax(0,1fr)}
+  .detail-side{border-inline-start:0;border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius)}
+  .two-col{grid-template-columns:minmax(0,1fr)}
+  .queue{max-height:none}
+  .topnav{display:none}
+  .clock-chip{margin-inline-start:0}
+  .sched-row,.sched-scale{grid-template-columns:104px minmax(0,1fr)}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .filter-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 21s-6.5-5.1-6.5-10A6.5 6.5 0 0 1 12 4.5 6.5 6.5 0 0 1 18.5 11c0 4.9-6.5 10-6.5 10Z" fill="#fff"/><circle cx="12" cy="11" r="3.1" fill="#b45309"/><path d="M10.6 12.4 13.4 9.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <span>
+        <span class="logo-name">FixRoute</span><br>
+        <span class="logo-tag" data-i18n="tagline">Field Service Dispatch &amp; Work Orders</span>
+      </span>
+    </div>
+    <span class="demo-chip" data-i18n="demoChip">Portfolio Demo · Sample Data</span>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#dispatch" data-i18n="navDispatch">Dispatch board</a>
+      <a href="#schedule" data-i18n="navSchedule">Day schedule</a>
+      <a href="#metrics" data-i18n="navMetrics">Day metrics</a>
+      <a href="#new-order" data-i18n="navNew">New work order</a>
+      <a href="#case" data-i18n="navCase">Case study</a>
+    </nav>
+    <div class="top-actions">
+      <button class="tool-btn" id="langBtn" type="button" aria-label="Switch language">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+        <span id="langBtnLabel">العربية</span>
+      </button>
+      <button class="tool-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">
+        <span id="themeIcon"></span><span id="themeBtnLabel">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ DISPATCH BOARD ============ -->
+  <div class="board-head" id="dispatch">
+    <div>
+      <h1 data-i18n="boardTitle">Today's dispatch board</h1>
+      <p class="sub" data-i18n="boardSub">Assign jobs, watch the zones, and move every work order from unassigned to completed. All data on this page is invented sample data.</p>
+    </div>
+    <span class="clock-chip"><span class="clock-dot" aria-hidden="true"></span><span data-i18n="demoClock">Demo clock</span>&nbsp;<span class="mono" id="clockTime">11:20</span></span>
+  </div>
+
+  <div class="board">
+    <!-- Map -->
+    <section class="panel" aria-labelledby="mapTitle" style="margin-top:0">
+      <div class="panel-head">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>
+        <h2 id="mapTitle" data-i18n="mapTitle">Service zones</h2>
+        <span class="hint" data-i18n="mapHint">Abstract demo map — not real GPS</span>
+        <span class="spacer"></span>
+        <span class="hint mono" id="mapCount"></span>
+      </div>
+      <div class="map-box" dir="ltr">
+        <svg id="zoneMap" viewBox="0 0 640 440" role="group" aria-label="Abstract service zone map with work order pins"></svg>
+      </div>
+      <div class="map-legend" id="mapLegend"></div>
+    </section>
+
+    <!-- Queue -->
+    <section class="panel" aria-labelledby="queueTitle" style="margin-top:0">
+      <div class="panel-head">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        <h2 id="queueTitle" data-i18n="queueTitle">Work order queue</h2>
+        <span class="spacer"></span>
+        <span class="hint mono" id="queueCount"></span>
+      </div>
+      <div class="filters">
+        <div class="chip-row" id="statusChips" role="group" aria-label="Filter by status"></div>
+        <div class="filter-grid">
+          <div class="field search">
+            <label for="fSearch" data-i18n="fSearch">Search</label>
+            <input id="fSearch" type="search" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="fPriority" data-i18n="fPriority">Priority</label>
+            <select id="fPriority"></select>
+          </div>
+          <div class="field">
+            <label for="fZone" data-i18n="fZone">Zone</label>
+            <select id="fZone"></select>
+          </div>
+        </div>
+      </div>
+      <ul class="queue" id="queueList"></ul>
+    </section>
+
+    <!-- Technicians -->
+    <section class="panel techs-panel" aria-labelledby="techTitle" style="margin-top:0">
+      <div class="panel-head">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>
+        <h2 id="techTitle" data-i18n="techTitle">Technicians</h2>
+        <span class="spacer"></span>
+        <span class="hint mono" id="techCount"></span>
+      </div>
+      <ul class="tech-list" id="techList"></ul>
+    </section>
+  </div>
+
+  <!-- ============ DETAIL ============ -->
+  <section class="panel" id="detailPanel" aria-labelledby="detailHeading">
+    <div class="detail-grid" id="detailGrid"></div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section class="panel" id="schedule" aria-labelledby="schedTitle">
+    <div class="panel-head">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <h2 id="schedTitle" data-i18n="schedTitle">Technician day schedule</h2>
+      <span class="hint" data-i18n="schedHint">08:00–18:00 · click a block to open the work order</span>
+    </div>
+    <div class="sched"><div class="sched-inner" id="schedInner"></div></div>
+  </section>
+
+  <!-- ============ METRICS (computed, after the board) ============ -->
+  <section id="metrics" aria-labelledby="metricsTitle">
+    <div class="board-head" style="margin-top:0">
+      <div>
+        <h2 id="metricsTitle" style="font-size:1.3rem;font-weight:800" data-i18n="metricsTitle">Day metrics</h2>
+        <p class="sub" data-i18n="metricsSub">Every number below is calculated live from the work orders above — change a job and the metrics move.</p>
+      </div>
+    </div>
+    <div class="metrics" id="metricsGrid" style="margin-top:14px"></div>
+    <div class="panel" style="margin-top:14px;padding:16px 18px">
+      <p class="side-h" data-i18n="statusMix">Jobs by status</p>
+      <div class="status-bar" id="statusBar" aria-hidden="true"></div>
+      <div class="map-legend" id="statusBarLegend" style="padding:10px 0 0"></div>
+    </div>
+  </section>
+
+  <!-- ============ NEW ORDER ============ -->
+  <section id="new-order" aria-labelledby="newTitle">
+    <div class="two-col">
+      <div class="panel form-panel">
+        <h2 id="newTitle" style="font-size:1.2rem;font-weight:800" data-i18n="newTitle">Create a work order</h2>
+        <p class="small muted" style="margin:6px 0 16px" data-i18n="newSub">New jobs land in the queue as “Unassigned” and appear on the zone map straight away.</p>
+        <form id="newForm" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="nCustomer" data-i18n="nCustomer">Customer (sample name)</label>
+              <input id="nCustomer" type="text" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="nService" data-i18n="nService">Service type</label>
+              <select id="nService"></select>
+            </div>
+            <div class="field">
+              <label for="nPriority" data-i18n="fPriority">Priority</label>
+              <select id="nPriority"></select>
+            </div>
+            <div class="field">
+              <label for="nZone" data-i18n="fZone">Zone</label>
+              <select id="nZone"></select>
+            </div>
+            <div class="field">
+              <label for="nStart" data-i18n="nStart">Window start</label>
+              <input id="nStart" type="time" value="14:00" min="08:00" max="17:30">
+            </div>
+            <div class="field">
+              <label for="nDuration" data-i18n="nDuration">Estimated duration</label>
+              <select id="nDuration"></select>
+            </div>
+            <div class="field full">
+              <label for="nDesc" data-i18n="nDesc">Job description (optional)</label>
+              <textarea id="nDesc" rows="2"></textarea>
+            </div>
+          </div>
+          <div id="newMsg"></div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i18n="nSubmit">Add to queue</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="panel form-panel">
+        <h2 style="font-size:1.2rem;font-weight:800" data-i18n="rulesTitle">Dispatch rules in this demo</h2>
+        <div class="case" style="padding:0;margin-top:12px">
+          <ul id="rulesList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CASE STUDY ============ -->
+  <section class="panel case" id="case" aria-labelledby="caseTitle">
+    <span class="badge pr-high" data-i18n="demoChip">Portfolio Demo · Sample Data</span>
+    <h2 id="caseTitle" style="font-size:1.35rem;font-weight:800;margin-top:10px" data-i18n="caseTitle">Case study — what this demo proves, and what it does not</h2>
+    <p class="lead" style="margin-top:8px" data-i18n="caseLead">FixRoute is a self-built portfolio piece for a field-service business: a dispatcher sees zones, the job queue and technician load on one board, assigns work with safety checks, and closes jobs with parts, cost and a customer rating. It is not a client project and none of the customers, technicians or numbers are real.</p>
+    <div class="case-grid">
+      <div>
+        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="caseBuilt">Built and working here</span></h3>
+        <ul id="caseBuiltList"></ul>
+      </div>
+      <div>
+        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span data-i18n="caseLimits">Production boundaries</span></h3>
+        <ul id="caseLimitsList"></ul>
+      </div>
+      <div>
+        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg><span data-i18n="caseTech">How it is made</span></h3>
+        <ul id="caseTechList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="footLeft">FixRoute — portfolio demo. Sample data only; no real customers, technicians, GPS or payments.</span>
+    <span class="mono">FixRoute · EN / عربي · Light / Dark</span>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ================= i18n ================= */
+const I18N = {
+en:{
+  tagline:"Field Service Dispatch & Work Orders", demoChip:"Portfolio Demo · Sample Data",
+  navDispatch:"Dispatch board", navSchedule:"Day schedule", navMetrics:"Day metrics", navNew:"New work order", navCase:"Case study",
+  boardTitle:"Today's dispatch board",
+  boardSub:"Assign jobs, watch the zones, and move every work order from unassigned to completed. All data on this page is invented sample data.",
+  demoClock:"Demo clock", mapTitle:"Service zones", mapHint:"Abstract demo map — not real GPS",
+  queueTitle:"Work order queue", techTitle:"Technicians",
+  fSearch:"Search", fPriority:"Priority", fZone:"Zone",
+  searchPh:"Customer, service or WO number…", allPriorities:"All priorities", allZones:"All zones",
+  showing:(a,b)=>`Showing ${a} of ${b}`, pinsShown:(a,b)=>`${a}/${b} jobs`, techsOn:(a,b)=>`${a}/${b} on duty`,
+  all:"All",
+  status:{unassigned:"Unassigned",assigned:"Assigned",enroute:"En route",inprogress:"In progress",completed:"Completed"},
+  priority:{urgent:"Urgent",high:"High",normal:"Normal",low:"Low"},
+  zone:{north:"North",west:"West",central:"Central",east:"East",south:"South"},
+  service:{hvac:"HVAC repair",plumbing:"Plumbing leak",electrical:"Electrical fault",appliance:"Appliance install",maintenance:"Preventive maintenance",waterheater:"Water heater service"},
+  techState:{available:"Available",busy:"On a job",off:"Off duty"},
+  load:"Active load", jobs:(n)=>n===1?"1 job":`${n} jobs`, nextJob:"Next", noNext:"No more jobs today", offToday:"Off duty today",
+  emptyQueue:"No work orders match these filters.",
+  legendTech:"Technician", legendUrgent:"Urgent, not started",
+  customer:"Customer", window:"Time window", estDuration:"Estimated duration", assignedTo:"Assigned to",
+  nobody:"Nobody yet", description:"Job description",
+  assignTitle:"Assign / reassign", assignBtn:"Assign", unassignBtn:"Unassign",
+  chooseTech:"Choose a technician", noSkillMark:(svc)=>`★ = no “${svc}” skill listed`,
+  advance:{assigned:"Start travel (en route)",enroute:"Arrive & start work",inprogress:"Close out this job"},
+  hintAssignFirst:"Assign a technician to start this job.",
+  hintCloseBelow:"Use the close-out form below to finish this job.",
+  partsTitle:"Parts", addPart:"Add part", noParts:"No parts on this job yet.",
+  perUnit:(p)=>`${p} each`, labor:"Labour", partsTotal:"Parts total", grandTotal:"Estimated total",
+  labourNote:(h,r)=>`${h} h × ${r}/h`,
+  closeTitle:"Close out job", closeNote:"Completion note", closeNotePh:"What was done? (sample note)",
+  rating:"Customer rating (sample)", completeBtn:"Mark completed",
+  doneTitle:"Job completed", doneRating:(r)=>`Customer rating ${r}/5 (sample)`, noNote:"No completion note recorded.",
+  schedTitle:"Technician day schedule", schedHint:"08:00–18:00 · click a block to open the work order", now:"Now",
+  metricsTitle:"Day metrics",
+  metricsSub:"Every number below is calculated live from the work orders above — change a job and the metrics move.",
+  mTotal:"Jobs today", mCompleted:"Completed", mUnassigned:"Waiting for a technician",
+  mUrgent:"Urgent still open", mRevenue:"Estimated day value", mRating:"Average rating",
+  mTotalNote:(n)=>`${n} still open`, mCompletedNote:(p)=>`${p}% of today's jobs`,
+  mUnassignedNote:"Assign them from the queue", mUrgentNote:"Need a technician first",
+  mRevenueNote:"Labour + parts, all jobs", mRatingNote:(n)=>`From ${n} completed job${n===1?"":"s"}`,
+  statusMix:"Jobs by status",
+  newTitle:"Create a work order",
+  newSub:"New jobs land in the queue as “Unassigned” and appear on the zone map straight away.",
+  nCustomer:"Customer (sample name)", nService:"Service type", nStart:"Window start",
+  nDuration:"Estimated duration", nDesc:"Job description (optional)", nSubmit:"Add to queue",
+  customerPh:"e.g. Green Pharmacy (sample)", descPh:"What needs fixing?",
+  minutes:(n)=>`${n} min`, hours:(n)=>n===1?"1 hour":`${n} hours`,
+  rulesTitle:"Dispatch rules in this demo",
+  rules:[
+    "A technician can hold at most 4 active jobs — the board blocks a fifth assignment.",
+    "Overlapping time windows for the same technician are blocked, with the clashing job named.",
+    "Assigning a job outside a technician's skills shows a warning, but the dispatcher can still proceed.",
+    "Off-duty technicians cannot be assigned at all.",
+    "Status only moves forward: unassigned → assigned → en route → in progress → completed.",
+    "Every total is labour (duration × service rate) plus parts — nothing is typed in by hand."
+  ],
+  caseTitle:"Case study — what this demo proves, and what it does not",
+  caseLead:"FixRoute is a self-built portfolio piece for a field-service business: a dispatcher sees zones, the job queue and technician load on one board, assigns work with safety checks, and closes jobs with parts, cost and a customer rating. It is not a client project and none of the customers, technicians or numbers are real.",
+  caseBuilt:"Built and working here",
+  caseBuiltList:[
+    "One-screen dispatch board: abstract zone map, filterable queue and technician load side by side.",
+    "Assignment safety checks — capacity limit, time-overlap block, skill-mismatch warning, off-duty block.",
+    "Full job lifecycle with a close-out note and customer rating.",
+    "Parts editor with live labour + parts cost calculation.",
+    "Per-technician day timeline and metrics computed from the same data.",
+    "English / Arabic RTL and light / dark themes, responsive down to phone width."
+  ],
+  caseLimits:"Production boundaries",
+  caseLimitsList:[
+    "No real GPS, routing or maps provider — the zone map is an abstract drawing with sample pins.",
+    "No backend, accounts, roles or database; refreshing resets the sample day (only theme/language are remembered).",
+    "No customer notifications, payments, invoicing or inventory stock control.",
+    "A production version needs an API, authentication, audit history, and real scheduling rules per company."
+  ],
+  caseTech:"How it is made",
+  caseTechList:[
+    "One self-contained HTML file — no frameworks, no external images, fonts or requests.",
+    "Vanilla JavaScript state: every list, pin, timeline block and metric re-renders from one data model.",
+    "Inline SVG icons and map; theme and language saved in localStorage."
+  ],
+  footLeft:"FixRoute — portfolio demo. Sample data only; no real customers, technicians, GPS or payments.",
+  dark:"Dark", light:"Light",
+  msgAssigned:(wo,name)=>`${wo} assigned to ${name}.`,
+  msgReassigned:(wo,name)=>`${wo} reassigned to ${name}.`,
+  msgUnassigned:(wo)=>`${wo} is back in the unassigned queue.`,
+  msgSkillWarn:(name,svc)=>`Heads up: ${name} has no “${svc}” skill listed. Assigned anyway — dispatcher override.`,
+  errOff:(name)=>`${name} is off duty today and cannot take jobs.`,
+  errFull:(name,max)=>`${name} already holds ${max} active jobs (the demo limit). Pick another technician.`,
+  errClash:(name,wo,time)=>`Time clash: ${name} is already on ${wo} at ${time}. Pick another technician or time.`,
+  errPickTech:"Choose a technician first.",
+  errLocked:"Completed jobs are locked in this demo.",
+  msgStatus:(wo,st)=>`${wo} is now “${st}”.`,
+  msgCompleted:(wo)=>`${wo} completed. Nice work.`,
+  errRating:"Pick a customer rating (1–5 stars) to close the job.",
+  errCustomer:"Give the job a sample customer name.",
+  errStart:"Pick a window start between 08:00 and 17:30.",
+  msgCreated:(wo)=>`${wo} created and added to the queue as unassigned.`,
+  partAdded:(name)=>`${name} added to the parts list.`,
+  selectJob:"Select a work order from the queue or the map to manage it here."
+},
+ar:{
+  tagline:"إرسال فرق الصيانة الميدانية وأوامر العمل", demoChip:"عرض بورتوفوليو · بيانات تجريبية",
+  navDispatch:"لوحة الإرسال", navSchedule:"جدول اليوم", navMetrics:"مؤشرات اليوم", navNew:"أمر عمل جديد", navCase:"دراسة الحالة",
+  boardTitle:"لوحة إرسال اليوم",
+  boardSub:"عيّن المهام، تابع المناطق، وحرّك كل أمر عمل من «غير معيّن» حتى «مكتمل». كل البيانات في هذه الصفحة تجريبية ومختلقة.",
+  demoClock:"ساعة العرض التجريبي", mapTitle:"مناطق الخدمة", mapHint:"خريطة مجردة للعرض — ليست GPS حقيقيًا",
+  queueTitle:"قائمة أوامر العمل", techTitle:"الفنيون",
+  fSearch:"بحث", fPriority:"الأولوية", fZone:"المنطقة",
+  searchPh:"عميل أو خدمة أو رقم أمر…", allPriorities:"كل الأولويات", allZones:"كل المناطق",
+  showing:(a,b)=>`عرض ${a} من ${b}`, pinsShown:(a,b)=>`${a}/${b} مهمة`, techsOn:(a,b)=>`${a}/${b} في الخدمة`,
+  all:"الكل",
+  status:{unassigned:"غير معيّن",assigned:"معيّن",enroute:"في الطريق",inprogress:"قيد التنفيذ",completed:"مكتمل"},
+  priority:{urgent:"عاجلة",high:"عالية",normal:"عادية",low:"منخفضة"},
+  zone:{north:"الشمالية",west:"الغربية",central:"الوسطى",east:"الشرقية",south:"الجنوبية"},
+  service:{hvac:"إصلاح تكييف",plumbing:"تسريب سباكة",electrical:"عطل كهرباء",appliance:"تركيب جهاز",maintenance:"صيانة وقائية",waterheater:"صيانة سخان مياه"},
+  techState:{available:"متاح",busy:"في مهمة",off:"خارج الخدمة"},
+  load:"الحمل النشط", jobs:(n)=>n===1?"مهمة واحدة":`${n} مهام`, nextJob:"التالي", noNext:"لا مهام أخرى اليوم", offToday:"خارج الخدمة اليوم",
+  emptyQueue:"لا توجد أوامر عمل مطابقة لهذه الفلاتر.",
+  legendTech:"فني", legendUrgent:"عاجلة ولم تبدأ",
+  customer:"العميل", window:"النافذة الزمنية", estDuration:"المدة التقديرية", assignedTo:"معيّن إلى",
+  nobody:"لم يُعيَّن بعد", description:"وصف المهمة",
+  assignTitle:"تعيين / إعادة تعيين", assignBtn:"تعيين", unassignBtn:"إلغاء التعيين",
+  chooseTech:"اختر فنيًا", noSkillMark:(svc)=>`★ = لا توجد مهارة «${svc}» مسجلة`,
+  advance:{assigned:"بدء التحرك (في الطريق)",enroute:"الوصول وبدء العمل",inprogress:"إغلاق هذه المهمة"},
+  hintAssignFirst:"عيّن فنيًا لبدء هذه المهمة.",
+  hintCloseBelow:"استخدم نموذج الإغلاق بالأسفل لإنهاء المهمة.",
+  partsTitle:"قطع الغيار", addPart:"إضافة قطعة", noParts:"لا توجد قطع غيار في هذه المهمة بعد.",
+  perUnit:(p)=>`${p} للقطعة`, labor:"أجرة العمل", partsTotal:"إجمالي القطع", grandTotal:"الإجمالي التقديري",
+  labourNote:(h,r)=>`${h} ساعة × ${r}/ساعة`,
+  closeTitle:"إغلاق المهمة", closeNote:"ملاحظة الإتمام", closeNotePh:"ما الذي تم إنجازه؟ (ملاحظة تجريبية)",
+  rating:"تقييم العميل (تجريبي)", completeBtn:"وضع علامة مكتمل",
+  doneTitle:"اكتملت المهمة", doneRating:(r)=>`تقييم العميل ${r}/5 (تجريبي)`, noNote:"لم تُسجَّل ملاحظة إتمام.",
+  schedTitle:"الجدول اليومي للفنيين", schedHint:"08:00–18:00 · اضغط أي كتلة لفتح أمر العمل", now:"الآن",
+  metricsTitle:"مؤشرات اليوم",
+  metricsSub:"كل رقم بالأسفل محسوب مباشرة من أوامر العمل بالأعلى — غيّر أي مهمة وستتحرك المؤشرات.",
+  mTotal:"مهام اليوم", mCompleted:"المكتملة", mUnassigned:"بانتظار فني",
+  mUrgent:"عاجلة ما زالت مفتوحة", mRevenue:"القيمة التقديرية لليوم", mRating:"متوسط التقييم",
+  mTotalNote:(n)=>`${n} ما زالت مفتوحة`, mCompletedNote:(p)=>`${p}% من مهام اليوم`,
+  mUnassignedNote:"عيّنها من القائمة", mUrgentNote:"تحتاج فنيًا أولًا",
+  mRevenueNote:"أجرة + قطع، كل المهام", mRatingNote:(n)=>`من ${n} مهمة مكتملة`,
+  statusMix:"المهام حسب الحالة",
+  newTitle:"إنشاء أمر عمل",
+  newSub:"المهام الجديدة تصل إلى القائمة بحالة «غير معيّن» وتظهر على خريطة المناطق فورًا.",
+  nCustomer:"العميل (اسم تجريبي)", nService:"نوع الخدمة", nStart:"بداية النافذة الزمنية",
+  nDuration:"المدة التقديرية", nDesc:"وصف المهمة (اختياري)", nSubmit:"إضافة إلى القائمة",
+  customerPh:"مثال: صيدلية النور (تجريبي)", descPh:"ما الذي يحتاج إصلاحًا؟",
+  minutes:(n)=>`${n} دقيقة`, hours:(n)=>n===1?"ساعة واحدة":`${n} ساعات`,
+  rulesTitle:"قواعد الإرسال في هذا العرض",
+  rules:[
+    "الفني يستطيع حمل 4 مهام نشطة كحد أقصى — اللوحة تمنع تعيين مهمة خامسة.",
+    "تعارض النوافذ الزمنية لنفس الفني ممنوع، مع ذكر المهمة المتعارضة بالاسم.",
+    "تعيين مهمة خارج مهارات الفني يُظهر تحذيرًا، لكن المرسل يستطيع المتابعة.",
+    "الفنيون خارج الخدمة لا يمكن تعيينهم إطلاقًا.",
+    "الحالة تتقدم للأمام فقط: غير معيّن ← معيّن ← في الطريق ← قيد التنفيذ ← مكتمل.",
+    "كل إجمالي هو أجرة (المدة × سعر الخدمة) زائد قطع الغيار — لا شيء مكتوب يدويًا."
+  ],
+  caseTitle:"دراسة الحالة — ما يثبته هذا العرض وما لا يثبته",
+  caseLead:"FixRoute قطعة بورتوفوليو مبنية ذاتيًا لشركة صيانة ميدانية: المرسل يرى المناطق وقائمة المهام وحمل الفنيين في لوحة واحدة، يعيّن العمل بفحوص أمان، ويغلق المهام بقطع الغيار والتكلفة وتقييم العميل. ليست مشروع عميل، ولا أي من العملاء أو الفنيين أو الأرقام حقيقي.",
+  caseBuilt:"مبني ويعمل هنا",
+  caseBuiltList:[
+    "لوحة إرسال في شاشة واحدة: خريطة مناطق مجردة وقائمة قابلة للفلترة وحمل الفنيين جنبًا إلى جنب.",
+    "فحوص أمان عند التعيين — حد للحمل، منع تعارض الوقت، تحذير عدم تطابق المهارة، منع خارج الخدمة.",
+    "دورة حياة كاملة للمهمة مع ملاحظة إغلاق وتقييم عميل.",
+    "محرر قطع غيار مع حساب مباشر للأجرة + القطع.",
+    "خط زمني يومي لكل فني ومؤشرات محسوبة من نفس البيانات.",
+    "إنجليزي / عربي RTL ووضع نهاري / مظلم، ومتجاوب حتى عرض الهاتف."
+  ],
+  caseLimits:"حدود الإنتاج",
+  caseLimitsList:[
+    "لا GPS ولا توجيه ولا مزود خرائط حقيقي — خريطة المناطق رسم مجرد بعلامات تجريبية.",
+    "لا خادم ولا حسابات ولا صلاحيات ولا قاعدة بيانات؛ التحديث يعيد اليوم التجريبي (يُحفظ الثيم واللغة فقط).",
+    "لا إشعارات للعملاء ولا مدفوعات ولا فواتير ولا ضبط مخزون قطع.",
+    "نسخة الإنتاج تحتاج API وتسجيل دخول وسجل تدقيق وقواعد جدولة حقيقية لكل شركة."
+  ],
+  caseTech:"كيف بُني",
+  caseTechList:[
+    "ملف HTML واحد مكتمل ذاتيًا — بلا أطر عمل ولا صور أو خطوط أو طلبات خارجية.",
+    "حالة JavaScript خام: كل قائمة وعلامة وكتلة جدول ومؤشر يُعاد رسمه من نموذج بيانات واحد.",
+    "أيقونات وخريطة SVG داخلية؛ الثيم واللغة محفوظان في localStorage."
+  ],
+  footLeft:"FixRoute — عرض بورتوفوليو. بيانات تجريبية فقط؛ لا عملاء ولا فنيون ولا GPS ولا مدفوعات حقيقية.",
+  dark:"مظلم", light:"نهاري",
+  msgAssigned:(wo,name)=>`تم تعيين ${wo} إلى ${name}.`,
+  msgReassigned:(wo,name)=>`أُعيد تعيين ${wo} إلى ${name}.`,
+  msgUnassigned:(wo)=>`عاد ${wo} إلى قائمة غير المعيّن.`,
+  msgSkillWarn:(name,svc)=>`تنبيه: ${name} ليست لديه مهارة «${svc}» مسجلة. تم التعيين رغم ذلك — تجاوز من المرسل.`,
+  errOff:(name)=>`${name} خارج الخدمة اليوم ولا يستطيع استلام مهام.`,
+  errFull:(name,max)=>`${name} يحمل بالفعل ${max} مهام نشطة (حد العرض التجريبي). اختر فنيًا آخر.`,
+  errClash:(name,wo,time)=>`تعارض وقت: ${name} مشغول بالفعل في ${wo} الساعة ${time}. اختر فنيًا أو وقتًا آخر.`,
+  errPickTech:"اختر فنيًا أولًا.",
+  errLocked:"المهام المكتملة مقفلة في هذا العرض.",
+  msgStatus:(wo,st)=>`أصبح ${wo} الآن «${st}».`,
+  msgCompleted:(wo)=>`اكتمل ${wo}. أحسنت.`,
+  errRating:"اختر تقييم العميل (1–5 نجوم) لإغلاق المهمة.",
+  errCustomer:"أعطِ المهمة اسم عميل تجريبيًا.",
+  errStart:"اختر بداية نافذة بين 08:00 و17:30.",
+  msgCreated:(wo)=>`أُنشئ ${wo} وأُضيف إلى القائمة كغير معيّن.`,
+  partAdded:(name)=>`أُضيفت ${name} إلى قائمة القطع.`,
+  selectJob:"اختر أمر عمل من القائمة أو الخريطة لإدارته هنا."
+}};
+
+/* ================= Data (all sample) ================= */
+const NOW = 11*60+20;               // fixed demo clock 11:20
+const DAY_START = 8*60, DAY_END = 18*60;
+const MAX_ACTIVE = 4;               // dispatch rule: max active jobs per technician
+const RATES = {hvac:65, plumbing:55, electrical:60, appliance:45, maintenance:40, waterheater:58};
+const STATUSES = ["unassigned","assigned","enroute","inprogress","completed"];
+const PRIORITIES = ["urgent","high","normal","low"];
+const ZONES = ["north","west","central","east","south"];
+const SERVICES = ["hvac","plumbing","electrical","appliance","maintenance","waterheater"];
+const STATUS_COLOR = {unassigned:"var(--bad)",assigned:"var(--info)",enroute:"var(--violet)",inprogress:"var(--warn)",completed:"var(--ok)"};
+const PRIORITY_COLOR = {urgent:"var(--bad)",high:"#d97706",normal:"var(--line-strong)",low:"var(--surface-3)"};
+const ZONE_CENTER = {north:[320,74],west:[104,222],central:[320,222],east:[536,222],south:[320,368]};
+
+const techs = [
+  {id:"T1", name:{en:"Omar Haddad",ar:"عمر حداد"},   skills:["hvac","electrical"],    zone:"central", off:false, x:296,y:246},
+  {id:"T2", name:{en:"Sara Nasser",ar:"سارة ناصر"},  skills:["plumbing","waterheater"],zone:"north",  off:false, x:356,y:96},
+  {id:"T3", name:{en:"Karim Aziz",ar:"كريم عزيز"},   skills:["electrical","appliance"],zone:"east",   off:false, x:500,y:196},
+  {id:"T4", name:{en:"Lina Farouk",ar:"لينا فاروق"}, skills:["hvac","maintenance"],   zone:"west",   off:false, x:128,y:252},
+  {id:"T5", name:{en:"Youssef Adel",ar:"يوسف عادل"},skills:["plumbing","maintenance"],zone:"south",  off:false, x:352,y:344},
+  {id:"T6", name:{en:"Maya Khalil",ar:"مايا خليل"},  skills:["appliance","electrical"],zone:"central",off:true,  x:344,y:196}
+];
+
+const PART_CATALOG = [
+  {id:"p-valve",    name:{en:"Isolation valve",ar:"محبس عزل"},            price:18},
+  {id:"p-seal",     name:{en:"Seal & gasket kit",ar:"طقم جوانات وحشوات"}, price:12},
+  {id:"p-filter",   name:{en:"AC filter set",ar:"طقم فلاتر تكييف"},       price:24},
+  {id:"p-gas",      name:{en:"Refrigerant top-up",ar:"شحن فريون"},        price:55},
+  {id:"p-breaker",  name:{en:"Circuit breaker 32A",ar:"قاطع كهرباء 32 أمبير"}, price:21},
+  {id:"p-cable",    name:{en:"Cable run (5 m)",ar:"تمديد كابل (5 م)"},    price:16},
+  {id:"p-element",  name:{en:"Heater element",ar:"عنصر تسخين"},           price:38},
+  {id:"p-hose",     name:{en:"Flexible hose",ar:"خرطوم مرن"},             price:14},
+  {id:"p-sensor",   name:{en:"Thermostat sensor",ar:"حساس ترموستات"},     price:29},
+  {id:"p-bracket",  name:{en:"Mounting bracket",ar:"حامل تثبيت"},         price:11}
+];
+const part = (id,qty)=>{const c=PART_CATALOG.find(p=>p.id===id);return {id,qty,price:c.price};};
+
+let nextWo = 1055;
+const orders = [
+  {id:"WO-1041", customer:{en:"Al Noor Residence (sample)",ar:"سكن النور (تجريبي)"}, service:"plumbing", priority:"high", status:"completed", zone:"north", start:480, end:540, tech:"T2", x:262,y:64,
+   desc:{en:"Kitchen sink leak under the cabinet.",ar:"تسريب حوض مطبخ أسفل الخزانة."},
+   parts:[part("p-valve",1),part("p-seal",1)], rating:5, note:{en:"Replaced valve and seals, pressure-tested.",ar:"استُبدل المحبس والجوانات وتم اختبار الضغط."}},
+  {id:"WO-1042", customer:{en:"Bright Steps Nursery (sample)",ar:"حضانة الخطوات المشرقة (تجريبي)"}, service:"maintenance", priority:"normal", status:"completed", zone:"west", start:510, end:570, tech:"T4", x:82,y:196,
+   desc:{en:"Quarterly AC and safety check.",ar:"فحص ربع سنوي للتكييف والسلامة."},
+   parts:[part("p-filter",2)], rating:4, note:{en:"Filters changed, all units cooling well.",ar:"بُدّلت الفلاتر وكل الوحدات تبرد جيدًا."}},
+  {id:"WO-1043", customer:{en:"City Mart — Branch 4 (sample)",ar:"سيتي مارت — فرع 4 (تجريبي)"}, service:"hvac", priority:"urgent", status:"inprogress", zone:"central", start:630, end:720, tech:"T1", x:322,y:208,
+   desc:{en:"Rooftop unit not cooling the shop floor.",ar:"وحدة السطح لا تبرد صالة المحل."},
+   parts:[part("p-gas",1),part("p-filter",1)], rating:null, note:null},
+  {id:"WO-1044", customer:{en:"Harbour Dental Clinic (sample)",ar:"عيادة الميناء لطب الأسنان (تجريبي)"}, service:"electrical", priority:"high", status:"enroute", zone:"east", start:705, end:765, tech:"T3", x:552,y:238,
+   desc:{en:"Breaker trips when the X-ray unit starts.",ar:"القاطع يفصل عند تشغيل جهاز الأشعة."},
+   parts:[part("p-breaker",1)], rating:null, note:null},
+  {id:"WO-1045", customer:{en:"The Palm Hotel (sample)",ar:"فندق النخلة (تجريبي)"}, service:"waterheater", priority:"normal", status:"assigned", zone:"north", start:780, end:870, tech:"T2", x:392,y:58,
+   desc:{en:"Guest wing water runs lukewarm.",ar:"مياه جناح النزلاء فاترة."},
+   parts:[part("p-element",1),part("p-sensor",1)], rating:null, note:null},
+  {id:"WO-1046", customer:{en:"Nile Print Studio (sample)",ar:"استوديو النيل للطباعة (تجريبي)"}, service:"electrical", priority:"normal", status:"assigned", zone:"central", start:795, end:855, tech:"T1", x:278,y:262,
+   desc:{en:"Add two sockets for the new press.",ar:"إضافة مقبسين لماكينة الطباعة الجديدة."},
+   parts:[part("p-cable",2)], rating:null, note:null},
+  {id:"WO-1047", customer:{en:"Oasis Gym (sample)",ar:"صالة الواحة الرياضية (تجريبي)"}, service:"plumbing", priority:"normal", status:"assigned", zone:"south", start:750, end:810, tech:"T5", x:282,y:386,
+   desc:{en:"Shower mixer drips constantly.",ar:"خلاط الدش يقطر باستمرار."},
+   parts:[part("p-seal",1),part("p-hose",1)], rating:null, note:null},
+  {id:"WO-1048", customer:{en:"Fresh Farms Depot (sample)",ar:"مخزن المزارع الطازجة (تجريبي)"}, service:"hvac", priority:"urgent", status:"unassigned", zone:"east", start:720, end:810, tech:null, x:498,y:166,
+   desc:{en:"Cold room temperature rising — stock at risk.",ar:"حرارة غرفة التبريد ترتفع — البضاعة في خطر."},
+   parts:[part("p-gas",1)], rating:null, note:null},
+  {id:"WO-1049", customer:{en:"Mrs. Hana — Flat 12 (sample)",ar:"السيدة هناء — شقة 12 (تجريبي)"}, service:"appliance", priority:"low", status:"unassigned", zone:"west", start:900, end:960, tech:null, x:140,y:288,
+   desc:{en:"Install and level a new washing machine.",ar:"تركيب وضبط غسالة جديدة."},
+   parts:[part("p-hose",1),part("p-bracket",1)], rating:null, note:null},
+  {id:"WO-1050", customer:{en:"Sunrise Bakery (sample)",ar:"مخبز الشروق (تجريبي)"}, service:"plumbing", priority:"high", status:"unassigned", zone:"south", start:735, end:795, tech:null, x:368,y:398,
+   desc:{en:"Burst pipe flooding the prep area.",ar:"انفجار ماسورة يغرق منطقة التحضير."},
+   parts:[part("p-valve",1),part("p-hose",2)], rating:null, note:null},
+  {id:"WO-1051", customer:{en:"Atlas Offices (sample)",ar:"مكاتب أطلس (تجريبي)"}, service:"hvac", priority:"normal", status:"assigned", zone:"west", start:840, end:930, tech:"T4", x:66,y:262,
+   desc:{en:"Meeting-room AC rattles on high fan.",ar:"تكييف غرفة الاجتماعات يهتز على السرعة العالية."},
+   parts:[part("p-filter",1)], rating:null, note:null},
+  {id:"WO-1052", customer:{en:"Riverside School (sample)",ar:"مدرسة ضفة النهر (تجريبي)"}, service:"maintenance", priority:"low", status:"assigned", zone:"central", start:900, end:960, tech:"T1", x:368,y:262,
+   desc:{en:"Monthly safety walk-through.",ar:"جولة سلامة شهرية."},
+   parts:[], rating:null, note:null},
+  {id:"WO-1053", customer:{en:"Marina Café (sample)",ar:"مقهى المارينا (تجريبي)"}, service:"maintenance", priority:"normal", status:"inprogress", zone:"south", start:645, end:705, tech:"T5", x:318,y:352,
+   desc:{en:"Espresso machine descale and check.",ar:"إزالة ترسبات ماكينة الإسبريسو وفحصها."},
+   parts:[part("p-seal",1)], rating:null, note:null},
+  {id:"WO-1054", customer:{en:"Mr. Adel — Villa 3 (sample)",ar:"الأستاذ عادل — فيلا 3 (تجريبي)"}, service:"electrical", priority:"normal", status:"unassigned", zone:"north", start:960, end:1020, tech:null, x:322,y:104,
+   desc:{en:"Garden lights stopped working.",ar:"إضاءة الحديقة توقفت عن العمل."},
+   parts:[part("p-cable",1)], rating:null, note:null}
+];
+
+/* ================= State + helpers ================= */
+let lang = document.documentElement.getAttribute("lang")==="ar" ? "ar" : "en";
+let selectedId = "WO-1048";
+const filters = {status:"all", priority:"all", zone:"all", q:""};
+let detailMsg = null;      // {type, text} shown inside the detail panel
+let pendingRating = 0;
+
+const t = ()=>I18N[lang];
+const $ = (s)=>document.querySelector(s);
+const esc = (s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtTime = (m)=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const money = (n)=>"$"+n.toFixed(2).replace(/\.00$/,"");
+const orderById = (id)=>orders.find(o=>o.id===id);
+const techById = (id)=>techs.find(x=>x.id===id);
+const isActive = (o)=>o.status==="assigned"||o.status==="enroute"||o.status==="inprogress";
+const activeJobs = (techId)=>orders.filter(o=>o.tech===techId&&isActive(o));
+const labour = (o)=>(o.end-o.start)/60*RATES[o.service];
+const partsCost = (o)=>o.parts.reduce((s,p)=>s+p.qty*p.price,0);
+const total = (o)=>labour(o)+partsCost(o);
+const initials = (name)=>name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+function techState(tech){
+  if(tech.off) return "off";
+  return orders.some(o=>o.tech===tech.id&&(o.status==="enroute"||o.status==="inprogress")) ? "busy" : "available";
+}
+function filteredOrders(){
+  const q = filters.q.trim().toLowerCase();
+  return orders.filter(o=>{
+    if(filters.status!=="all"&&o.status!==filters.status) return false;
+    if(filters.priority!=="all"&&o.priority!==filters.priority) return false;
+    if(filters.zone!=="all"&&o.zone!==filters.zone) return false;
+    if(q){
+      const hay = [o.id,o.customer.en,o.customer.ar,t().service[o.service],I18N.en.service[o.service],I18N.ar.service[o.service],
+                   o.tech?techById(o.tech).name.en:"",o.tech?techById(o.tech).name.ar:""].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b)=>{
+    const rank={unassigned:0,enroute:1,inprogress:2,assigned:3,completed:4};
+    const pr={urgent:0,high:1,normal:2,low:3};
+    return rank[a.status]-rank[b.status]||pr[a.priority]-pr[b.priority]||a.start-b.start||a.id.localeCompare(b.id);
+  });
+}
+let toastTimer=null;
+function toast(text){
+  const el=$("#toast"); el.textContent=text; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),3600);
+}
+
+/* ================= Render: map ================= */
+function renderMap(){
+  const L=t(), visible=new Set(filteredOrders().map(o=>o.id));
+  const zoneShape={
+    north:'M14 14 H626 V128 H14 Z', south:'M14 316 H626 V426 H14 Z',
+    west:'M14 128 H196 V316 H14 Z', east:'M444 128 H626 V316 H444 Z',
+    central:'M196 128 H444 V316 H196 Z'};
+  let s=`<rect x="0" y="0" width="640" height="440" fill="var(--map-bg)"/>`;
+  for(const z of ZONES){
+    s+=`<path d="${zoneShape[z]}" fill="var(--zone-${z})" stroke="var(--map-road)" stroke-width="10"/>`;
+  }
+  /* abstract roads */
+  const roads=["M0 128 H640","M0 316 H640","M196 0 V440","M444 0 V440",
+               "M0 222 H640","M320 0 V440","M60 440 C180 320 460 120 640 30","M0 60 C220 150 420 300 640 400"];
+  for(const d of roads) s+=`<path d="${d}" fill="none" stroke="var(--map-road)" stroke-width="7" stroke-linecap="round"/>`;
+  for(const d of roads) s+=`<path d="${d}" fill="none" stroke="var(--map-road-line)" stroke-width="1.6" stroke-dasharray="7 7"/>`;
+  /* zone labels */
+  const labelPos={north:[320,34],west:[104,150],central:[320,150],east:[578,150],south:[512,340]};
+  for(const z of ZONES){
+    const count=orders.filter(o=>o.zone===z&&o.status!=="completed").length;
+    s+=`<text x="${labelPos[z][0]}" y="${labelPos[z][1]}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--zone-label)">${esc(L.zone[z])} · ${count}</text>`;
+  }
+  /* technician markers */
+  for(const tech of techs){
+    const dim = tech.off ? ' opacity=".45"' : "";
+    s+=`<g${dim}><rect x="${tech.x-13}" y="${tech.y-13}" width="26" height="26" rx="7" fill="var(--steel)" stroke="var(--primary)" stroke-width="2.5"/>
+        <text x="${tech.x}" y="${tech.y+4.5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffd9a0">${esc(initials(tech.name.en))}</text>
+        <title>${esc(tech.name[lang])} — ${esc(L.techState[techState(tech)])}</title></g>`;
+  }
+  /* order pins */
+  for(const o of orders){
+    const urgentOpen = o.priority==="urgent"&&o.status!=="completed"&&o.status!=="inprogress";
+    const cls=["pin",visible.has(o.id)?"":"dim",o.id===selectedId?"selected":"",urgentOpen?"urgent-open":""].join(" ");
+    const col=STATUS_COLOR[o.status];
+    s+=`<g class="${cls}" data-pin="${o.id}" tabindex="0" role="button" aria-label="${esc(o.id+" "+L.service[o.service]+" — "+L.status[o.status])}">
+      ${urgentOpen?`<circle class="pulse" cx="${o.x}" cy="${o.y}" r="15"/>`:""}
+      <circle class="pin-ring" cx="${o.x}" cy="${o.y}" r="17"/>
+      <path d="M${o.x} ${o.y+15} C${o.x-10} ${o.y+3} ${o.x-11} ${o.y-4} ${o.x-11} ${o.y-8} A11 11 0 1 1 ${o.x+11} ${o.y-8} C${o.x+11} ${o.y-4} ${o.x+10} ${o.y+3} ${o.x} ${o.y+15}Z"
+            fill="${col}" stroke="#fff" stroke-width="2" ${o.status==="completed"?'opacity=".55"':""}/>
+      ${o.status==="completed"
+        ? `<path d="M${o.x-4.5} ${o.y-8} l3.2 3.2 l5.6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+        : `<circle cx="${o.x}" cy="${o.y-8}" r="4" fill="#fff"/>`}
+      <title>${esc(o.id)} · ${esc(L.service[o.service])} · ${fmtTime(o.start)}–${fmtTime(o.end)}</title></g>`;
+  }
+  $("#zoneMap").innerHTML=s;
+  $("#mapCount").textContent=L.pinsShown(visible.size,orders.length);
+  $("#mapLegend").innerHTML =
+    STATUSES.map(st=>`<span><span class="lg-dot" style="background:${STATUS_COLOR[st]}"></span>${esc(L.status[st])}</span>`).join("")+
+    `<span><span class="lg-sq"></span>${esc(L.legendTech)}</span>`+
+    `<span><span class="lg-dot" style="background:transparent;border-color:var(--bad);box-shadow:none"></span>${esc(L.legendUrgent)}</span>`;
+  document.querySelectorAll("[data-pin]").forEach(pin=>{
+    pin.addEventListener("click",()=>selectOrder(pin.dataset.pin,true));
+    pin.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectOrder(pin.dataset.pin,true);}});
+  });
+}
+
+/* ================= Render: queue ================= */
+function statusBadge(o){return `<span class="badge st-${o.status}"><span class="dot"></span>${esc(t().status[o.status])}</span>`;}
+function renderQueue(){
+  const L=t(), list=filteredOrders();
+  $("#queueCount").textContent=L.showing(list.length,orders.length);
+  $("#statusChips").innerHTML=["all",...STATUSES].map(st=>{
+    const n=st==="all"?orders.length:orders.filter(o=>o.status===st).length;
+    return `<button type="button" class="fchip" data-status-chip="${st}" aria-pressed="${filters.status===st}">${esc(st==="all"?L.all:L.status[st])} <span class="mono">${n}</span></button>`;
+  }).join("");
+  document.querySelectorAll("[data-status-chip]").forEach(c=>c.addEventListener("click",()=>{
+    filters.status=c.dataset.statusChip; renderAll();
+  }));
+  if(!list.length){ $("#queueList").innerHTML=`<li class="empty">${esc(L.emptyQueue)}</li>`; return; }
+  $("#queueList").innerHTML=list.map(o=>{
+    const tech=o.tech?techById(o.tech):null;
+    return `<li><button type="button" class="wo ${o.id===selectedId?"selected":""}" data-wo="${o.id}" aria-pressed="${o.id===selectedId}">
+      <span class="stripe" style="background:${PRIORITY_COLOR[o.priority]}"></span>
+      <span class="wo-main">
+        <span class="wo-top"><span class="wo-id mono">${o.id}</span>
+          <span class="badge pr-${o.priority}">${esc(L.priority[o.priority])}</span>
+          <span class="zone-tag">${esc(L.zone[o.zone])}</span></span>
+        <span class="wo-service">${esc(L.service[o.service])}</span>
+        <span class="wo-meta"><span>${esc(o.customer[lang])}</span>
+          <span class="mono">${fmtTime(o.start)}–${fmtTime(o.end)}</span>
+          <span>${tech?esc(tech.name[lang]):esc(L.nobody)}</span></span>
+      </span>
+      <span class="wo-side">${statusBadge(o)}<span class="wo-cost mono">${money(total(o))}</span></span>
+    </button></li>`;
+  }).join("");
+  document.querySelectorAll("[data-wo]").forEach(b=>b.addEventListener("click",()=>selectOrder(b.dataset.wo,false)));
+}
+
+/* ================= Render: technicians ================= */
+function renderTechs(){
+  const L=t();
+  const onDuty=techs.filter(x=>!x.off).length;
+  $("#techCount").textContent=L.techsOn(onDuty,techs.length);
+  $("#techList").innerHTML=techs.map(tech=>{
+    const state=techState(tech), load=activeJobs(tech.id).length;
+    const pct=Math.min(100,load/MAX_ACTIVE*100);
+    const fillCls=load>=MAX_ACTIVE?"full":load===MAX_ACTIVE-1?"near":"";
+    const next=orders.filter(o=>o.tech===tech.id&&isActive(o)&&o.status==="assigned")
+                     .sort((a,b)=>a.start-b.start)[0];
+    const stateBadge = state==="off" ? `<span class="badge pr-normal">${esc(L.techState.off)}</span>`
+      : state==="busy" ? `<span class="badge st-inprogress"><span class="dot"></span>${esc(L.techState.busy)}</span>`
+      : `<span class="badge st-completed"><span class="dot"></span>${esc(L.techState.available)}</span>`;
+    return `<li class="tech ${tech.off?"off":""}">
+      <div class="tech-top">
+        <span class="avatar" aria-hidden="true">${esc(initials(tech.name.en))}</span>
+        <span><span class="tech-name">${esc(tech.name[lang])}</span><br>
+        <span class="tech-sub">${esc(L.zone[tech.zone])}</span></span>
+        <span class="tech-status">${stateBadge}</span>
+      </div>
+      <div class="skill-row">${tech.skills.map(s=>`<span class="skill">${esc(L.service[s])}</span>`).join("")}</div>
+      <div class="load-row"><span>${esc(L.load)}</span>
+        <span class="load-bar" role="img" aria-label="${esc(L.load)} ${load}/${MAX_ACTIVE}"><span class="load-fill ${fillCls}" style="display:block;width:${pct}%"></span></span>
+        <span class="mono">${load}/${MAX_ACTIVE}</span></div>
+      <p class="tech-next">${tech.off?esc(L.offToday)
+        : next?`${esc(L.nextJob)}: <span class="mono">${next.id}</span> · ${fmtTime(next.start)} · ${esc(L.service[next.service])}`
+        : esc(L.noNext)}</p>
+    </li>`;
+  }).join("");
+}
+
+/* ================= Render: detail ================= */
+function stepperHtml(o){
+  const L=t(), idx=STATUSES.indexOf(o.status);
+  return `<div class="stepper" aria-label="${esc(L.status[o.status])}">`+STATUSES.map((st,i)=>{
+    const cls=i<idx||o.status==="completed"&&i===idx?"done":i===idx?"current":"";
+    const inner=cls==="done"
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+      : (i+1);
+    return `<div class="step ${cls}"><span class="ball">${inner}</span><span class="step-label">${esc(L.status[st])}</span></div>`;
+  }).join("")+"</div>";
+}
+function renderDetail(){
+  const L=t(), o=orderById(selectedId);
+  if(!o){ $("#detailGrid").innerHTML=`<div class="detail-main"><p class="muted">${esc(L.selectJob)}</p></div>`; return; }
+  const tech=o.tech?techById(o.tech):null;
+  const durH=(o.end-o.start)/60;
+  const durLabel=durH%1===0?L.hours(durH):L.minutes(o.end-o.start);
+  const locked=o.status==="completed";
+
+  /* assign options with live load + state */
+  const options=`<option value="">${esc(L.chooseTech)}</option>`+techs.map(x=>{
+    const load=activeJobs(x.id).length;
+    const state=x.off?` — ${L.techState.off}`:` — ${load}/${MAX_ACTIVE}`;
+    const skill=x.skills.includes(o.service)?"":" ★";
+    return `<option value="${x.id}" ${o.tech===x.id?"selected":""}>${esc(x.name[lang])} (${esc(L.zone[x.zone])})${esc(state)}${skill}</option>`;
+  }).join("");
+
+  const advanceBtn = locked ? ""
+    : o.status==="unassigned" ? `<span class="small muted">${esc(L.hintAssignFirst)}</span>`
+    : `<button type="button" class="btn btn-primary" id="advanceBtn">${esc(L.advance[o.status])}
+         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="${lang==="ar"?"transform:scaleX(-1)":""}"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+
+  const closeout = o.status==="inprogress" ? `
+    <div class="closeout" id="closeout">
+      <p class="side-h" style="color:var(--primary)">${esc(L.closeTitle)}</p>
+      <div class="field"><label for="closeNote">${esc(L.closeNote)}</label>
+        <textarea id="closeNote" rows="2" placeholder="${esc(L.closeNotePh)}"></textarea></div>
+      <div class="field" style="margin-top:12px"><label>${esc(L.rating)}</label>
+        <div class="stars" id="stars" role="radiogroup" aria-label="${esc(L.rating)}">
+          ${[1,2,3,4,5].map(n=>`<button type="button" class="star ${pendingRating>=n?"on":""}" data-star="${n}" role="radio" aria-checked="${pendingRating===n}" aria-label="${n}/5">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="${pendingRating>=n?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg></button>`).join("")}
+        </div></div>
+      <div class="actions"><button type="button" class="btn btn-primary" id="completeBtn">${esc(L.completeBtn)}</button></div>
+    </div>` : "";
+
+  const doneNote = locked ? `
+    <div class="done-note"><strong>${esc(L.doneTitle)}.</strong>
+      ${o.rating?` ${esc(L.doneRating(o.rating))}.`:""}
+      <br><span class="muted">${o.note?esc(o.note[lang]):esc(L.noNote)}</span></div>` : "";
+
+  const partsRows = o.parts.length ? o.parts.map((p,i)=>{
+      const c=PART_CATALOG.find(x=>x.id===p.id);
+      return `<li class="part">
+        <span><span class="part-name">${esc(c.name[lang])}</span><br>
+        <span class="part-unit">${esc(L.perUnit(money(p.price)))}</span></span>
+        <span class="qty">
+          <button type="button" data-qty="${i}|-1" aria-label="−" ${locked?"disabled":""}>−</button>
+          <span class="n mono">${p.qty}</span>
+          <button type="button" data-qty="${i}|1" aria-label="+" ${locked?"disabled":""}>+</button>
+        </span>
+        <span class="part-total mono">${money(p.qty*p.price)}</span></li>`;
+    }).join("") : `<li class="small muted">${esc(L.noParts)}</li>`;
+
+  const addOptions=PART_CATALOG.filter(c=>!o.parts.some(p=>p.id===c.id))
+    .map(c=>`<option value="${c.id}">${esc(c.name[lang])} — ${money(c.price)}</option>`).join("");
+
+  $("#detailGrid").innerHTML=`
+  <div class="detail-main">
+    <div class="detail-title">
+      <h2 id="detailHeading"><span class="mono">${o.id}</span> · ${esc(L.service[o.service])}</h2>
+      <span class="badge pr-${o.priority}">${esc(L.priority[o.priority])}</span>
+      ${statusBadge(o)}
+    </div>
+    ${stepperHtml(o)}
+    <dl class="kv">
+      <div><dt>${esc(L.customer)}</dt><dd>${esc(o.customer[lang])}</dd></div>
+      <div><dt>${esc(L.fZone)}</dt><dd>${esc(L.zone[o.zone])}</dd></div>
+      <div><dt>${esc(L.window)}</dt><dd class="mono">${fmtTime(o.start)}–${fmtTime(o.end)}</dd></div>
+      <div><dt>${esc(L.estDuration)}</dt><dd>${esc(durLabel)}</dd></div>
+      <div><dt>${esc(L.assignedTo)}</dt><dd>${tech?esc(tech.name[lang]):esc(L.nobody)}</dd></div>
+    </dl>
+    <p style="margin-top:14px"><span class="side-h" style="display:block;margin-bottom:3px">${esc(L.description)}</span>
+      <span class="muted">${esc(o.desc[lang])}</span></p>
+    ${locked?"":`
+    <div style="margin-top:18px">
+      <p class="side-h">${esc(L.assignTitle)}</p>
+      <div class="assign-row">
+        <div class="field"><label for="assignSelect" class="tiny" style="text-transform:none;letter-spacing:0">${esc(L.noSkillMark(L.service[o.service]))}</label>
+          <select id="assignSelect">${options}</select></div>
+        <button type="button" class="btn btn-primary" id="assignBtn">${esc(L.assignBtn)}</button>
+      </div>
+      ${o.tech?`<div class="actions" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="unassignBtn">${esc(L.unassignBtn)}</button></div>`:""}
+    </div>`}
+    <div class="actions">${advanceBtn}</div>
+    <div id="detailMsg">${detailMsg?`<p class="msg msg-${detailMsg.type}" role="alert">${esc(detailMsg.text)}</p>`:""}</div>
+    ${closeout}${doneNote}
+  </div>
+  <aside class="detail-side" aria-label="${esc(L.partsTitle)}">
+    <p class="side-h">${esc(L.partsTitle)}</p>
+    <ul class="parts">${partsRows}</ul>
+    ${locked||!addOptions?"":`
+    <div class="add-part">
+      <div class="field"><label for="addPartSelect">${esc(L.addPart)}</label>
+        <select id="addPartSelect">${addOptions}</select></div>
+      <button type="button" class="btn btn-ghost" id="addPartBtn">${esc(L.addPart)}</button>
+    </div>`}
+    <table class="cost-table">
+      <tr><td>${esc(L.labor)}<br><span class="tiny muted">${esc(L.labourNote(durH,money(RATES[o.service])))}</span></td>
+          <td class="mono">${money(labour(o))}</td></tr>
+      <tr><td>${esc(L.partsTotal)}</td><td class="mono">${money(partsCost(o))}</td></tr>
+      <tr class="grand"><td>${esc(L.grandTotal)}</td><td class="mono">${money(total(o))}</td></tr>
+    </table>
+  </aside>`;
+
+  /* wire events */
+  const assignBtn=$("#assignBtn");
+  if(assignBtn) assignBtn.addEventListener("click",()=>assignSelected($("#assignSelect").value));
+  const unBtn=$("#unassignBtn");
+  if(unBtn) unBtn.addEventListener("click",unassignSelected);
+  const adv=$("#advanceBtn");
+  if(adv) adv.addEventListener("click",advanceSelected);
+  document.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>{
+    const [i,d]=b.dataset.qty.split("|").map(Number);
+    o.parts[i].qty+=d;
+    if(o.parts[i].qty<=0) o.parts.splice(i,1);
+    detailMsg=null; renderAll();
+  }));
+  const addBtn=$("#addPartBtn");
+  if(addBtn) addBtn.addEventListener("click",()=>{
+    const id=$("#addPartSelect").value, c=PART_CATALOG.find(x=>x.id===id);
+    o.parts.push(part(id,1));
+    detailMsg={type:"ok",text:L.partAdded(c.name[lang])};
+    renderAll();
+  });
+  document.querySelectorAll("[data-star]").forEach(b=>b.addEventListener("click",()=>{
+    pendingRating=Number(b.dataset.star); renderDetail();
+  }));
+  const comp=$("#completeBtn");
+  if(comp) comp.addEventListener("click",completeSelected);
+}
+
+/* ================= Actions ================= */
+function selectOrder(id,scroll){
+  selectedId=id; detailMsg=null; pendingRating=0;
+  renderAll();
+  if(scroll) $("#detailPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function assignSelected(techId){
+  const L=t(), o=orderById(selectedId);
+  if(!o) return;
+  if(o.status==="completed"){ detailMsg={type:"error",text:L.errLocked}; renderDetail(); return; }
+  if(!techId){ detailMsg={type:"error",text:L.errPickTech}; renderDetail(); return; }
+  const tech=techById(techId), wasAssigned=!!o.tech, sameTech=o.tech===techId;
+  if(tech.off){ detailMsg={type:"error",text:L.errOff(tech.name[lang])}; renderDetail(); return; }
+  if(!sameTech && activeJobs(techId).length>=MAX_ACTIVE){
+    detailMsg={type:"error",text:L.errFull(tech.name[lang],MAX_ACTIVE)}; renderDetail(); return;
+  }
+  const clash=orders.find(x=>x.id!==o.id&&x.tech===techId&&isActive(x)&&o.start<x.end&&x.start<o.end);
+  if(clash){
+    detailMsg={type:"error",text:L.errClash(tech.name[lang],clash.id,fmtTime(clash.start)+"–"+fmtTime(clash.end))};
+    renderDetail(); return;
+  }
+  o.tech=techId;
+  if(o.status==="unassigned") o.status="assigned";
+  const skillWarn=!tech.skills.includes(o.service);
+  detailMsg={type:skillWarn?"warn":"ok",
+    text:(wasAssigned&&!sameTech?L.msgReassigned(o.id,tech.name[lang]):L.msgAssigned(o.id,tech.name[lang]))
+         +(skillWarn?" "+L.msgSkillWarn(tech.name[lang],L.service[o.service]):"")};
+  toast(detailMsg.text);
+  renderAll();
+}
+function unassignSelected(){
+  const L=t(), o=orderById(selectedId);
+  if(!o||o.status==="completed") return;
+  o.tech=null; o.status="unassigned";
+  detailMsg={type:"ok",text:L.msgUnassigned(o.id)};
+  toast(detailMsg.text); renderAll();
+}
+function advanceSelected(){
+  const L=t(), o=orderById(selectedId);
+  if(!o) return;
+  if(o.status==="assigned") o.status="enroute";
+  else if(o.status==="enroute") o.status="inprogress";
+  else if(o.status==="inprogress"){
+    const el=$("#closeout");
+    if(el){ el.scrollIntoView({behavior:"smooth",block:"center"});
+            const note=$("#closeNote"); if(note) note.focus({preventScroll:true}); }
+    detailMsg={type:"warn",text:L.hintCloseBelow}; renderDetail();
+    const el2=$("#closeout"); if(el2) el2.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  } else return;
+  detailMsg={type:"ok",text:L.msgStatus(o.id,L.status[o.status])};
+  toast(detailMsg.text); renderAll();
+}
+function completeSelected(){
+  const L=t(), o=orderById(selectedId);
+  if(!o||o.status!=="inprogress") return;
+  if(!pendingRating){ detailMsg={type:"error",text:L.errRating}; renderDetail();
+    const el=$("#closeout"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  const noteText=($("#closeNote")||{}).value||"";
+  o.status="completed"; o.rating=pendingRating;
+  o.note=noteText.trim()?{en:noteText.trim(),ar:noteText.trim()}:null;
+  pendingRating=0;
+  detailMsg={type:"ok",text:L.msgCompleted(o.id)};
+  toast(detailMsg.text); renderAll();
+}
+
+/* ================= Render: schedule ================= */
+function renderSchedule(){
+  const L=t(), span=DAY_END-DAY_START;
+  const pct=(m)=>((m-DAY_START)/span*100).toFixed(2)+"%";
+  let scale=`<div class="sched-scale"><span></span><div class="scale-track">`;
+  for(let h=8;h<=18;h++) scale+=`<span style="inset-inline-start:${pct(h*60)}">${fmtTime(h*60)}</span>`;
+  scale+="</div></div>";
+  const rows=techs.map((tech,ti)=>{
+    const jobs=orders.filter(o=>o.tech===tech.id).sort((a,b)=>a.start-b.start);
+    let track=`<div class="track">`;
+    for(let h=9;h<18;h++) track+=`<span class="hour" style="inset-inline-start:${pct(h*60)}"></span>`;
+    track+=`<span class="now-line" data-label="${ti===0?esc(L.now)+' '+fmtTime(NOW):''}" style="inset-inline-start:${pct(NOW)}"></span>`;
+    for(const o of jobs){
+      const left=pct(Math.max(o.start,DAY_START));
+      const width=((Math.min(o.end,DAY_END)-Math.max(o.start,DAY_START))/span*100).toFixed(2)+"%";
+      track+=`<button type="button" class="block" data-block="${o.id}"
+        style="inset-inline-start:${left};width:${width};background:color-mix(in srgb,${STATUS_COLOR[o.status]} 18%,var(--surface));border-color:${STATUS_COLOR[o.status]};color:var(--ink)"
+        title="${esc(o.id)} · ${esc(L.service[o.service])} · ${fmtTime(o.start)}–${fmtTime(o.end)}">${o.id} ${fmtTime(o.start)}</button>`;
+    }
+    track+="</div>";
+    return `<div class="sched-row">
+      <div class="sched-name">${esc(tech.name[lang])}<span class="muted">${tech.off?esc(L.techState.off):esc(L.jobs(activeJobs(tech.id).length))}</span></div>
+      ${track}</div>`;
+  }).join("");
+  $("#schedInner").innerHTML=scale+rows;
+  document.querySelectorAll("[data-block]").forEach(b=>b.addEventListener("click",()=>selectOrder(b.dataset.block,true)));
+}
+
+/* ================= Render: metrics (all computed) ================= */
+function renderMetrics(){
+  const L=t();
+  const completed=orders.filter(o=>o.status==="completed");
+  const open=orders.filter(o=>o.status!=="completed");
+  const unassigned=orders.filter(o=>o.status==="unassigned");
+  const urgentOpen=orders.filter(o=>o.priority==="urgent"&&o.status!=="completed");
+  const revenue=orders.reduce((s,o)=>s+total(o),0);
+  const rated=completed.filter(o=>o.rating);
+  const avgRating=rated.length?(rated.reduce((s,o)=>s+o.rating,0)/rated.length):0;
+  const cards=[
+    [L.mTotal, String(orders.length), L.mTotalNote(open.length)],
+    [L.mCompleted, String(completed.length), L.mCompletedNote(orders.length?Math.round(completed.length/orders.length*100):0)],
+    [L.mUnassigned, String(unassigned.length), L.mUnassignedNote],
+    [L.mUrgent, String(urgentOpen.length), L.mUrgentNote],
+    [L.mRevenue, money(revenue), L.mRevenueNote],
+    [L.mRating, rated.length?avgRating.toFixed(1)+" / 5":"—", L.mRatingNote(rated.length)]
+  ];
+  $("#metricsGrid").innerHTML=cards.map(([label,value,note])=>
+    `<div class="metric"><p class="m-label">${esc(label)}</p><p class="m-value mono">${esc(value)}</p><p class="m-note">${esc(note)}</p></div>`).join("");
+  $("#statusBar").innerHTML=STATUSES.map(st=>{
+    const n=orders.filter(o=>o.status===st).length;
+    return n?`<div style="width:${n/orders.length*100}%;background:${STATUS_COLOR[st]}" title="${esc(L.status[st])}: ${n}"></div>`:"";
+  }).join("");
+  $("#statusBarLegend").innerHTML=STATUSES.map(st=>{
+    const n=orders.filter(o=>o.status===st).length;
+    return `<span><span class="lg-dot" style="background:${STATUS_COLOR[st]}"></span>${esc(L.status[st])} <strong class="mono">${n}</strong></span>`;
+  }).join("");
+}
+
+/* ================= Static text / selects ================= */
+function applyStatic(){
+  const L=t();
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=L[el.dataset.i18n]||el.textContent; });
+  document.title = lang==="ar"
+    ? "FixRoute — إرسال فرق الصيانة الميدانية وأوامر العمل · عرض بورتوفوليو"
+    : "FixRoute — Field Service Dispatch & Work Orders · Portfolio Demo";
+  $("#fSearch").placeholder=L.searchPh;
+  $("#nCustomer").placeholder=L.customerPh;
+  $("#nDesc").placeholder=L.descPh;
+  $("#langBtnLabel").textContent = lang==="ar" ? "English" : "العربية";
+  const theme=document.documentElement.getAttribute("data-theme");
+  $("#themeBtnLabel").textContent = theme==="dark" ? L.light : L.dark;
+  $("#themeIcon").innerHTML = theme==="dark"
+    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg>`
+    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>`;
+  /* filter selects (preserve choice) */
+  $("#fPriority").innerHTML=`<option value="all">${esc(L.allPriorities)}</option>`+
+    PRIORITIES.map(p=>`<option value="${p}" ${filters.priority===p?"selected":""}>${esc(L.priority[p])}</option>`).join("");
+  $("#fZone").innerHTML=`<option value="all">${esc(L.allZones)}</option>`+
+    ZONES.map(z=>`<option value="${z}" ${filters.zone===z?"selected":""}>${esc(L.zone[z])}</option>`).join("");
+  /* new-order selects (preserve choice) */
+  const keep=(id,html)=>{const el=$(id),v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v;};
+  keep("#nService",SERVICES.map(s=>`<option value="${s}">${esc(L.service[s])} — ${money(RATES[s])}/h</option>`).join(""));
+  keep("#nPriority",PRIORITIES.map(p=>`<option value="${p}" ${p==="normal"?"selected":""}>${esc(L.priority[p])}</option>`).join(""));
+  keep("#nZone",ZONES.map(z=>`<option value="${z}">${esc(L.zone[z])}</option>`).join(""));
+  keep("#nDuration",[30,45,60,90,120,150].map(m=>
+    `<option value="${m}" ${m===60?"selected":""}>${m<60?esc(L.minutes(m)):esc(L.hours(m/60))}</option>`).join(""));
+  $("#rulesList").innerHTML=L.rules.map(r=>`<li>${esc(r)}</li>`).join("");
+  $("#caseBuiltList").innerHTML=L.caseBuiltList.map(r=>`<li>${esc(r)}</li>`).join("");
+  $("#caseLimitsList").innerHTML=L.caseLimitsList.map(r=>`<li>${esc(r)}</li>`).join("");
+  $("#caseTechList").innerHTML=L.caseTechList.map(r=>`<li>${esc(r)}</li>`).join("");
+  $("#clockTime").textContent=fmtTime(NOW);
+}
+function renderAll(){ renderMap(); renderQueue(); renderTechs(); renderDetail(); renderSchedule(); renderMetrics(); }
+
+/* ================= Wiring ================= */
+$("#fSearch").addEventListener("input",e=>{filters.q=e.target.value; renderMap(); renderQueue();});
+$("#fPriority").addEventListener("change",e=>{filters.priority=e.target.value; renderMap(); renderQueue();});
+$("#fZone").addEventListener("change",e=>{filters.zone=e.target.value; renderMap(); renderQueue();});
+
+$("#themeBtn").addEventListener("click",()=>{
+  const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{localStorage.setItem("fixroute-theme",next);}catch(e){}
+  applyStatic();
+});
+$("#langBtn").addEventListener("click",()=>{
+  lang = lang==="ar" ? "en" : "ar";
+  document.documentElement.setAttribute("lang",lang);
+  document.documentElement.setAttribute("dir",lang==="ar"?"rtl":"ltr");
+  try{localStorage.setItem("fixroute-lang",lang);}catch(e){}
+  detailMsg=null;
+  applyStatic(); renderAll();
+});
+
+$("#newForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const L=t(), msgBox=$("#newMsg");
+  const customer=$("#nCustomer").value.trim();
+  const startVal=$("#nStart").value;
+  const [hh,mm]=(startVal||"").split(":").map(Number);
+  const start=hh*60+(mm||0);
+  const fail=(text)=>{msgBox.innerHTML=`<p class="msg msg-error" role="alert">${esc(text)}</p>`;};
+  if(!customer) return fail(L.errCustomer);
+  if(!startVal||isNaN(start)||start<DAY_START||start>17*60+30) return fail(L.errStart);
+  const zone=$("#nZone").value, service=$("#nService").value;
+  const duration=Number($("#nDuration").value);
+  const desc=$("#nDesc").value.trim();
+  const inZone=orders.filter(o=>o.zone===zone).length;
+  const [cx,cy]=ZONE_CENTER[zone];
+  const angle=inZone*2.4, radius=26+(inZone%3)*17;
+  const o={
+    id:"WO-"+(nextWo++),
+    customer:{en:customer,ar:customer},
+    service, priority:$("#nPriority").value, status:"unassigned", zone,
+    start, end:Math.min(start+duration,DAY_END), tech:null,
+    x:Math.round(cx+Math.cos(angle)*radius), y:Math.round(cy+Math.sin(angle)*radius*0.62),
+    desc:desc?{en:desc,ar:desc}:{en:L.service[service],ar:I18N.ar.service[service]},
+    parts:[], rating:null, note:null
+  };
+  orders.push(o);
+  msgBox.innerHTML=`<p class="msg msg-ok" role="status">${esc(L.msgCreated(o.id))}</p>`;
+  toast(L.msgCreated(o.id));
+  $("#nCustomer").value=""; $("#nDesc").value="";
+  filters.status="all"; filters.priority="all"; filters.zone="all"; filters.q="";
+  $("#fSearch").value="";
+  selectedId=o.id; detailMsg=null; pendingRating=0;
+  applyStatic(); renderAll();
+  $("#detailPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+applyStatic();
+renderAll();
+</script>
+</body>
+</html>
