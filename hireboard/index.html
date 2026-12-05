@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HireBoard — Recruitment Pipeline &amp; Candidate Review · Portfolio Demo</title>
+<meta name="description" content="HireBoard portfolio demo: recruitment pipeline, candidate scorecards, interview scheduling with conflict checks. Sample data only.">
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('hireboard-theme');
+    if(!t){ t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; }
+    document.documentElement.setAttribute('data-theme',t);
+    var l=localStorage.getItem('hireboard-lang');
+    if(l==='ar'){ document.documentElement.setAttribute('lang','ar'); document.documentElement.setAttribute('dir','rtl'); }
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --bg:#f6f3fb; --surface:#ffffff; --surface2:#efe9f8; --surface3:#e6dcf5;
+  --text:#241733; --muted:#6f6285; --border:#ddd2ee;
+  --primary:#7c3aed; --primary-strong:#6528c9; --on-primary:#ffffff;
+  --accent:#db2777; --accent-soft:#fce7f1;
+  --good:#0e9f6e; --good-soft:#dcf5ea; --bad:#dc2626; --bad-soft:#fde3e3;
+  --warn:#d97706; --warn-soft:#fdf0dc; --info:#2563eb; --info-soft:#e0ebfd;
+  --star:#f59e0b; --shadow:0 10px 30px rgba(76,29,149,.12);
+  --radius:16px;
+  --st-applied:#64748b; --st-screening:#2563eb; --st-interview:#7c3aed;
+  --st-offer:#db2777; --st-hired:#0e9f6e; --st-rejected:#dc2626;
+}
+html[data-theme="dark"]{
+  --bg:#150f21; --surface:#201831; --surface2:#2a2042; --surface3:#352a52;
+  --text:#f1ebfc; --muted:#b3a6cc; --border:#3d2f5e;
+  --primary:#a78bfa; --primary-strong:#8b5cf6; --on-primary:#1c1033;
+  --accent:#f472b6; --accent-soft:#3d1e33;
+  --good:#34d399; --good-soft:#12352a; --bad:#f87171; --bad-soft:#3d1d24;
+  --warn:#fbbf24; --warn-soft:#3a2d12; --info:#60a5fa; --info-soft:#1c2c4d;
+  --star:#fbbf24; --shadow:0 10px 30px rgba(0,0,0,.45);
+  --st-applied:#94a3b8; --st-screening:#60a5fa; --st-interview:#a78bfa;
+  --st-offer:#f472b6; --st-hired:#34d399; --st-rejected:#f87171;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,Tahoma,sans-serif;
+  line-height:1.55;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px 56px}
+
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top-in{max-width:1440px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px;min-width:0}
+.logo-mark{width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary-strong),var(--accent));color:#fff;box-shadow:var(--shadow)}
+.logo h1{font-size:1.28rem;margin:0;letter-spacing:.2px}
+.logo p{margin:0;font-size:.8rem;color:var(--muted)}
+.badge-demo{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);
+  font-weight:700;font-size:.74rem;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.top-actions{margin-inline-start:auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:11px;
+  padding:8px 14px;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--primary)}
+.btn.primary{background:var(--primary-strong);color:#fff;border-color:var(--primary-strong)}
+html[data-theme="dark"] .btn.primary{color:#fff}
+.btn.danger{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.btn.good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.btn.small{padding:5px 10px;font-size:.82rem;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- section titles ---------- */
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.sec-head h2{margin:0;font-size:1.18rem}
+.sec-head p{margin:0;color:var(--muted);font-size:.88rem}
+.sec-head .spacer{flex:1}
+
+/* ---------- jobs rail ---------- */
+.jobs-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(205px,1fr);gap:12px;
+  overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 15px;scroll-snap-align:start;box-shadow:0 2px 10px rgba(76,29,149,.05)}
+.job-card.active{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset}
+.job-card h3{margin:0 0 3px;font-size:.98rem;line-height:1.35}
+.job-meta{color:var(--muted);font-size:.8rem;display:flex;flex-wrap:wrap;gap:4px 10px}
+.job-foot{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap}
+.pill{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--primary-strong)}
+html[data-theme="dark"] .pill{color:var(--primary)}
+.pill.rose{background:var(--accent-soft);color:var(--accent)}
+.pill.green{background:var(--good-soft);color:var(--good)}
+.job-count{font-size:.82rem;color:var(--muted)}
+.job-count b{color:var(--text);font-size:1rem}
+
+/* ---------- toolbar ---------- */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:13px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;box-shadow:0 2px 10px rgba(76,29,149,.05)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;padding:9px 11px;font-size:.92rem;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--surface3)}
+.field.grow{flex:1 1 220px}
+.result-note{font-size:.85rem;color:var(--muted);padding-bottom:10px}
+
+/* ---------- pipeline board ---------- */
+.board{display:grid;grid-template-columns:repeat(6,minmax(218px,1fr));gap:12px;
+  overflow-x:auto;padding:14px 2px 16px;align-items:start;scroll-snap-type:x proximity}
+.col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:11px;min-height:180px;scroll-snap-align:start}
+.col.drag-over{outline:3px dashed var(--primary);outline-offset:-3px}
+.col-head{display:flex;align-items:center;gap:8px;padding:2px 3px 10px}
+.dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.col-head h3{margin:0;font-size:.92rem}
+.col-count{margin-inline-start:auto;background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 9px}
+.col-empty{color:var(--muted);font-size:.84rem;text-align:center;padding:20px 6px;border:1.5px dashed var(--border);border-radius:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;
+  margin-bottom:10px;cursor:pointer;box-shadow:0 2px 8px rgba(76,29,149,.06);transition:transform .12s,border-color .12s}
+.card:hover{border-color:var(--primary);transform:translateY(-1px)}
+.card[draggable="true"]{cursor:grab}
+.card-top{display:flex;gap:10px;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:.86rem;background:linear-gradient(135deg,var(--primary-strong),var(--accent))}
+.card h4{margin:0;font-size:.93rem;line-height:1.3}
+.card .job{margin:1px 0 0;color:var(--muted);font-size:.78rem;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 8px}
+.chip{font-size:.7rem;font-weight:600;background:var(--surface2);border-radius:999px;padding:2px 8px}
+.card-foot{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.score-badge{font-weight:800;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:1px 7px}
+.score-badge.none{color:var(--muted);background:var(--surface2);font-weight:600}
+.advance{margin-inline-start:auto;border:1px solid var(--border);background:var(--surface);
+  border-radius:9px;padding:4px 9px;font-size:.76rem;font-weight:700}
+.advance:hover{border-color:var(--primary);color:var(--primary-strong)}
+html[data-theme="dark"] .advance:hover{color:var(--primary)}
+.next-int{font-size:.74rem;color:var(--info);background:var(--info-soft);border-radius:8px;padding:3px 8px;margin-top:8px;display:inline-block}
+
+/* ---------- metrics / upcoming ---------- */
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(76,29,149,.05)}
+.panel h3{margin:0 0 4px;font-size:1.02rem}
+.panel .sub{margin:0 0 14px;color:var(--muted);font-size:.85rem}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+.metric{background:var(--surface2);border-radius:14px;padding:13px 14px}
+.metric .v{font-size:1.55rem;font-weight:800;line-height:1.15}
+.metric .l{font-size:.78rem;color:var(--muted);font-weight:600}
+.metric .f{font-size:.7rem;color:var(--muted);margin-top:3px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
+.bar-track{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .35s}
+.up-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.up-item:last-child{border-bottom:none}
+.up-when{background:var(--accent-soft);color:var(--accent);border-radius:11px;padding:7px 9px;
+  font-size:.74rem;font-weight:800;text-align:center;min-width:74px;line-height:1.35}
+.up-item h4{margin:0;font-size:.92rem}
+.up-item p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
+.up-item .btn{margin-inline-start:auto;flex:0 0 auto}
+.empty-note{color:var(--muted);font-size:.9rem;padding:14px 0}
+
+/* ---------- case study ---------- */
+.case{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.case .panel p,.case .panel li{font-size:.9rem}
+.case ul{margin:8px 0 0;padding-inline-start:19px}
+.case li{margin:5px 0}
+.honest{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--radius);
+  padding:14px 17px;font-size:.9rem;margin-top:14px}
+footer{color:var(--muted);font-size:.84rem;text-align:center;padding:8px 0 0}
+
+/* ---------- drawer ---------- */
+.overlay{position:fixed;inset:0;background:rgba(24,10,45,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(480px,100vw);z-index:61;
+  background:var(--surface);box-shadow:var(--shadow);overflow-y:auto;padding:20px;
+  transform:translateX(105%);transition:transform .25s}
+[dir="rtl"] .drawer{transform:translateX(-105%)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;gap:12px;align-items:flex-start}
+.drawer-head .avatar{width:52px;height:52px;font-size:1.05rem}
+.drawer-head h2{margin:0;font-size:1.22rem;line-height:1.3}
+.drawer-head p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.icon-btn{margin-inline-start:auto;border:1px solid var(--border);background:var(--surface);
+  width:36px;height:36px;border-radius:10px;font-size:1rem;flex:0 0 auto}
+.d-sec{border-top:1px solid var(--border);padding:16px 0 4px;margin-top:16px}
+.d-sec h3{margin:0 0 10px;font-size:.98rem}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;font-size:.88rem}
+.meta-grid .k{color:var(--muted);font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.skill-row{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-size:.87rem}
+.skill-track{height:9px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.skill-fill{height:100%;background:linear-gradient(90deg,var(--primary-strong),var(--accent));border-radius:999px}
+.crit-row{display:flex;align-items:center;gap:10px;margin:9px 0;flex-wrap:wrap}
+.crit-row .crit-name{flex:1 1 150px;font-size:.9rem;font-weight:600}
+.stars{display:flex;gap:3px}
+.star{border:none;background:none;font-size:1.35rem;line-height:1;padding:2px;color:var(--border)}
+.star.on{color:var(--star)}
+.avg-line{font-size:.95rem;margin-top:10px}
+.avg-line b{font-size:1.25rem;color:var(--warn)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.form-msg{font-size:.86rem;border-radius:10px;padding:9px 12px;margin-top:11px;display:none}
+.form-msg.err{display:block;background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.form-msg.ok{display:block;background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.note-item{background:var(--surface2);border-radius:11px;padding:9px 12px;margin:8px 0;font-size:.88rem}
+.note-item time{display:block;color:var(--muted);font-size:.74rem;margin-top:4px}
+.decision-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+.stage-line{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.stage-line select{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(-50%,80px);z-index:80;
+  background:var(--text);color:var(--bg);padding:12px 20px;border-radius:13px;font-weight:600;
+  font-size:.92rem;box-shadow:var(--shadow);transition:transform .3s;max-width:min(92vw,560px);text-align:center}
+[dir="rtl"] .toast{transform:translate(50%,80px)}
+.toast.show{transform:translate(-50%,0)}
+[dir="rtl"] .toast.show{transform:translate(50%,0)}
+
+@media (max-width:1100px){
+  .grid2{grid-template-columns:1fr}
+  .case{grid-template-columns:1fr}
+  .metric-row{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 13px 44px}
+  .top-in{padding:10px 13px}
+  .logo p{display:none}
+  .jobs-rail{grid-auto-columns:78vw}
+  .board{grid-template-columns:repeat(6,80vw)}
+  .toolbar .field{flex:1 1 44%}
+  .toolbar .field.grow{flex:1 1 100%}
+  .form-grid{grid-template-columns:1fr}
+  .meta-grid{grid-template-columns:1fr 1fr}
+  .bar-row{grid-template-columns:96px 1fr 30px}
+  .drawer{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg>
+      </div>
+      <div>
+        <h1>HireBoard</h1>
+        <p data-i18n="tagline">Recruitment Pipeline &amp; Candidate Review</p>
+      </div>
+    </div>
+    <span class="badge-demo" data-i18n="demoBadge">Portfolio Demo · Sample Data</span>
+    <div class="top-actions">
+      <button class="btn" id="langBtn" type="button" aria-label="Switch language">العربية</button>
+      <button class="btn" id="themeBtn" type="button" aria-label="Toggle theme"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Open roles -->
+  <div class="sec-head">
+    <h2 data-i18n="openRoles">Open roles</h2>
+    <p data-i18n="openRolesSub">Select a role to filter the pipeline. Counts are computed live from the sample candidates below.</p>
+    <span class="spacer"></span>
+    <button class="btn small" id="clearJobBtn" type="button" data-i18n="showAllRoles">Show all roles</button>
+  </div>
+  <section class="jobs-rail" id="jobsRail" aria-label="Open roles"></section>
+
+  <!-- Pipeline -->
+  <div class="sec-head">
+    <h2 data-i18n="pipeline">Candidate pipeline</h2>
+    <p data-i18n="pipelineSub">Drag a card to another stage, use its advance button, or open it for the full review.</p>
+  </div>
+  <div class="toolbar" role="search">
+    <div class="field grow">
+      <label for="searchInput" data-i18n="search">Search</label>
+      <input id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="Name, skill or role…">
+    </div>
+    <div class="field">
+      <label for="jobFilter" data-i18n="role">Role</label>
+      <select id="jobFilter"></select>
+    </div>
+    <div class="field">
+      <label for="stageFilter" data-i18n="stage">Stage</label>
+      <select id="stageFilter"></select>
+    </div>
+    <div class="field">
+      <label for="skillFilter" data-i18n="skill">Skill</label>
+      <select id="skillFilter"></select>
+    </div>
+    <div class="result-note" id="resultNote" aria-live="polite"></div>
+  </div>
+  <section class="board" id="board" aria-label="Candidate pipeline"></section>
+
+  <!-- Metrics + upcoming (computed, after the working pipeline) -->
+  <div class="sec-head">
+    <h2 data-i18n="insights">Pipeline insights</h2>
+    <p data-i18n="insightsSub">Every number below is computed from the candidates and interviews on this page — change a stage or a score and watch them move.</p>
+  </div>
+  <div class="grid2">
+    <section class="panel" aria-label="Metrics">
+      <h3 data-i18n="metricsTitle">Computed metrics</h3>
+      <p class="sub" data-i18n="metricsSub">Derived in the browser from the sample dataset. Nothing is hard-coded.</p>
+      <div class="metric-row" id="metricRow"></div>
+      <h3 data-i18n="perStage">Candidates per stage</h3>
+      <div id="stageBars"></div>
+    </section>
+    <section class="panel" aria-label="Upcoming interviews">
+      <h3 data-i18n="upcoming">Upcoming interviews</h3>
+      <p class="sub" data-i18n="upcomingSub">Scheduled from candidate cards. The scheduler blocks overlaps for the same interviewer or candidate.</p>
+      <div id="upcomingList"></div>
+    </section>
+  </div>
+
+  <!-- Case study -->
+  <div class="sec-head">
+    <h2 data-i18n="caseTitle">Case study</h2>
+    <p data-i18n="caseSub">An honest summary of what this demo is — and what it is not.</p>
+  </div>
+  <div class="case">
+    <section class="panel">
+      <h3 data-i18n="caseProblemT">The problem</h3>
+      <p data-i18n="caseProblem">Small hiring teams often track candidates in scattered spreadsheets and chat threads. Stages go stale, interview feedback lives in someone's notebook, and double-booked interviews embarrass everyone.</p>
+    </section>
+    <section class="panel">
+      <h3 data-i18n="caseSolutionT">The solution in this demo</h3>
+      <ul>
+        <li data-i18n="caseSol1">One pipeline board with six stages; cards move by drag, button, or the candidate review panel.</li>
+        <li data-i18n="caseSol2">A structured scorecard (four criteria, 1–5 stars) with a computed average per candidate.</li>
+        <li data-i18n="caseSol3">Interview scheduling that refuses overlaps for the same interviewer or the same candidate.</li>
+        <li data-i18n="caseSol4">Decisions with a recorded reason, notes, and metrics computed from the data — never typed in by hand.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h3 data-i18n="caseLimitsT">Production limits</h3>
+      <ul>
+        <li data-i18n="caseLim1">No backend, accounts, or permissions — data lives in page memory and resets on reload.</li>
+        <li data-i18n="caseLim2">No real email, calendar invites, CV uploads, or job-board integrations.</li>
+        <li data-i18n="caseLim3">A production version needs a database, role-based access, audit logs, and candidate-data privacy handling (consent, retention, deletion).</li>
+        <li data-i18n="caseLim4">All names, roles, and numbers here are invented sample data. No real clients, candidates, or results are claimed.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="honest" data-i18n="honest">Honesty note: HireBoard is a portfolio demonstration built to show interface and interaction quality. Every candidate is a clearly labelled sample, and no hiring outcome shown here is real.</div>
+
+  <footer data-i18n="footer">HireBoard · Portfolio Demo · Sample Data — single-file HTML, no external assets.</footer>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Candidate review"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+var I18N = {
+en:{
+  tagline:"Recruitment Pipeline & Candidate Review",
+  demoBadge:"Portfolio Demo · Sample Data",
+  openRoles:"Open roles",
+  openRolesSub:"Select a role to filter the pipeline. Counts are computed live from the sample candidates below.",
+  showAllRoles:"Show all roles",
+  pipeline:"Candidate pipeline",
+  pipelineSub:"Drag a card to another stage, use its advance button, or open it for the full review.",
+  search:"Search", searchPh:"Name, skill or role…",
+  role:"Role", stage:"Stage", skill:"Skill",
+  allRoles:"All roles", allStages:"All stages", allSkills:"All skills",
+  showing:"Showing {a} of {b} candidates",
+  insights:"Pipeline insights",
+  insightsSub:"Every number below is computed from the candidates and interviews on this page — change a stage or a score and watch them move.",
+  metricsTitle:"Computed metrics",
+  metricsSub:"Derived in the browser from the sample dataset. Nothing is hard-coded.",
+  perStage:"Candidates per stage",
+  upcoming:"Upcoming interviews",
+  upcomingSub:"Scheduled from candidate cards. The scheduler blocks overlaps for the same interviewer or candidate.",
+  caseTitle:"Case study",
+  caseSub:"An honest summary of what this demo is — and what it is not.",
+  caseProblemT:"The problem",
+  caseProblem:"Small hiring teams often track candidates in scattered spreadsheets and chat threads. Stages go stale, interview feedback lives in someone's notebook, and double-booked interviews embarrass everyone.",
+  caseSolutionT:"The solution in this demo",
+  caseSol1:"One pipeline board with six stages; cards move by drag, button, or the candidate review panel.",
+  caseSol2:"A structured scorecard (four criteria, 1–5 stars) with a computed average per candidate.",
+  caseSol3:"Interview scheduling that refuses overlaps for the same interviewer or the same candidate.",
+  caseSol4:"Decisions with a recorded reason, notes, and metrics computed from the data — never typed in by hand.",
+  caseLimitsT:"Production limits",
+  caseLim1:"No backend, accounts, or permissions — data lives in page memory and resets on reload.",
+  caseLim2:"No real email, calendar invites, CV uploads, or job-board integrations.",
+  caseLim3:"A production version needs a database, role-based access, audit logs, and candidate-data privacy handling (consent, retention, deletion).",
+  caseLim4:"All names, roles, and numbers here are invented sample data. No real clients, candidates, or results are claimed.",
+  honest:"Honesty note: HireBoard is a portfolio demonstration built to show interface and interaction quality. Every candidate is a clearly labelled sample, and no hiring outcome shown here is real.",
+  footer:"HireBoard · Portfolio Demo · Sample Data — single-file HTML, no external assets.",
+  dark:"Dark", light:"Light",
+  candidates:"candidates", candidate:"candidate", openings:"openings", opening:"opening",
+  yrs:"yrs exp", appliedAgo:"Applied {d}d ago", appliedToday:"Applied today",
+  notScored:"Not scored", advance:"Advance", review:"Review",
+  noCandidates:"No candidates match here.",
+  nextInterview:"Next: {when}",
+  mTotal:"Total candidates", mTotalF:"across all open roles",
+  mAvg:"Average score", mAvgF:"mean of scored candidates (of 5)",
+  mUpcoming:"Upcoming interviews", mUpcomingF:"from now, all roles",
+  mConv:"Offer conversion", mConvF:"(offer + hired) ÷ all candidates",
+  noUpcoming:"No upcoming interviews. Open a candidate and schedule one.",
+  cancel:"Cancel", with:"with", interviewer:"Interviewer",
+  sampleTag:"Sample candidate",
+  stage_applied:"Applied", stage_screening:"Screening", stage_interview:"Interview",
+  stage_offer:"Offer", stage_hired:"Hired", stage_rejected:"Rejected",
+  dept_engineering:"Engineering", dept_design:"Design", dept_support:"Customer Support",
+  dept_data:"Data", dept_operations:"Operations",
+  loc_remote:"Remote", loc_hybridCairo:"Hybrid · Cairo", loc_onsiteGiza:"On-site · Giza", loc_hybridAlex:"Hybrid · Alexandria",
+  type_full:"Full-time", type_contract:"Contract",
+  level_senior:"Senior", level_mid:"Mid-level", level_junior:"Junior",
+  dExperience:"Experience", dLocation:"Location", dSource:"Source", dApplied:"Applied",
+  dStage:"Current stage", moveTo:"Move to stage",
+  dSkills:"Skills", skillLevel:"Level {a}/5",
+  dScorecard:"Interview scorecard", dScorecardSub:"Tap stars to score each criterion. The average updates instantly.",
+  crit_technical:"Technical skills", crit_communication:"Communication",
+  crit_problem:"Problem solving", crit_culture:"Team fit",
+  average:"Average", ofFive:"/ 5", scoredCount:"{a} of {b} criteria scored",
+  dSchedule:"Schedule interview", dDate:"Date", dTime:"Time", dType:"Type",
+  type_video:"Video call", type_phone:"Phone", type_onsite:"On-site", type_panel:"Panel",
+  scheduleBtn:"Schedule interview", durationNote:"Each interview is booked for 60 minutes.",
+  errPickDateTime:"Please pick a date and a time.",
+  errPast:"That time is in the past. Pick a future slot.",
+  errConflictInterviewer:"Conflict: {name} already has an interview overlapping that time.",
+  errConflictCandidate:"Conflict: this candidate already has an interview overlapping that time.",
+  okScheduled:"Interview scheduled for {when}.",
+  dInterviews:"Interviews for this candidate", noInterviews:"None scheduled yet.",
+  dNotes:"Notes", notePh:"Add a note about this candidate…", addNote:"Add note",
+  errNoteEmpty:"Write a note first.",
+  dDecision:"Decision", decisionSub:"Accepting moves the candidate forward; rejecting records the reason and updates the metrics.",
+  reasonPh:"Reason (required to reject)…",
+  btnOffer:"Move to Offer", btnHire:"Hire", btnReject:"Reject",
+  errReason:"A reason is required to reject a candidate.",
+  decisionRecorded:"Decision recorded: {stage}.",
+  movedTo:"{name} moved to {stage}.",
+  noteAdded:"Note added.",
+  interviewCancelled:"Interview cancelled.",
+  close:"Close",
+  src_referral:"Referral", src_board:"Job board", src_site:"Careers page", src_agency:"Agency (sample)",
+  summaryLabel:"Summary"
+},
+ar:{
+  tagline:"خط توظيف ومراجعة مرشحين",
+  demoBadge:"عرض بورتوفوليو · بيانات تجريبية",
+  openRoles:"الوظائف المفتوحة",
+  openRolesSub:"اختر وظيفة لفلترة خط التوظيف. الأعداد محسوبة مباشرة من المرشحين التجريبيين بالأسفل.",
+  showAllRoles:"عرض كل الوظائف",
+  pipeline:"خط المرشحين",
+  pipelineSub:"اسحب بطاقة لمرحلة أخرى، أو استخدم زر التقديم، أو افتحها للمراجعة الكاملة.",
+  search:"بحث", searchPh:"اسم أو مهارة أو وظيفة…",
+  role:"الوظيفة", stage:"المرحلة", skill:"المهارة",
+  allRoles:"كل الوظائف", allStages:"كل المراحل", allSkills:"كل المهارات",
+  showing:"عرض {a} من {b} مرشح",
+  insights:"مؤشرات خط التوظيف",
+  insightsSub:"كل رقم بالأسفل محسوب من المرشحين والمقابلات في هذه الصفحة — غيّر مرحلة أو تقييمًا وشاهد الأرقام تتحرك.",
+  metricsTitle:"مؤشرات محسوبة",
+  metricsSub:"مشتقة في المتصفح من البيانات التجريبية. لا شيء مكتوب يدويًا.",
+  perStage:"المرشحون في كل مرحلة",
+  upcoming:"المقابلات القادمة",
+  upcomingSub:"تُجدول من بطاقات المرشحين. نظام الجدولة يمنع التعارض لنفس المحاوِر أو نفس المرشح.",
+  caseTitle:"دراسة حالة",
+  caseSub:"ملخص صادق لما يقدمه هذا العرض — وما لا يقدمه.",
+  caseProblemT:"المشكلة",
+  caseProblem:"فرق التوظيف الصغيرة غالبًا تتابع المرشحين في جداول مبعثرة ومحادثات متفرقة. المراحل تتقادم، وملاحظات المقابلات تبقى في دفتر أحدهم، والمقابلات المتعارضة تُحرج الجميع.",
+  caseSolutionT:"الحل في هذا العرض",
+  caseSol1:"لوحة خط توظيف واحدة بست مراحل؛ البطاقات تتحرك بالسحب أو الزر أو لوحة مراجعة المرشح.",
+  caseSol2:"بطاقة تقييم منظمة (أربعة معايير، من نجمة إلى خمس) بمتوسط محسوب لكل مرشح.",
+  caseSol3:"جدولة مقابلات ترفض التعارض لنفس المحاوِر أو نفس المرشح.",
+  caseSol4:"قرارات بسبب مسجل، وملاحظات، ومؤشرات محسوبة من البيانات — لا تُكتب يدويًا أبدًا.",
+  caseLimitsT:"حدود الإنتاج",
+  caseLim1:"لا خادم ولا حسابات ولا صلاحيات — البيانات في ذاكرة الصفحة وتُصفَّر عند إعادة التحميل.",
+  caseLim2:"لا بريد حقيقي ولا دعوات تقويم ولا رفع سير ذاتية ولا ربط بمواقع وظائف.",
+  caseLim3:"نسخة الإنتاج تحتاج قاعدة بيانات وصلاحيات حسب الدور وسجل تدقيق ومعالجة خصوصية لبيانات المرشحين (موافقة، احتفاظ، حذف).",
+  caseLim4:"كل الأسماء والوظائف والأرقام هنا بيانات تجريبية مخترعة. لا ادعاء لعملاء أو مرشحين أو نتائج حقيقية.",
+  honest:"ملحوظة صدق: HireBoard عرض بورتوفوليو بُني لإظهار جودة الواجهة والتفاعل. كل مرشح موسوم بوضوح كعينة تجريبية، ولا نتيجة توظيف معروضة هنا حقيقية.",
+  footer:"HireBoard · عرض بورتوفوليو · بيانات تجريبية — ملف HTML واحد، بلا أي أصول خارجية.",
+  dark:"مظلم", light:"نهاري",
+  candidates:"مرشح", candidate:"مرشح", openings:"شواغر", opening:"شاغر",
+  yrs:"سنوات خبرة", appliedAgo:"تقدّم قبل {d} يوم", appliedToday:"تقدّم اليوم",
+  notScored:"غير مُقيَّم", advance:"تقديم", review:"مراجعة",
+  noCandidates:"لا مرشحين مطابقين هنا.",
+  nextInterview:"القادمة: {when}",
+  mTotal:"إجمالي المرشحين", mTotalF:"عبر كل الوظائف المفتوحة",
+  mAvg:"متوسط التقييم", mAvgF:"متوسط المرشحين المُقيَّمين (من 5)",
+  mUpcoming:"مقابلات قادمة", mUpcomingF:"من الآن، كل الوظائف",
+  mConv:"نسبة الوصول للعرض", mConvF:"(عرض + تعيين) ÷ كل المرشحين",
+  noUpcoming:"لا مقابلات قادمة. افتح مرشحًا وجدول واحدة.",
+  cancel:"إلغاء", with:"مع", interviewer:"المحاوِر",
+  sampleTag:"مرشح تجريبي",
+  stage_applied:"تقدّم", stage_screening:"فرز", stage_interview:"مقابلة",
+  stage_offer:"عرض", stage_hired:"تم التعيين", stage_rejected:"مرفوض",
+  dept_engineering:"الهندسة", dept_design:"التصميم", dept_support:"دعم العملاء",
+  dept_data:"البيانات", dept_operations:"العمليات",
+  loc_remote:"عن بُعد", loc_hybridCairo:"هجين · القاهرة", loc_onsiteGiza:"حضوري · الجيزة", loc_hybridAlex:"هجين · الإسكندرية",
+  type_full:"دوام كامل", type_contract:"عقد",
+  level_senior:"أول", level_mid:"متوسط", level_junior:"مبتدئ",
+  dExperience:"الخبرة", dLocation:"الموقع", dSource:"المصدر", dApplied:"تاريخ التقديم",
+  dStage:"المرحلة الحالية", moveTo:"نقل إلى مرحلة",
+  dSkills:"المهارات", skillLevel:"المستوى {a}/5",
+  dScorecard:"بطاقة تقييم المقابلة", dScorecardSub:"اضغط النجوم لتقييم كل معيار. المتوسط يتحدث فورًا.",
+  crit_technical:"المهارات التقنية", crit_communication:"التواصل",
+  crit_problem:"حل المشكلات", crit_culture:"الملاءمة للفريق",
+  average:"المتوسط", ofFive:"/ 5", scoredCount:"تم تقييم {a} من {b} معايير",
+  dSchedule:"جدولة مقابلة", dDate:"التاريخ", dTime:"الوقت", dType:"النوع",
+  type_video:"مكالمة فيديو", type_phone:"هاتف", type_onsite:"حضوري", type_panel:"لجنة",
+  scheduleBtn:"جدولة المقابلة", durationNote:"كل مقابلة تُحجز لمدة 60 دقيقة.",
+  errPickDateTime:"من فضلك اختر التاريخ والوقت.",
+  errPast:"هذا الوقت في الماضي. اختر موعدًا قادمًا.",
+  errConflictInterviewer:"تعارض: لدى {name} مقابلة أخرى تتداخل مع هذا الوقت.",
+  errConflictCandidate:"تعارض: لدى هذا المرشح مقابلة أخرى تتداخل مع هذا الوقت.",
+  okScheduled:"تمت جدولة المقابلة في {when}.",
+  dInterviews:"مقابلات هذا المرشح", noInterviews:"لا مقابلات مجدولة بعد.",
+  dNotes:"الملاحظات", notePh:"أضف ملاحظة عن هذا المرشح…", addNote:"إضافة ملاحظة",
+  errNoteEmpty:"اكتب ملاحظة أولًا.",
+  dDecision:"القرار", decisionSub:"القبول ينقل المرشح للأمام؛ والرفض يسجل السبب ويحدّث المؤشرات.",
+  reasonPh:"السبب (مطلوب عند الرفض)…",
+  btnOffer:"نقل إلى العرض", btnHire:"تعيين", btnReject:"رفض",
+  errReason:"السبب مطلوب لرفض مرشح.",
+  decisionRecorded:"سُجّل القرار: {stage}.",
+  movedTo:"تم نقل {name} إلى {stage}.",
+  noteAdded:"أُضيفت الملاحظة.",
+  interviewCancelled:"أُلغيت المقابلة.",
+  close:"إغلاق",
+  src_referral:"ترشيح", src_board:"موقع وظائف", src_site:"صفحة الوظائف", src_agency:"وكالة (تجريبي)",
+  summaryLabel:"نبذة"
+}
+};
+
+/* ================= sample data ================= */
+var STAGES = ["applied","screening","interview","offer","hired","rejected"];
+var CRITERIA = ["technical","communication","problem","culture"];
+
+var JOBS = [
+ {id:"j1", title:{en:"Senior Frontend Engineer",ar:"مهندس واجهات أمامية أول"}, dept:"engineering", loc:"remote", type:"full", level:"senior", openings:2},
+ {id:"j2", title:{en:"Product Designer",ar:"مصمم منتجات"}, dept:"design", loc:"hybridCairo", type:"full", level:"mid", openings:1},
+ {id:"j3", title:{en:"Backend Engineer (Node.js)",ar:"مهندس خلفية (Node.js)"}, dept:"engineering", loc:"remote", type:"full", level:"mid", openings:2},
+ {id:"j4", title:{en:"Customer Success Specialist",ar:"أخصائي نجاح عملاء"}, dept:"support", loc:"hybridAlex", type:"full", level:"junior", openings:3},
+ {id:"j5", title:{en:"Data Analyst",ar:"محلل بيانات"}, dept:"data", loc:"remote", type:"contract", level:"mid", openings:1},
+ {id:"j6", title:{en:"Operations Coordinator",ar:"منسق عمليات"}, dept:"operations", loc:"onsiteGiza", type:"full", level:"junior", openings:1}
+];
+
+var INTERVIEWERS = [
+ {id:"i1", name:{en:"Sara M. (Sample Interviewer)",ar:"سارة م. (محاوِرة تجريبية)"}},
+ {id:"i2", name:{en:"Omar K. (Sample Interviewer)",ar:"عمر ك. (محاوِر تجريبي)"}},
+ {id:"i3", name:{en:"Lina H. (Sample Interviewer)",ar:"لينا ح. (محاوِرة تجريبية)"}},
+ {id:"i4", name:{en:"Karim T. (Sample Interviewer)",ar:"كريم ت. (محاوِر تجريبي)"}}
+];
+
+/* Every candidate is an invented sample, labelled as such in the UI. */
+var CANDIDATES = [
+ {id:"c1", name:{en:"Maya R. — Sample",ar:"مايا ر. — تجريبي"}, job:"j1", stage:"interview", years:7, loc:"remote", src:"referral", appliedDays:9,
+  skills:[["React",5],["TypeScript",5],["CSS",4],["Testing",4]],
+  scores:{technical:5,communication:4,problem:5,culture:4},
+  summary:{en:"Sample profile: led a design-system rebuild at a fictional SaaS company.",ar:"ملف تجريبي: قادت إعادة بناء نظام تصميم في شركة برمجيات خيالية."},
+  notes:[{text:"Sample note: strong portfolio walkthrough; ask about performance budgets next round.",at:Date.now()-86400000*2}]},
+ {id:"c2", name:{en:"Youssef A. — Sample",ar:"يوسف أ. — تجريبي"}, job:"j1", stage:"screening", years:5, loc:"hybridCairo", src:"board", appliedDays:4,
+  skills:[["React",4],["JavaScript",5],["Accessibility",3]],
+  scores:{technical:4,communication:0,problem:0,culture:0},
+  summary:{en:"Sample profile: e-commerce storefronts, focus on checkout flows.",ar:"ملف تجريبي: متاجر إلكترونية مع تركيز على خطوات الدفع."}, notes:[]},
+ {id:"c3", name:{en:"Nour E. — Sample",ar:"نور ع. — تجريبي"}, job:"j1", stage:"applied", years:3, loc:"remote", src:"site", appliedDays:1,
+  skills:[["Vue",4],["CSS",5],["Figma",3]],
+  scores:{technical:0,communication:0,problem:0,culture:0},
+  summary:{en:"Sample profile: marketing sites and landing pages.",ar:"ملف تجريبي: مواقع تسويقية وصفحات هبوط."}, notes:[]},
+ {id:"c4", name:{en:"Adam S. — Sample",ar:"آدم س. — تجريبي"}, job:"j3", stage:"interview", years:6, loc:"remote", src:"referral", appliedDays:12,
+  skills:[["Node.js",5],["PostgreSQL",4],["APIs",5],["Docker",3]],
+  scores:{technical:5,communication:3,problem:4,culture:4},
+  summary:{en:"Sample profile: payment APIs and queue workers at a fictional fintech.",ar:"ملف تجريبي: واجهات دفع ومعالجات طوابير في شركة مالية خيالية."}, notes:[]},
+ {id:"c5", name:{en:"Hana W. — Sample",ar:"هنا و. — تجريبي"}, job:"j3", stage:"offer", years:8, loc:"remote", src:"agency", appliedDays:21,
+  skills:[["Node.js",5],["System Design",5],["PostgreSQL",5],["Mentoring",4]],
+  scores:{technical:5,communication:5,problem:5,culture:5},
+  summary:{en:"Sample profile: scaled a fictional booking platform to multi-region.",ar:"ملف تجريبي: وسّعت منصة حجوزات خيالية لعدة مناطق."},
+  notes:[{text:"Sample note: offer drafted; waiting on fictional start-date confirmation.",at:Date.now()-86400000}]},
+ {id:"c6", name:{en:"Karim D. — Sample",ar:"كريم د. — تجريبي"}, job:"j3", stage:"applied", years:2, loc:"onsiteGiza", src:"board", appliedDays:2,
+  skills:[["Node.js",3],["MySQL",3],["Git",4]],
+  scores:{technical:0,communication:0,problem:0,culture:0},
+  summary:{en:"Sample profile: CRUD services and internal tools.",ar:"ملف تجريبي: خدمات بيانات وأدوات داخلية."}, notes:[]},
+ {id:"c7", name:{en:"Salma F. — Sample",ar:"سلمى ف. — تجريبي"}, job:"j2", stage:"interview", years:5, loc:"hybridCairo", src:"site", appliedDays:8,
+  skills:[["Figma",5],["UX Research",4],["Prototyping",5],["Design Systems",4]],
+  scores:{technical:4,communication:5,problem:4,culture:5},
+  summary:{en:"Sample profile: mobile banking flows at a fictional startup.",ar:"ملف تجريبي: تدفقات بنكية على الهاتف في شركة ناشئة خيالية."}, notes:[]},
+ {id:"c8", name:{en:"Tarek N. — Sample",ar:"طارق ن. — تجريبي"}, job:"j2", stage:"screening", years:4, loc:"remote", src:"board", appliedDays:5,
+  skills:[["Figma",4],["Illustration",4],["Motion",3]],
+  scores:{technical:3,communication:4,problem:0,culture:0},
+  summary:{en:"Sample profile: brand-heavy product pages.",ar:"ملف تجريبي: صفحات منتجات ذات هوية بصرية قوية."}, notes:[]},
+ {id:"c9", name:{en:"Dina M. — Sample",ar:"دينا م. — تجريبي"}, job:"j2", stage:"rejected", years:3, loc:"hybridCairo", src:"board", appliedDays:15,
+  skills:[["Figma",3],["Photoshop",4]],
+  scores:{technical:2,communication:3,problem:2,culture:3},
+  summary:{en:"Sample profile: print and social design background.",ar:"ملف تجريبي: خلفية في التصميم المطبوع والسوشيال."},
+  notes:[{text:"Sample decision: portfolio focused on print; role needs product UX depth.",at:Date.now()-86400000*6}]},
+ {id:"c10", name:{en:"Omar B. — Sample",ar:"عمر ب. — تجريبي"}, job:"j4", stage:"screening", years:2, loc:"hybridAlex", src:"site", appliedDays:3,
+  skills:[["Support Tools",4],["English",5],["CRM",3]],
+  scores:{technical:0,communication:4,problem:0,culture:4},
+  summary:{en:"Sample profile: chat support for a fictional retailer.",ar:"ملف تجريبي: دعم عبر المحادثة لمتجر خيالي."}, notes:[]},
+ {id:"c11", name:{en:"Rana G. — Sample",ar:"رنا ج. — تجريبي"}, job:"j4", stage:"hired", years:4, loc:"hybridAlex", src:"referral", appliedDays:30,
+  skills:[["CRM",5],["English",5],["Onboarding",4],["Support Tools",4]],
+  scores:{technical:4,communication:5,problem:4,culture:5},
+  summary:{en:"Sample profile: onboarding playbooks for fictional SMB clients.",ar:"ملف تجريبي: أدلة تأهيل لعملاء خياليين من الشركات الصغيرة."},
+  notes:[{text:"Sample note: fictional offer accepted in this demo dataset.",at:Date.now()-86400000*10}]},
+ {id:"c12", name:{en:"Mostafa H. — Sample",ar:"مصطفى ح. — تجريبي"}, job:"j4", stage:"applied", years:1, loc:"hybridAlex", src:"board", appliedDays:0,
+  skills:[["English",4],["Excel",3]],
+  scores:{technical:0,communication:0,problem:0,culture:0},
+  summary:{en:"Sample profile: call-centre experience, first SaaS application.",ar:"ملف تجريبي: خبرة مركز اتصال، أول تقديم لشركة برمجيات."}, notes:[]},
+ {id:"c13", name:{en:"Farah L. — Sample",ar:"فرح ل. — تجريبي"}, job:"j5", stage:"interview", years:5, loc:"remote", src:"referral", appliedDays:10,
+  skills:[["SQL",5],["Python",4],["Dashboards",5],["Statistics",4]],
+  scores:{technical:5,communication:4,problem:4,culture:4},
+  summary:{en:"Sample profile: product analytics for a fictional marketplace.",ar:"ملف تجريبي: تحليلات منتج لسوق إلكتروني خيالي."}, notes:[]},
+ {id:"c14", name:{en:"Seif P. — Sample",ar:"سيف ب. — تجريبي"}, job:"j5", stage:"applied", years:3, loc:"remote", src:"board", appliedDays:2,
+  skills:[["SQL",4],["Excel",5],["Power BI",4]],
+  scores:{technical:0,communication:0,problem:0,culture:0},
+  summary:{en:"Sample profile: operations reporting and KPI packs.",ar:"ملف تجريبي: تقارير عمليات وحزم مؤشرات أداء."}, notes:[]},
+ {id:"c15", name:{en:"Laila Q. — Sample",ar:"ليلى ق. — تجريبي"}, job:"j6", stage:"offer", years:3, loc:"onsiteGiza", src:"site", appliedDays:18,
+  skills:[["Scheduling",5],["Excel",4],["Vendor Management",4]],
+  scores:{technical:4,communication:4,problem:5,culture:4},
+  summary:{en:"Sample profile: coordinated fictional field-service crews.",ar:"ملف تجريبي: نسّقت فرق خدمة ميدانية خيالية."}, notes:[]},
+ {id:"c16", name:{en:"Hassan V. — Sample",ar:"حسن ف. — تجريبي"}, job:"j6", stage:"rejected", years:2, loc:"onsiteGiza", src:"board", appliedDays:14,
+  skills:[["Scheduling",3],["Excel",3]],
+  scores:{technical:2,communication:2,problem:3,culture:2},
+  summary:{en:"Sample profile: warehouse admin background.",ar:"ملف تجريبي: خلفية إدارة مخازن."},
+  notes:[{text:"Sample decision: scheduling exercise below the bar for this role.",at:Date.now()-86400000*5}]}
+];
+
+/* Seed interviews relative to "now" so the demo always shows upcoming ones. */
+function daysFromNow(d,h,m){ var t=new Date(); t.setDate(t.getDate()+d); t.setHours(h,m||0,0,0); return t.getTime(); }
+var INTERVIEWS = [
+ {id:"v1", cand:"c1", interviewer:"i1", at:daysFromNow(1,10,0), type:"video"},
+ {id:"v2", cand:"c4", interviewer:"i2", at:daysFromNow(1,13,0), type:"panel"},
+ {id:"v3", cand:"c7", interviewer:"i3", at:daysFromNow(2,11,0), type:"onsite"},
+ {id:"v4", cand:"c13", interviewer:"i4", at:daysFromNow(3,12,30), type:"video"}
+];
+var interviewSeq = 100;
+
+/* ================= state & helpers ================= */
+var lang = (document.documentElement.getAttribute("lang")==="ar") ? "ar" : "en";
+var filters = { q:"", job:"all", stage:"all", skill:"all" };
+var openCandidateId = null;
+
+function t(key, vars){
+  var s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if(vars){ for(var k in vars){ s = s.split("{"+k+"}").join(vars[k]); } }
+  return s;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function num(n){ return Number(n).toLocaleString(lang==="ar"?"ar-EG-u-nu-latn":"en-US"); }
+function jobById(id){ return JOBS.filter(function(j){return j.id===id;})[0]; }
+function candById(id){ return CANDIDATES.filter(function(c){return c.id===id;})[0]; }
+function interviewerById(id){ return INTERVIEWERS.filter(function(i){return i.id===id;})[0]; }
+function stageLabel(s){ return t("stage_"+s); }
+function fmtWhen(ts){
+  return new Date(ts).toLocaleString(lang==="ar"?"ar-EG-u-nu-latn":"en-GB",
+    {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function fmtDay(ts){
+  return new Date(ts).toLocaleDateString(lang==="ar"?"ar-EG-u-nu-latn":"en-GB",
+    {weekday:"short",day:"numeric",month:"short"});
+}
+function fmtTime(ts){
+  return new Date(ts).toLocaleTimeString(lang==="ar"?"ar-EG-u-nu-latn":"en-GB",{hour:"2-digit",minute:"2-digit"});
+}
+function candidateAvg(c){
+  var vals = CRITERIA.map(function(k){return c.scores[k]||0;}).filter(function(v){return v>0;});
+  if(!vals.length) return null;
+  return vals.reduce(function(a,b){return a+b;},0)/vals.length;
+}
+function initials(name){
+  var clean = name.replace(/—.*$/,"").trim();
+  var parts = clean.split(/\s+/);
+  return ((parts[0]||"")[0]||"") + ((parts[1]||"")[0]||"");
+}
+function nextInterviewFor(candId){
+  var now = Date.now();
+  var list = INTERVIEWS.filter(function(v){return v.cand===candId && v.at>=now;})
+    .sort(function(a,b){return a.at-b.at;});
+  return list[0]||null;
+}
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove("show");},3400);
+}
+
+/* ================= filtering ================= */
+function matchesFilters(c){
+  if(filters.job!=="all" && c.job!==filters.job) return false;
+  if(filters.stage!=="all" && c.stage!==filters.stage) return false;
+  if(filters.skill!=="all" && !c.skills.some(function(s){return s[0]===filters.skill;})) return false;
+  if(filters.q){
+    var q=filters.q.toLowerCase();
+    var hay=(c.name.en+" "+c.name.ar+" "+jobById(c.job).title.en+" "+jobById(c.job).title.ar+" "+
+      c.skills.map(function(s){return s[0];}).join(" ")).toLowerCase();
+    if(hay.indexOf(q)===-1) return false;
+  }
+  return true;
+}
+
+/* ================= render: jobs ================= */
+function renderJobs(){
+  var rail=document.getElementById("jobsRail");
+  rail.innerHTML = JOBS.map(function(j){
+    var count=CANDIDATES.filter(function(c){return c.job===j.id;}).length;
+    var activeCount=CANDIDATES.filter(function(c){return c.job===j.id && c.stage!=="rejected";}).length;
+    return '<article class="job-card'+(filters.job===j.id?" active":"")+'" data-job-card="'+j.id+'">'
+      +'<h3>'+esc(j.title[lang])+'</h3>'
+      +'<div class="job-meta"><span>'+esc(t("dept_"+j.dept))+'</span><span>·</span><span>'+esc(t("loc_"+j.loc))+'</span><span>·</span><span>'+esc(t("type_"+j.type))+'</span></div>'
+      +'<div class="job-foot">'
+      +'<span class="pill">'+esc(t("level_"+j.level))+'</span>'
+      +'<span class="pill rose">'+num(j.openings)+' '+esc(j.openings===1?t("opening"):t("openings"))+'</span>'
+      +'<span class="job-count"><b>'+num(count)+'</b> '+esc(t("candidates"))+' ('+num(activeCount)+' '+esc(lang==="ar"?"نشط":"active")+')</span>'
+      +'</div>'
+      +'<div class="job-foot"><button type="button" class="btn small" data-filter-job="'+j.id+'">'+esc(lang==="ar"?"فلترة الخط":"Filter pipeline")+'</button></div>'
+      +'</article>';
+  }).join("");
+  rail.querySelectorAll("[data-filter-job]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      filters.job = (filters.job===btn.getAttribute("data-filter-job")) ? "all" : btn.getAttribute("data-filter-job");
+      document.getElementById("jobFilter").value=filters.job;
+      renderAll();
+    });
+  });
+}
+
+/* ================= render: board ================= */
+function cardHTML(c){
+  var avg=candidateAvg(c);
+  var nxt=nextInterviewFor(c.id);
+  var idx=STAGES.indexOf(c.stage);
+  var canAdvance = c.stage!=="hired" && c.stage!=="rejected";
+  var chips=c.skills.slice(0,3).map(function(s){return '<span class="chip">'+esc(s[0])+'</span>';}).join("");
+  return '<article class="card" draggable="true" data-card="'+c.id+'" tabindex="0" role="button" aria-label="'+esc(t("review")+": "+c.name[lang])+'">'
+    +'<div class="card-top"><div class="avatar" aria-hidden="true">'+esc(initials(c.name[lang]))+'</div>'
+    +'<div><h4>'+esc(c.name[lang])+'</h4><p class="job">'+esc(jobById(c.job).title[lang])+'</p></div></div>'
+    +'<div class="chips">'+chips+'</div>'
+    +'<div class="card-foot">'
+    +(avg!==null ? '<span class="score-badge">★ '+avg.toFixed(1)+'</span>' : '<span class="score-badge none">'+esc(t("notScored"))+'</span>')
+    +'<span>'+num(c.years)+' '+esc(t("yrs"))+'</span>'
+    +'<span>'+esc(c.appliedDays===0?t("appliedToday"):t("appliedAgo",{d:num(c.appliedDays)}))+'</span>'
+    +(canAdvance?'<button type="button" class="advance" data-advance="'+c.id+'">'+esc(t("advance"))+' '+(lang==="ar"?"‹":"›")+'</button>':"")
+    +'</div>'
+    +(nxt?'<span class="next-int">'+esc(t("nextInterview",{when:fmtWhen(nxt.at)}))+'</span>':"")
+    +'</article>';
+}
+function renderBoard(){
+  var board=document.getElementById("board");
+  var visible=CANDIDATES.filter(matchesFilters);
+  document.getElementById("resultNote").textContent=t("showing",{a:num(visible.length),b:num(CANDIDATES.length)});
+  board.innerHTML=STAGES.map(function(stage){
+    var inStage=visible.filter(function(c){return c.stage===stage;});
+    var totalInStage=CANDIDATES.filter(function(c){return c.stage===stage;}).length;
+    return '<section class="col" data-col="'+stage+'" aria-label="'+esc(stageLabel(stage))+'">'
+      +'<div class="col-head"><span class="dot" style="background:var(--st-'+stage+')"></span>'
+      +'<h3>'+esc(stageLabel(stage))+'</h3>'
+      +'<span class="col-count">'+num(inStage.length)+(inStage.length!==totalInStage?" / "+num(totalInStage):"")+'</span></div>'
+      +(inStage.length? inStage.map(cardHTML).join("") : '<div class="col-empty">'+esc(t("noCandidates"))+'</div>')
+      +'</section>';
+  }).join("");
+
+  board.querySelectorAll("[data-card]").forEach(function(card){
+    var id=card.getAttribute("data-card");
+    card.addEventListener("click",function(e){
+      if(e.target.closest("[data-advance]")) return;
+      openDrawer(id);
+    });
+    card.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openDrawer(id); }
+    });
+    card.addEventListener("dragstart",function(e){
+      e.dataTransfer.setData("text/plain",id);
+      e.dataTransfer.effectAllowed="move";
+    });
+  });
+  board.querySelectorAll("[data-advance]").forEach(function(btn){
+    btn.addEventListener("click",function(e){
+      e.stopPropagation();
+      var c=candById(btn.getAttribute("data-advance"));
+      var order=["applied","screening","interview","offer","hired"];
+      var next=order[order.indexOf(c.stage)+1];
+      if(next) moveCandidate(c,next);
+    });
+  });
+  board.querySelectorAll("[data-col]").forEach(function(col){
+    col.addEventListener("dragover",function(e){ e.preventDefault(); col.classList.add("drag-over"); });
+    col.addEventListener("dragleave",function(){ col.classList.remove("drag-over"); });
+    col.addEventListener("drop",function(e){
+      e.preventDefault(); col.classList.remove("drag-over");
+      var id=e.dataTransfer.getData("text/plain");
+      var c=candById(id);
+      if(c) moveCandidate(c,col.getAttribute("data-col"));
+    });
+  });
+}
+function moveCandidate(c,stage){
+  if(c.stage===stage) return;
+  c.stage=stage;
+  toast(t("movedTo",{name:c.name[lang],stage:stageLabel(stage)}));
+  renderAll();
+  if(openCandidateId===c.id) renderDrawer();
+}
+
+/* ================= render: metrics & upcoming ================= */
+function renderMetrics(){
+  var total=CANDIDATES.length;
+  var scored=CANDIDATES.map(candidateAvg).filter(function(v){return v!==null;});
+  var avgAll=scored.length? scored.reduce(function(a,b){return a+b;},0)/scored.length : 0;
+  var now=Date.now();
+  var upcoming=INTERVIEWS.filter(function(v){return v.at>=now;});
+  var offerPlus=CANDIDATES.filter(function(c){return c.stage==="offer"||c.stage==="hired";}).length;
+  var conv=total? Math.round(offerPlus/total*100) : 0;
+
+  var metrics=[
+    {v:num(total), l:t("mTotal"), f:t("mTotalF")},
+    {v:avgAll.toFixed(2)+" ★", l:t("mAvg"), f:t("mAvgF")},
+    {v:num(upcoming.length), l:t("mUpcoming"), f:t("mUpcomingF")},
+    {v:num(conv)+"%", l:t("mConv"), f:t("mConvF")+" ("+num(offerPlus)+"/"+num(total)+")"}
+  ];
+  document.getElementById("metricRow").innerHTML=metrics.map(function(m){
+    return '<div class="metric"><div class="v">'+esc(m.v)+'</div><div class="l">'+esc(m.l)+'</div><div class="f">'+esc(m.f)+'</div></div>';
+  }).join("");
+
+  var max=Math.max.apply(null,STAGES.map(function(s){
+    return CANDIDATES.filter(function(c){return c.stage===s;}).length;
+  }).concat([1]));
+  document.getElementById("stageBars").innerHTML=STAGES.map(function(s){
+    var n=CANDIDATES.filter(function(c){return c.stage===s;}).length;
+    return '<div class="bar-row"><span>'+esc(stageLabel(s))+'</span>'
+      +'<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(n/max*100)+'%;background:var(--st-'+s+')"></div></div>'
+      +'<b>'+num(n)+'</b></div>';
+  }).join("");
+
+  var list=upcoming.slice().sort(function(a,b){return a.at-b.at;});
+  var box=document.getElementById("upcomingList");
+  if(!list.length){ box.innerHTML='<p class="empty-note">'+esc(t("noUpcoming"))+'</p>'; return; }
+  box.innerHTML=list.map(function(v){
+    var c=candById(v.cand);
+    return '<div class="up-item"><div class="up-when">'+esc(fmtDay(v.at))+'<br>'+esc(fmtTime(v.at))+'</div>'
+      +'<div><h4>'+esc(c.name[lang])+'</h4>'
+      +'<p>'+esc(jobById(c.job).title[lang])+' · '+esc(t("type_"+v.type))+' · '+esc(t("with"))+' '+esc(interviewerById(v.interviewer).name[lang])+'</p></div>'
+      +'<button type="button" class="btn small" data-cancel-int="'+v.id+'">'+esc(t("cancel"))+'</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-cancel-int]").forEach(function(btn){
+    btn.addEventListener("click",function(){ cancelInterview(btn.getAttribute("data-cancel-int")); });
+  });
+}
+function cancelInterview(id){
+  INTERVIEWS=INTERVIEWS.filter(function(v){return v.id!==id;});
+  toast(t("interviewCancelled"));
+  renderAll();
+  if(openCandidateId) renderDrawer();
+}
+
+/* ================= drawer ================= */
+function openDrawer(id){
+  openCandidateId=id;
+  renderDrawer();
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDrawer(){
+  openCandidateId=null;
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
+}
+function starsHTML(c,crit){
+  var val=c.scores[crit]||0, out="";
+  for(var i=1;i<=5;i++){
+    out+='<button type="button" class="star'+(i<=val?" on":"")+'" data-star="'+crit+':'+i+'" '
+      +'aria-label="'+esc(t("crit_"+crit))+" "+i+'/5">'+(i<=val?"★":"☆")+'</button>';
+  }
+  return out;
+}
+function renderDrawer(){
+  var c=candById(openCandidateId);
+  var drawer=document.getElementById("drawer");
+  if(!c){ drawer.innerHTML=""; return; }
+  var avg=candidateAvg(c);
+  var scoredN=CRITERIA.filter(function(k){return (c.scores[k]||0)>0;}).length;
+  var myInterviews=INTERVIEWS.filter(function(v){return v.cand===c.id;})
+    .sort(function(a,b){return a.at-b.at;});
+  var today=new Date(); var iso=today.toISOString().slice(0,10);
+
+  drawer.innerHTML=
+   '<div class="drawer-head"><div class="avatar" aria-hidden="true">'+esc(initials(c.name[lang]))+'</div>'
+  +'<div><h2>'+esc(c.name[lang])+'</h2><p>'+esc(jobById(c.job).title[lang])+' · '+esc(t("sampleTag"))+'</p>'
+  +'<p><span class="pill">'+esc(stageLabel(c.stage))+'</span></p></div>'
+  +'<button type="button" class="icon-btn" id="drawerClose" aria-label="'+esc(t("close"))+'">✕</button></div>'
+
+  +'<div class="d-sec"><div class="meta-grid">'
+  +'<div><div class="k">'+esc(t("dExperience"))+'</div>'+num(c.years)+' '+esc(t("yrs"))+'</div>'
+  +'<div><div class="k">'+esc(t("dLocation"))+'</div>'+esc(t("loc_"+c.loc))+'</div>'
+  +'<div><div class="k">'+esc(t("dSource"))+'</div>'+esc(t("src_"+c.src))+'</div>'
+  +'<div><div class="k">'+esc(t("dApplied"))+'</div>'+esc(c.appliedDays===0?t("appliedToday"):t("appliedAgo",{d:num(c.appliedDays)}))+'</div>'
+  +'</div><p style="font-size:.9rem;margin:12px 0 0"><b>'+esc(t("summaryLabel"))+':</b> '+esc(c.summary[lang])+'</p></div>'
+
+  +'<div class="d-sec"><h3>'+esc(t("dStage"))+': '+esc(stageLabel(c.stage))+'</h3>'
+  +'<div class="stage-line"><label for="stageSelect">'+esc(t("moveTo"))+'</label>'
+  +'<select id="stageSelect">'+STAGES.map(function(s){
+      return '<option value="'+s+'"'+(s===c.stage?" selected":"")+'>'+esc(stageLabel(s))+'</option>';
+    }).join("")+'</select>'
+  +'<button type="button" class="btn small primary" id="stageMoveBtn">'+esc(t("moveTo"))+'</button></div></div>'
+
+  +'<div class="d-sec"><h3>'+esc(t("dSkills"))+'</h3>'
+  +c.skills.map(function(s){
+      return '<div class="skill-row"><span>'+esc(s[0])+'</span>'
+        +'<div class="skill-track"><div class="skill-fill" style="width:'+(s[1]*20)+'%"></div></div>'
+        +'<span>'+esc(t("skillLevel",{a:num(s[1])}))+'</span></div>';
+    }).join("")
+  +'</div>'
+
+  +'<div class="d-sec"><h3>'+esc(t("dScorecard"))+'</h3><p class="sub" style="color:var(--muted);font-size:.85rem;margin:0 0 6px">'+esc(t("dScorecardSub"))+'</p>'
+  +CRITERIA.map(function(crit){
+      return '<div class="crit-row"><span class="crit-name">'+esc(t("crit_"+crit))+'</span>'
+        +'<span class="stars">'+starsHTML(c,crit)+'</span></div>';
+    }).join("")
+  +'<p class="avg-line">'+esc(t("average"))+': <b id="avgValue">'+(avg!==null?avg.toFixed(2):"0.00")+'</b> '+esc(t("ofFive"))
+  +' · <span style="color:var(--muted)">'+esc(t("scoredCount",{a:num(scoredN),b:num(CRITERIA.length)}))+'</span></p></div>'
+
+  +'<div class="d-sec"><h3>'+esc(t("dSchedule"))+'</h3>'
+  +'<div class="form-grid">'
+  +'<div class="field"><label for="intDate">'+esc(t("dDate"))+'</label><input type="date" id="intDate" min="'+iso+'"></div>'
+  +'<div class="field"><label for="intTime">'+esc(t("dTime"))+'</label><input type="time" id="intTime" step="900"></div>'
+  +'<div class="field"><label for="intType">'+esc(t("dType"))+'</label><select id="intType">'
+  +["video","phone","onsite","panel"].map(function(x){return '<option value="'+x+'">'+esc(t("type_"+x))+'</option>';}).join("")
+  +'</select></div>'
+  +'<div class="field"><label for="intInterviewer">'+esc(t("interviewer"))+'</label><select id="intInterviewer">'
+  +INTERVIEWERS.map(function(i){return '<option value="'+i.id+'">'+esc(i.name[lang])+'</option>';}).join("")
+  +'</select></div></div>'
+  +'<p style="color:var(--muted);font-size:.82rem;margin:9px 0">'+esc(t("durationNote"))+'</p>'
+  +'<button type="button" class="btn primary" id="scheduleBtn">'+esc(t("scheduleBtn"))+'</button>'
+  +'<div class="form-msg" id="scheduleMsg" role="alert"></div>'
+  +'<h3 style="margin-top:18px">'+esc(t("dInterviews"))+'</h3>'
+  +(myInterviews.length? myInterviews.map(function(v){
+      return '<div class="up-item"><div class="up-when">'+esc(fmtDay(v.at))+'<br>'+esc(fmtTime(v.at))+'</div>'
+        +'<div><h4>'+esc(t("type_"+v.type))+'</h4><p>'+esc(t("with"))+' '+esc(interviewerById(v.interviewer).name[lang])+'</p></div>'
+        +'<button type="button" class="btn small" data-cancel-int="'+v.id+'">'+esc(t("cancel"))+'</button></div>';
+    }).join("") : '<p class="empty-note">'+esc(t("noInterviews"))+'</p>')
+  +'</div>'
+
+  +'<div class="d-sec"><h3>'+esc(t("dNotes"))+'</h3>'
+  +'<div class="field"><textarea id="noteInput" rows="3" placeholder="'+esc(t("notePh"))+'"></textarea></div>'
+  +'<div style="margin-top:9px"><button type="button" class="btn small" id="addNoteBtn">'+esc(t("addNote"))+'</button></div>'
+  +'<div class="form-msg" id="noteMsg" role="alert"></div>'
+  +c.notes.slice().reverse().map(function(n){
+      return '<div class="note-item">'+esc(n.text)+'<time>'+esc(fmtWhen(n.at))+'</time></div>';
+    }).join("")
+  +'</div>'
+
+  +'<div class="d-sec" style="padding-bottom:22px"><h3>'+esc(t("dDecision"))+'</h3>'
+  +'<p style="color:var(--muted);font-size:.85rem;margin:0 0 10px">'+esc(t("decisionSub"))+'</p>'
+  +'<div class="field"><textarea id="reasonInput" rows="2" placeholder="'+esc(t("reasonPh"))+'"></textarea></div>'
+  +'<div class="decision-row">'
+  +'<button type="button" class="btn" id="decOffer">'+esc(t("btnOffer"))+'</button>'
+  +'<button type="button" class="btn good" id="decHire">'+esc(t("btnHire"))+'</button>'
+  +'<button type="button" class="btn danger" id="decReject">'+esc(t("btnReject"))+'</button>'
+  +'</div><div class="form-msg" id="decisionMsg" role="alert"></div></div>';
+
+  /* wire drawer events */
+  document.getElementById("drawerClose").addEventListener("click",closeDrawer);
+  document.getElementById("stageMoveBtn").addEventListener("click",function(){
+    moveCandidate(c,document.getElementById("stageSelect").value);
+  });
+  drawer.querySelectorAll("[data-star]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var parts=btn.getAttribute("data-star").split(":");
+      c.scores[parts[0]]=parseInt(parts[1],10);
+      renderDrawer(); renderBoard(); renderMetrics();
+    });
+  });
+  document.getElementById("scheduleBtn").addEventListener("click",function(){ scheduleInterview(c); });
+  drawer.querySelectorAll("[data-cancel-int]").forEach(function(btn){
+    btn.addEventListener("click",function(){ cancelInterview(btn.getAttribute("data-cancel-int")); });
+  });
+  document.getElementById("addNoteBtn").addEventListener("click",function(){
+    var txt=document.getElementById("noteInput").value.trim();
+    var msg=document.getElementById("noteMsg");
+    if(!txt){ msg.className="form-msg err"; msg.textContent=t("errNoteEmpty"); return; }
+    c.notes.push({text:txt,at:Date.now()});
+    toast(t("noteAdded"));
+    renderDrawer();
+  });
+  document.getElementById("decOffer").addEventListener("click",function(){ decide(c,"offer"); });
+  document.getElementById("decHire").addEventListener("click",function(){ decide(c,"hired"); });
+  document.getElementById("decReject").addEventListener("click",function(){ decide(c,"rejected"); });
+}
+
+function showMsg(id,kind,text){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.className="form-msg "+kind;
+  el.textContent=text;
+}
+
+/* Interview scheduling with overlap protection (60-minute slots). */
+function scheduleInterview(c){
+  var dateVal=document.getElementById("intDate").value;
+  var timeVal=document.getElementById("intTime").value;
+  var type=document.getElementById("intType").value;
+  var interviewer=document.getElementById("intInterviewer").value;
+  if(!dateVal||!timeVal){ showMsg("scheduleMsg","err",t("errPickDateTime")); return; }
+  var start=new Date(dateVal+"T"+timeVal).getTime();
+  if(isNaN(start)){ showMsg("scheduleMsg","err",t("errPickDateTime")); return; }
+  if(start<Date.now()){ showMsg("scheduleMsg","err",t("errPast")); return; }
+  var end=start+60*60*1000;
+  var clashInterviewer=INTERVIEWS.some(function(v){
+    return v.interviewer===interviewer && start < v.at+3600000 && v.at < end;
+  });
+  if(clashInterviewer){
+    showMsg("scheduleMsg","err",t("errConflictInterviewer",{name:interviewerById(interviewer).name[lang]}));
+    return;
+  }
+  var clashCandidate=INTERVIEWS.some(function(v){
+    return v.cand===c.id && start < v.at+3600000 && v.at < end;
+  });
+  if(clashCandidate){ showMsg("scheduleMsg","err",t("errConflictCandidate")); return; }
+
+  INTERVIEWS.push({id:"v"+(++interviewSeq),cand:c.id,interviewer:interviewer,at:start,type:type});
+  if(c.stage==="applied"||c.stage==="screening") c.stage="interview";
+  renderAll();
+  renderDrawer();
+  showMsg("scheduleMsg","ok",t("okScheduled",{when:fmtWhen(start)}));
+  toast(t("okScheduled",{when:fmtWhen(start)}));
+}
+
+/* Decision: offer / hire / reject with recorded reason. */
+function decide(c,stage){
+  var reason=document.getElementById("reasonInput").value.trim();
+  if(stage==="rejected" && !reason){
+    showMsg("decisionMsg","err",t("errReason"));
+    return;
+  }
+  c.stage=stage;
+  var label=(lang==="ar"?"قرار: ":"Decision: ")+stageLabel(stage)+(reason?(" — "+reason):"");
+  c.notes.push({text:label,at:Date.now()});
+  toast(t("decisionRecorded",{stage:stageLabel(stage)}));
+  renderAll();
+  renderDrawer();
+  showMsg("decisionMsg","ok",t("decisionRecorded",{stage:stageLabel(stage)}));
+}
+
+/* ================= filters UI ================= */
+function renderFilterOptions(){
+  var jobSel=document.getElementById("jobFilter");
+  jobSel.innerHTML='<option value="all">'+esc(t("allRoles"))+'</option>'
+    +JOBS.map(function(j){return '<option value="'+j.id+'">'+esc(j.title[lang])+'</option>';}).join("");
+  jobSel.value=filters.job;
+
+  var stageSel=document.getElementById("stageFilter");
+  stageSel.innerHTML='<option value="all">'+esc(t("allStages"))+'</option>'
+    +STAGES.map(function(s){return '<option value="'+s+'">'+esc(stageLabel(s))+'</option>';}).join("");
+  stageSel.value=filters.stage;
+
+  var skills=[];
+  CANDIDATES.forEach(function(c){ c.skills.forEach(function(s){
+    if(skills.indexOf(s[0])===-1) skills.push(s[0]);
+  });});
+  skills.sort();
+  var skillSel=document.getElementById("skillFilter");
+  skillSel.innerHTML='<option value="all">'+esc(t("allSkills"))+'</option>'
+    +skills.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join("");
+  skillSel.value=filters.skill;
+}
+
+/* ================= language & theme ================= */
+function applyStaticI18n(){
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent=t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    el.setAttribute("placeholder",t(el.getAttribute("data-i18n-ph")));
+  });
+  document.getElementById("langBtn").textContent = (lang==="ar") ? "English" : "العربية";
+  updateThemeBtn();
+  document.title = (lang==="ar")
+    ? "HireBoard — خط توظيف ومراجعة مرشحين · عرض بورتوفوليو"
+    : "HireBoard — Recruitment Pipeline & Candidate Review · Portfolio Demo";
+}
+function setLang(next){
+  lang=next;
+  document.documentElement.setAttribute("lang",next);
+  document.documentElement.setAttribute("dir",next==="ar"?"rtl":"ltr");
+  try{ localStorage.setItem("hireboard-lang",next); }catch(e){}
+  applyStaticI18n();
+  renderFilterOptions();
+  renderAll();
+  if(openCandidateId) renderDrawer();
+}
+function updateThemeBtn(){
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  document.getElementById("themeBtn").textContent=(dark?"☀ ":"☾ ")+(dark?t("light"):t("dark"));
+}
+function toggleTheme(){
+  var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{ localStorage.setItem("hireboard-theme",next); }catch(e){}
+  updateThemeBtn();
+}
+
+function renderAll(){ renderJobs(); renderBoard(); renderMetrics(); }
+
+/* ================= init ================= */
+document.getElementById("langBtn").addEventListener("click",function(){
+  setLang(lang==="ar"?"en":"ar");
+});
+document.getElementById("themeBtn").addEventListener("click",toggleTheme);
+document.getElementById("clearJobBtn").addEventListener("click",function(){
+  filters.job="all";
+  document.getElementById("jobFilter").value="all";
+  renderAll();
+});
+document.getElementById("searchInput").addEventListener("input",function(e){
+  filters.q=e.target.value.trim(); renderBoard();
+});
+document.getElementById("jobFilter").addEventListener("change",function(e){
+  filters.job=e.target.value; renderJobs(); renderBoard();
+});
+document.getElementById("stageFilter").addEventListener("change",function(e){
+  filters.stage=e.target.value; renderBoard();
+});
+document.getElementById("skillFilter").addEventListener("change",function(e){
+  filters.skill=e.target.value; renderBoard();
+});
+document.getElementById("overlay").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape" && openCandidateId) closeDrawer();
+});
+
+applyStaticI18n();
+renderFilterOptions();
+renderAll();
+</script>
+</body>
+</html>
