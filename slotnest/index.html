@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SlotNest — Appointment Booking &amp; Schedule Dashboard · Portfolio Demo</title>
 <meta name="description" content="SlotNest portfolio demo: appointment booking with real conflict prevention, day/week schedule, waitlist and reminders. Sample data only.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23241638%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2210%22%20width%3D%2232%22%20height%3D%229%22%20rx%3D%224.5%22%20fill%3D%22%23c9b8ff%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2214.5%22%20r%3D%222.2%22%20fill%3D%22%23241638%22%2F%3E%3Cpath%20d%3D%22M28%2014.5h13%22%20stroke%3D%22%23241638%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2223%22%20width%3D%2242%22%20height%3D%2211%22%20rx%3D%225.5%22%20fill%3D%22%23ff7a59%22%2F%3E%3Cpath%20d%3D%22m17.5%2028.5%203%203%205-6%22%20fill%3D%22none%22%20stroke%3D%22%23fff4ec%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M30%2028.5h15%22%20stroke%3D%22%23fff4ec%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2238%22%20width%3D%2232%22%20height%3D%229%22%20rx%3D%224.5%22%20fill%3D%22%23845ef7%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2242.5%22%20r%3D%222.2%22%20fill%3D%22%23fff4ec%22%2F%3E%3Cpath%20d%3D%22M28%2042.5h13%22%20stroke%3D%22%23fff4ec%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M13%2052q19%209%2038%200%22%20fill%3D%22none%22%20stroke%3D%22%23c9b8ff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <script>
 /* Theme before first paint: saved choice wins, otherwise the OS preference. */
 (function(){try{var t=localStorage.getItem('slotnest-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('slotnest-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}})();
@@ -65,8 +66,8 @@ section{scroll-margin-top:84px;margin-top:34px}
 .sidebar{background:var(--side);color:var(--side-ink);padding:26px 20px;display:flex;flex-direction:column;gap:26px;
   position:sticky;top:0;height:100vh;overflow-y:auto}
 .logo{display:flex;align-items:center;gap:12px}
-.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--side-2);border:1px solid #4d3a78;
-  display:grid;place-items:center;flex:none}
+.logo-mark{width:48px;height:48px;flex:none}
+.logo-mark svg{display:block;width:100%;height:100%}
 .logo-name{font-size:1.35rem;font-weight:800;letter-spacing:.2px}
 .logo-tag{font-size:.78rem;color:var(--side-muted)}
 .nav{display:flex;flex-direction:column;gap:4px}
@@ -393,12 +394,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:v
   <!-- ================= Sidebar ================= -->
   <aside class="sidebar">
     <div class="logo">
-      <div class="logo-mark" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="1.8" stroke-linecap="round">
-          <path d="M3 15c2.5 3.4 5.6 5 9 5s6.5-1.6 9-5"/><path d="M5.5 11.5c1.9 2.5 4.1 3.7 6.5 3.7s4.6-1.2 6.5-3.7"/>
-          <circle cx="12" cy="7" r="3.2"/><path d="M12 5.4V7l1.2.8"/>
-        </svg>
-      </div>
+      <div class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" role="img" focusable="false"><rect width="64" height="64" rx="15" fill="#241638"/><rect x="16" y="10" width="32" height="9" rx="4.5" fill="#c9b8ff"/><circle cx="22" cy="14.5" r="2.2" fill="#241638"/><path d="M28 14.5h13" stroke="#241638" stroke-width="2.6" stroke-linecap="round"/><rect x="11" y="23" width="42" height="11" rx="5.5" fill="#ff7a59"/><path d="m17.5 28.5 3 3 5-6" fill="none" stroke="#fff4ec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 28.5h15" stroke="#fff4ec" stroke-width="3" stroke-linecap="round"/><rect x="16" y="38" width="32" height="9" rx="4.5" fill="#845ef7"/><circle cx="22" cy="42.5" r="2.2" fill="#fff4ec"/><path d="M28 42.5h13" stroke="#fff4ec" stroke-width="2.6" stroke-linecap="round"/><path d="M13 52q19 9 38 0" fill="none" stroke="#c9b8ff" stroke-width="4.5" stroke-linecap="round"/></svg></div>
       <div>
         <div class="logo-name">SlotNest</div>
         <div class="logo-tag" data-i18n="tagline">Every slot, neatly nested.</div>
@@ -413,7 +409,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:v
     </nav>
     <div class="side-card">
       <h3 data-i18n="side_demo_h">Portfolio demo</h3>
-      <p data-i18n="side_demo_p">All names, bookings and numbers are sample data generated in your browser. Nothing is sent anywhere.</p>
+      <p data-i18n="side_demo_p">All names, bookings and numbers are sample data for a fictional Los Angeles clinic, generated in your browser. Nothing is sent anywhere.</p>
     </div>
     <div class="side-spacer"></div>
     <button type="button" class="btn-ghost-side" id="resetBtn" data-i18n="reset_demo">Reset demo data</button>
@@ -485,7 +481,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:v
               </div>
               <div class="field">
                 <label for="bkPhone"><span data-i18n="f_phone">Mobile number</span> <span class="req">*</span></label>
-                <input id="bkPhone" type="tel" autocomplete="tel" dir="ltr" style="text-align:start" data-i18n-ph="f_phone_ph" placeholder="+20 1xx xxx xxxx">
+                <input id="bkPhone" type="tel" autocomplete="tel" dir="ltr" style="text-align:start" data-i18n-ph="f_phone_ph" placeholder="+1 (213) 555-0100">
                 <span class="err" id="errPhone" hidden></span>
               </div>
               <div class="field full">
@@ -636,7 +632,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:v
               </div>
               <div class="field">
                 <label for="wlPhone"><span data-i18n="f_phone">Mobile number</span> <span class="req">*</span></label>
-                <input id="wlPhone" type="tel" dir="ltr" style="text-align:start" data-i18n-ph="f_phone_ph" placeholder="+20 1xx xxx xxxx">
+                <input id="wlPhone" type="tel" dir="ltr" style="text-align:start" data-i18n-ph="f_phone_ph" placeholder="+1 (213) 555-0100">
               </div>
               <div class="field">
                 <label for="wlService" data-i18n="sum_service">Service</label>
@@ -704,7 +700,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:v
             <li><b data-i18n="case_built_1b">Real interval maths:</b> <span data-i18n="case_built_1">a start time is offered only if [start, start + duration + 5-min buffer) fits inside working hours, avoids the break, and overlaps no active booking.</span></li>
             <li><b data-i18n="case_built_2b">Full lifecycle:</b> <span data-i18n="case_built_2">book → pending → confirm / cancel / reschedule, with the same conflict check on every path.</span></li>
             <li><b data-i18n="case_built_3b">Computed dashboard:</b> <span data-i18n="case_built_3">occupancy, cancellation rate, pending count and open slots are derived from the schedule, never hard-coded.</span></li>
-            <li><b data-i18n="case_built_4b">Bilingual + themes:</b> <span data-i18n="case_built_4">complete English/Arabic RTL interface and a persisted light/dark theme in one self-contained file.</span></li>
+            <li><b data-i18n="case_built_4b">Bilingual + themes:</b> <span data-i18n="case_built_4">complete English/Arabic RTL interface and a persisted light/dark theme.</span></li>
           </ul>
         </div>
         <div class="card">
@@ -725,7 +721,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:v
 
     <footer>
       <span><b>SlotNest</b> · <span data-i18n="footer_1">Appointment Booking &amp; Schedule Dashboard</span></span>
-      <span data-i18n="footer_2">Portfolio Demo · Sample Data · Single-file HTML, no external assets</span>
+      <span data-i18n="footer_2">Los Angeles, CA · Portfolio Demo · Sample Data</span>
     </footer>
   </main>
 </div>
@@ -764,7 +760,7 @@ section{margin-top:26px}
 #overview .kpi .k-value{font-size:1.55rem}
 @media(max-width:1080px){.book-grid{grid-template-columns:1fr}.summary{position:static}#serviceGrid,#providerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.app{grid-template-columns:1fr}main{padding:0 14px 46px}.wizard-rail{grid-template-columns:repeat(5,minmax(112px,1fr));overflow-x:auto}.wizard-rail li{border-inline-end:1px solid var(--line)}}
-@media(max-width:520px){#serviceGrid{grid-template-columns:1fr 1fr}#providerGrid{grid-template-columns:1fr}.card{padding:15px}}
+@media(max-width:520px){#serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#providerGrid{grid-template-columns:1fr}.card{padding:15px}.choice{min-width:0}.choice h3{overflow-wrap:anywhere}}
 </style>
 
 <!-- ===== Reschedule modal ===== -->
@@ -802,13 +798,13 @@ const LEAD = 30;                // today: earliest start is now + 30 min
 const DAY_START = 8 * 60, DAY_END = 19 * 60;   // timeline window 08:00–19:00
 
 const SERVICES = [
-  {id:"consult",   dur:30, price:40, icon:"steth", name:{en:"General Consultation", ar:"استشارة عامة"}},
-  {id:"followup",  dur:15, price:20, icon:"check", name:{en:"Follow-up Visit",      ar:"زيارة متابعة"}},
-  {id:"dental",    dur:45, price:55, icon:"tooth", name:{en:"Dental Cleaning",      ar:"تنظيف أسنان"}},
-  {id:"physio",    dur:60, price:50, icon:"move",  name:{en:"Physiotherapy Session",ar:"جلسة علاج طبيعي"}},
-  {id:"skin",      dur:45, price:65, icon:"spark", name:{en:"Skin Treatment",       ar:"جلسة عناية بالبشرة"}},
-  {id:"nutrition", dur:40, price:35, icon:"leaf",  name:{en:"Nutrition Coaching",   ar:"استشارة تغذية"}},
-  {id:"lab",       dur:20, price:25, icon:"flask", name:{en:"Lab Results Review",   ar:"مراجعة نتائج تحاليل"}}
+  {id:"consult",   dur:30, price:120, icon:"steth", name:{en:"General Consultation", ar:"استشارة عامة"}},
+  {id:"followup",  dur:15, price:60, icon:"check", name:{en:"Follow-up Visit",      ar:"زيارة متابعة"}},
+  {id:"dental",    dur:45, price:110, icon:"tooth", name:{en:"Dental Cleaning",      ar:"تنظيف أسنان"}},
+  {id:"physio",    dur:60, price:95, icon:"move",  name:{en:"Physiotherapy Session",ar:"جلسة علاج طبيعي"}},
+  {id:"skin",      dur:45, price:140, icon:"spark", name:{en:"Skin Treatment",       ar:"جلسة عناية بالبشرة"}},
+  {id:"nutrition", dur:40, price:85, icon:"leaf",  name:{en:"Nutrition Coaching",   ar:"استشارة تغذية"}},
+  {id:"lab",       dur:20, price:55, icon:"flask", name:{en:"Lab Results Review",   ar:"مراجعة نتائج تحاليل"}}
 ];
 const ICONS = {
   steth:'<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="11" r="2"/>',
@@ -824,18 +820,18 @@ function icon(name, size){
 }
 /* offDays: JS weekday numbers (0=Sun … 6=Sat) */
 const PROVIDERS = [
-  {id:"maya", color:"#6c3ce9", initials:"MH", room:{en:"Room 1",ar:"غرفة ١"},
-   name:{en:"Dr. Maya Haddad",ar:"د. مايا حداد"}, role:{en:"General Practitioner",ar:"طبيبة عامة"},
+  {id:"emily", color:"#6c3ce9", initials:"EC", room:{en:"Room 1",ar:"Room 1"},
+   name:{en:"Dr. Emily Carter",ar:"Dr. Emily Carter"}, role:{en:"General Practitioner",ar:"طبيبة عامة"},
    services:["consult","followup","lab"], open:9*60, close:17*60, brk:[13*60,14*60], offDays:[]},
-  {id:"omar", color:"#d9481f", initials:"ON", room:{en:"Room 2",ar:"غرفة ٢"},
-   name:{en:"Dr. Omar Nasser",ar:"د. عمر ناصر"}, role:{en:"Dentist",ar:"طبيب أسنان"},
+  {id:"james", color:"#d9481f", initials:"JM", room:{en:"Room 2",ar:"Room 2"},
+   name:{en:"Dr. James Miller",ar:"Dr. James Miller"}, role:{en:"Dentist",ar:"طبيب أسنان"},
    services:["dental","followup"], open:10*60, close:18*60, brk:[14*60,15*60], offDays:[0]},
-  {id:"sara", color:"#0b6e57", initials:"SK", room:{en:"Studio A",ar:"استوديو أ"},
-   name:{en:"Sara Khalil",ar:"سارة خليل"}, role:{en:"Physiotherapist",ar:"أخصائية علاج طبيعي"},
+  {id:"megan", color:"#0b6e57", initials:"MB", room:{en:"Studio A",ar:"Studio A"},
+   name:{en:"Megan Brooks",ar:"Megan Brooks"}, role:{en:"Physiotherapist",ar:"أخصائية علاج طبيعي"},
    services:["physio","consult","followup"], open:8*60, close:16*60, brk:[12*60,13*60], offDays:[6]},
-  {id:"lina", color:"#b45309", initials:"LA", room:{en:"Room 3",ar:"غرفة ٣"},
-   name:{en:"Lina Azar",ar:"لينا عازار"}, role:{en:"Nutrition & Skin Specialist",ar:"أخصائية تغذية وبشرة"},
-   services:["nutrition","skin"], open:11*60, close:19*60, brk:[15*60,16*60], offDays:[5]}
+  {id:"lauren", color:"#b45309", initials:"LH", room:{en:"Room 3",ar:"Room 3"},
+   name:{en:"Lauren Hayes",ar:"Lauren Hayes"}, role:{en:"Nutrition & Skin Specialist",ar:"أخصائية تغذية وبشرة"},
+   services:["nutrition","skin"], open:11*60, close:19*60, brk:[15*60,16*60], offDays:[0]}
 ];
 
 const T = {
@@ -843,7 +839,7 @@ en:{
   tagline:"Every slot, neatly nested.", nav_overview:"Overview", nav_book:"Book appointment",
   nav_schedule:"Schedule", nav_waitlist:"Waitlist & reminders", nav_case:"Case study",
   side_demo_h:"Portfolio demo",
-  side_demo_p:"All names, bookings and numbers are sample data generated in your browser. Nothing is sent anywhere.",
+  side_demo_p:"All names, bookings and numbers are sample data for a fictional Los Angeles clinic, generated in your browser. Nothing is sent anywhere.",
   reset_demo:"Reset demo data", crumb:"/ Appointment Booking & Schedule Dashboard",
   demo_badge:"Portfolio Demo · Sample Data", theme_dark:"Dark", theme_light:"Light",
   hero_h1a:"Appointments that", hero_h1b:"never double-book.",
@@ -874,7 +870,7 @@ en:{
   slot_meta:"<strong>{n}</strong> start times available · {service} ({dur} min) · {who} · {date}",
   slot_none:"No start time fits on this day for this choice. Try another day or provider — or join the waitlist below and staff will offer you a freed slot.",
   slot_off:"{who} is off on this day. Pick another day or provider, or join the waitlist.",
-  f_name:"Full name", f_name_ph:"e.g. Alex Morgan", f_phone:"Mobile number", f_phone_ph:"+20 1xx xxx xxxx",
+  f_name:"Full name", f_name_ph:"e.g. Alex Morgan", f_phone:"Mobile number", f_phone_ph:"+1 (213) 555-0100",
   f_notes:"Notes for the provider (optional)", f_notes_ph:"Anything the provider should know before the visit…",
   book_btn:"Confirm booking request", join_wait_btn:"No time suits me — join waitlist",
   err_name:"Please enter a name (at least 2 characters).",
@@ -938,7 +934,7 @@ en:{
   case_built_3b:"Computed dashboard:",
   case_built_3:"occupancy, cancellation rate, pending count and open slots are derived from the schedule, never hard-coded.",
   case_built_4b:"Bilingual + themes:",
-  case_built_4:"complete English/Arabic RTL interface and a persisted light/dark theme in one self-contained file.",
+  case_built_4:"complete English/Arabic RTL interface and a persisted light/dark theme.",
   case_limits_h:"Production limits",
   case_limits_1:"Sample data only — no real patient or client records, and this is not a live medical system.",
   case_limits_2:"No accounts, authentication, database or server: state lives in the page and resets on reload.",
@@ -947,7 +943,7 @@ en:{
   limits_banner_h:"Please read before judging the numbers",
   limits_banner_p:"Every name, price and booking on this page is invented sample data for a portfolio demonstration. Do not enter real personal or medical information. Nothing you type leaves your browser.",
   footer_1:"Appointment Booking & Schedule Dashboard",
-  footer_2:"Portfolio Demo · Sample Data · Single-file HTML, no external assets",
+  footer_2:"Los Angeles, CA · Portfolio Demo · Sample Data",
   rs_h:"Reschedule appointment",
   rs_sub:"{name} · {service} with {who} · currently {date} at {time}. The appointment itself is ignored while checking, so keeping the same time is allowed.",
   rs_confirm:"Move appointment", cancel_btn:"Back",
@@ -959,7 +955,7 @@ ar:{
   tagline:"كل موعد في مكانه الصح.", nav_overview:"نظرة عامة", nav_book:"حجز موعد",
   nav_schedule:"الجدول", nav_waitlist:"قائمة الانتظار والتذكيرات", nav_case:"دراسة الحالة",
   side_demo_h:"عرض بورتوفوليو",
-  side_demo_p:"كل الأسماء والحجوزات والأرقام بيانات تجريبية تُولَّد داخل متصفحك. لا يُرسَل أي شيء إلى أي مكان.",
+  side_demo_p:"كل الأسماء والحجوزات والأرقام بيانات تجريبية لعيادة افتراضية في Los Angeles، تُولَّد داخل متصفحك. لا يُرسَل أي شيء إلى أي مكان.",
   reset_demo:"إعادة تعيين البيانات التجريبية", crumb:"/ لوحة حجز المواعيد والجدولة",
   demo_badge:"عرض بورتوفوليو · بيانات تجريبية", theme_dark:"داكن", theme_light:"فاتح",
   hero_h1a:"مواعيد", hero_h1b:"لا تتعارض أبدًا.",
@@ -968,12 +964,12 @@ ar:{
   kpi_occ:"نسبة الإشغال اليوم", kpi_pending:"بانتظار التأكيد",
   kpi_pending_sub:"حجوزات تنتظر تأكيد الموظفين من الجدول بالأسفل.",
   kpi_cancel:"نسبة الإلغاء", kpi_open:"أوقات بداية متاحة اليوم",
-  kpi_open_sub:"لخدمة مدتها ٣٠ دقيقة، لدى كل مقدمي الخدمة، من الآن فصاعدًا.",
+  kpi_open_sub:"لخدمة مدتها 30 دقيقة، لدى كل مقدمي الخدمة، من الآن فصاعدًا.",
   occ_sub:"تم حجز {booked} من {total} دقيقة عمل",
   cancel_sub:"أُلغي {c} من أصل {n} حجزًا (آخر يومين + الأيام السبعة القادمة)",
   prov_occ_h:"إشغال مقدمي الخدمة اليوم",
   prov_occ_sub:"الدقائق المحجوزة ÷ دقائق العمل (من دون الاستراحات وأيام الإجازة).",
-  week_h:"الحجوزات خلال ٧ أيام",
+  week_h:"الحجوزات خلال 7 أيام",
   week_sub:"المواعيد المؤكدة والمعلقة في كل يوم. احجز أو ألغِ وشاهد الأعمدة تتحرك.",
   day_off:"يوم إجازة", today:"اليوم", min:"دقيقة", mins:"دقيقة",
   book_h:"احجز موعدًا",
@@ -990,18 +986,18 @@ ar:{
   slot_meta:"<strong>{n}</strong> وقت بداية متاح · {service} ({dur} دقيقة) · {who} · {date}",
   slot_none:"لا يوجد وقت بداية يناسب هذا الاختيار في هذا اليوم. جرّب يومًا أو مقدم خدمة آخر — أو انضم لقائمة الانتظار بالأسفل وسيعرض عليك الموظفون أي موعد يتحرر.",
   slot_off:"{who} في إجازة في هذا اليوم. اختر يومًا أو مقدم خدمة آخر، أو انضم لقائمة الانتظار.",
-  f_name:"الاسم بالكامل", f_name_ph:"مثال: أحمد سامي", f_phone:"رقم الموبايل", f_phone_ph:"+20 1xx xxx xxxx",
+  f_name:"الاسم بالكامل", f_name_ph:"e.g. Alex Morgan", f_phone:"رقم الموبايل", f_phone_ph:"+1 (213) 555-0100",
   f_notes:"ملاحظات لمقدم الخدمة (اختياري)", f_notes_ph:"أي شيء يجب أن يعرفه مقدم الخدمة قبل الزيارة…",
   book_btn:"تأكيد طلب الحجز", join_wait_btn:"لا يناسبني أي وقت — انضم لقائمة الانتظار",
   err_name:"من فضلك أدخل الاسم (حرفان على الأقل).",
-  err_phone:"من فضلك أدخل رقم موبايل صحيحًا (من ٧ إلى ١٥ رقمًا، ويُسمح بعلامة +).",
+  err_phone:"من فضلك أدخل رقم موبايل صحيحًا (من 7 إلى 15 رقمًا، ويُسمح بعلامة +).",
   err_slot:"من فضلك اختر وقت بداية متاحًا أولًا.",
   err_conflict:"هذا الوقت لم يعد متاحًا أو لم يعد يناسب — تم تحديث القائمة، من فضلك اختر وقتًا آخر.",
   summary_h:"ملخص الحجز", sum_service:"الخدمة", sum_provider:"مقدم الخدمة", sum_date:"التاريخ",
   sum_time:"الوقت", sum_duration:"المدة", sum_room:"الغرفة", sum_fee:"رسوم الخدمة",
   pick_time:"اختر وقتًا", assigned_on_book:"يُحدَّد عند الحجز",
   summary_note:"سعر تجريبي للعرض فقط. هذا العرض لا يتلقى أي دفع؛ وفي الإنتاج تُسوّى الرسوم عبر مزود الدفع الخاص بالعيادة.",
-  buffer_note:"تُحتسب ٥ دقائق تجهيز بعد كل موعد ضمن حساب الإتاحة.",
+  buffer_note:"تُحتسب 5 دقائق تجهيز بعد كل موعد ضمن حساب الإتاحة.",
   success_h:"تم استلام طلب الحجز", success_ref:"الرقم المرجعي",
   success_p:"{service} مع {who} يوم {date} الساعة {time}. الحالة: بانتظار التأكيد — يمكن للموظفين تأكيده من الجدول بالأسفل، والوقت محجوز من الآن ولا يمكن لأحد آخر أخذه.",
   success_view:"عرضه في الجدول", success_again:"حجز آخر",
@@ -1033,7 +1029,7 @@ ar:{
   toast_wl_removed:"أُزيل من قائمة الانتظار.",
   reminders_h:"التذكيرات",
   reminders_sub:"أدوات تحكم تجريبية. في الإنتاج تمر عبر مزود SMS/بريد مع الموافقة وإمكانية إلغاء الاشتراك.",
-  rem_24:"تذكير قبل ٢٤ ساعة", rem_24_sub:"يُرسَل في اليوم السابق للموعد.",
+  rem_24:"تذكير قبل 24 ساعة", rem_24_sub:"يُرسَل في اليوم السابق للموعد.",
   rem_2:"تذكير قبل ساعتين", rem_2_sub:"تنبيه قصير في يوم الموعد نفسه.",
   rem_upcoming:"المواعيد القادمة", rem_send:"إرسال تذكير تجريبي",
   rem_none:"لا توجد مواعيد قادمة مؤكدة أو معلقة.",
@@ -1048,13 +1044,13 @@ ar:{
   case_problem_3:"الإلغاءات تترك فجوات لا يملؤها أحد، والطلبات المعلقة تُنسى.",
   case_built_h:"ما بُني هنا",
   case_built_1b:"حساب فترات حقيقي:",
-  case_built_1:"لا يُعرض وقت بداية إلا إذا كانت الفترة [البداية، البداية + المدة + ٥ دقائق تجهيز) داخل ساعات العمل، وتتجنب الاستراحة، ولا تتداخل مع أي حجز نشط.",
+  case_built_1:"لا يُعرض وقت بداية إلا إذا كانت الفترة [البداية، البداية + المدة + 5 دقائق تجهيز) داخل ساعات العمل، وتتجنب الاستراحة، ولا تتداخل مع أي حجز نشط.",
   case_built_2b:"دورة حياة كاملة:",
   case_built_2:"حجز ← معلق ← تأكيد / إلغاء / إعادة جدولة، مع فحص التعارض نفسه في كل مسار.",
   case_built_3b:"لوحة محسوبة:",
   case_built_3:"نسبة الإشغال ونسبة الإلغاء وعدد المعلقة والأوقات المتاحة مشتقة من الجدول، وليست مكتوبة يدويًا أبدًا.",
   case_built_4b:"لغتان ومظهران:",
-  case_built_4:"واجهة كاملة بالإنجليزية والعربية (RTL) ومظهر فاتح/داكن محفوظ، في ملف واحد مكتمل ذاتيًا.",
+  case_built_4:"واجهة كاملة بالإنجليزية والعربية (RTL) ومظهر فاتح/داكن محفوظ.",
   case_limits_h:"حدود الإنتاج",
   case_limits_1:"بيانات تجريبية فقط — لا سجلات مرضى أو عملاء حقيقية، وليس هذا نظامًا طبيًا حيًا.",
   case_limits_2:"لا حسابات ولا مصادقة ولا قاعدة بيانات ولا خادم: الحالة تعيش في الصفحة وتُصفَّر عند إعادة التحميل.",
@@ -1063,7 +1059,7 @@ ar:{
   limits_banner_h:"من فضلك اقرأ قبل الحكم على الأرقام",
   limits_banner_p:"كل اسم وسعر وحجز في هذه الصفحة بيانات تجريبية مخترعة لعرض بورتوفوليو. لا تدخل معلومات شخصية أو طبية حقيقية. لا يغادر أي شيء تكتبه متصفحك.",
   footer_1:"لوحة حجز المواعيد والجدولة",
-  footer_2:"عرض بورتوفوليو · بيانات تجريبية · ملف HTML واحد بلا أصول خارجية",
+  footer_2:"Los Angeles, CA · عرض بورتوفوليو · بيانات تجريبية",
   rs_h:"إعادة جدولة الموعد",
   rs_sub:"{name} · {service} مع {who} · حاليًا {date} الساعة {time}. يُتجاهل الموعد نفسه أثناء الفحص، فيجوز الإبقاء على الوقت نفسه.",
   rs_confirm:"نقل الموعد", cancel_btn:"رجوع",
@@ -1093,7 +1089,7 @@ function addDays(iso, n){ const d = dateOf(iso); d.setDate(d.getDate()+n); retur
 const TODAY = isoOf(new Date());
 const DAYS = Array.from({length:7}, (_,i) => addDays(TODAY, i));
 function fmtDate(iso, style){
-  const loc = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  const loc = lang === "ar" ? "ar-u-nu-latn" : "en-US";
   const opts = style === "long"
     ? {weekday:"long", day:"numeric", month:"long"}
     : {weekday:"short", day:"numeric", month:"short"};
@@ -1107,58 +1103,59 @@ function fmtTime(min){
 }
 const overlaps = (aS,aE,bS,bE) => aS < bE && bS < aE;
 
-/* Seed: [dayOffset, provider, service, startMin, clientEn, clientAr, status] */
+/* Seed: [dayOffset, provider, service, startMin, clientName, status]
+   Client names are sample American names and stay in English in both UIs. */
 const SEED = [
-  [-2,"maya","lab",630,"Hassan Ali","حسن علي","completed"],
-  [-2,"omar","followup",660,"Rania Fathy","رانيا فتحي","completed"],
-  [-2,"sara","physio",600,"Karim Adel","كريم عادل","cancelled"],
-  [-1,"maya","consult",570,"Mona Samir","منى سمير","completed"],
-  [-1,"omar","dental",630,"Tarek Aziz","طارق عزيز","cancelled"],
-  [-1,"sara","physio",540,"Dina Wagdy","دينا وجدي","completed"],
-  [-1,"lina","nutrition",720,"Youssef Nabil","يوسف نبيل","cancelled"],
-  [0,"maya","consult",540,"Nour El-Din","نور الدين","confirmed"],
-  [0,"maya","followup",585,"Salma Reda","سلمى رضا","confirmed"],
-  [0,"maya","lab",630,"Amr Khaled","عمرو خالد","pending"],
-  [0,"maya","consult",675,"Heba Mostafa","هبة مصطفى","confirmed"],
-  [0,"maya","consult",840,"Fady George","فادي جورج","cancelled"],
-  [0,"maya","consult",900,"Laila Hassan","ليلى حسن","pending"],
-  [0,"omar","dental",600,"Omar Sherif","عمر شريف","confirmed"],
-  [0,"omar","dental",660,"Mariam Adel","مريم عادل","pending"],
-  [0,"omar","followup",960,"Ziad Tarek","زياد طارق","confirmed"],
-  [0,"sara","physio",510,"Rami Nasser","رامي ناصر","confirmed"],
-  [0,"sara","physio",600,"Farah Adel","فرح عادل","confirmed"],
-  [0,"sara","followup",840,"Jana Walid","جنى وليد","pending"],
-  [0,"lina","nutrition",660,"Adam Samy","آدم سامي","confirmed"],
-  [0,"lina","skin",720,"Nada Khalil","ندى خليل","confirmed"],
-  [0,"lina","nutrition",1020,"Sama Adel","سما عادل","pending"],
-  [1,"maya","consult",570,"Karim Adel","كريم عادل","confirmed"],
-  [1,"maya","lab",660,"Dina Wagdy","دينا وجدي","pending"],
-  [1,"omar","dental",630,"Hassan Ali","حسن علي","confirmed"],
-  [1,"omar","followup",720,"Rania Fathy","رانيا فتحي","cancelled"],
-  [1,"omar","dental",930,"Mona Samir","منى سمير","pending"],
-  [1,"sara","physio",540,"Tarek Aziz","طارق عزيز","confirmed"],
-  [1,"lina","skin",720,"Salma Reda","سلمى رضا","pending"],
-  [1,"lina","nutrition",960,"Amr Khaled","عمرو خالد","confirmed"],
-  [2,"maya","consult",600,"Youssef Nabil","يوسف نبيل","pending"],
-  [2,"sara","physio",660,"Heba Mostafa","هبة مصطفى","confirmed"],
-  [2,"lina","nutrition",780,"Nour El-Din","نور الدين","confirmed"],
-  [2,"omar","dental",1020,"Laila Hassan","ليلى حسن","confirmed"],
-  [3,"maya","followup",540,"Mariam Adel","مريم عادل","confirmed"],
-  [3,"maya","consult",870,"Ziad Tarek","زياد طارق","confirmed"],
-  [3,"sara","physio",480,"Farah Adel","فرح عادل","pending"],
-  [3,"lina","skin",1080,"Jana Walid","جنى وليد","confirmed"],
-  [5,"omar","dental",600,"Adam Samy","آدم سامي","pending"],
-  [5,"maya","consult",960,"Nada Khalil","ندى خليل","confirmed"]
+  [-2,"emily","lab",630,"Michael Reed","completed"],
+  [-2,"james","followup",660,"Jessica Lane","completed"],
+  [-2,"megan","physio",600,"Daniel Foster","cancelled"],
+  [-1,"emily","consult",570,"Amanda Cole","completed"],
+  [-1,"james","dental",630,"Ryan Mitchell","cancelled"],
+  [-1,"megan","physio",540,"Nicole Bennett","completed"],
+  [-1,"lauren","nutrition",720,"Ethan Wright","cancelled"],
+  [0,"emily","consult",540,"Olivia Grant","confirmed"],
+  [0,"emily","followup",585,"Sophia Turner","confirmed"],
+  [0,"emily","lab",630,"Lucas Parker","pending"],
+  [0,"emily","consult",675,"Emma Sullivan","confirmed"],
+  [0,"emily","consult",840,"Noah Collins","cancelled"],
+  [0,"emily","consult",900,"Ava Thompson","pending"],
+  [0,"james","dental",600,"Benjamin Clark","confirmed"],
+  [0,"james","dental",660,"Mia Anderson","pending"],
+  [0,"james","followup",960,"Henry Wilson","confirmed"],
+  [0,"megan","physio",510,"Jack Moore","confirmed"],
+  [0,"megan","physio",600,"Grace Taylor","confirmed"],
+  [0,"megan","followup",840,"Lily Johnson","pending"],
+  [0,"lauren","nutrition",660,"Owen Davis","confirmed"],
+  [0,"lauren","skin",720,"Ella Harris","confirmed"],
+  [0,"lauren","nutrition",1020,"Ruby Morgan","pending"],
+  [1,"emily","consult",570,"Daniel Foster","confirmed"],
+  [1,"emily","lab",660,"Nicole Bennett","pending"],
+  [1,"james","dental",630,"Michael Reed","confirmed"],
+  [1,"james","followup",720,"Jessica Lane","cancelled"],
+  [1,"james","dental",930,"Amanda Cole","pending"],
+  [1,"megan","physio",540,"Ryan Mitchell","confirmed"],
+  [1,"lauren","skin",720,"Sophia Turner","pending"],
+  [1,"lauren","nutrition",960,"Lucas Parker","confirmed"],
+  [2,"emily","consult",600,"Ethan Wright","pending"],
+  [2,"megan","physio",660,"Emma Sullivan","confirmed"],
+  [2,"lauren","nutrition",780,"Olivia Grant","confirmed"],
+  [2,"james","dental",1020,"Ava Thompson","confirmed"],
+  [3,"emily","followup",540,"Mia Anderson","confirmed"],
+  [3,"emily","consult",870,"Henry Wilson","confirmed"],
+  [3,"megan","physio",480,"Grace Taylor","pending"],
+  [3,"lauren","skin",1080,"Lily Johnson","confirmed"],
+  [5,"james","dental",600,"Owen Davis","pending"],
+  [5,"emily","consult",960,"Ella Harris","confirmed"]
 ];
 let seq = 1000;
 function seedData(){
   seq = 1000;
   const appts = [];
-  for (const [off,pid,sid,start,en,ar,status] of SEED){
+  for (const [off,pid,sid,start,name,status] of SEED){
     const iso = addDays(TODAY, off);
     if (prov(pid).offDays.includes(dateOf(iso).getDay())) continue; // never seed on a day off
     appts.push({id:++seq, ref:"SN-" + (4200 + seq), date:iso, provider:pid, service:sid,
-      start, dur:svc(sid).dur, client:{en,ar}, phone:"", notes:"", status});
+      start, dur:svc(sid).dur, client:{en:name,ar:name}, phone:"", notes:"", status});
   }
   /* Anchor preferred days to days that really have a matching booking,
      so cancelling one can flag the entry whatever weekday the demo opens. */
@@ -1169,12 +1166,12 @@ function seedData(){
     return hit ? hit.date : DAYS[minOff];
   };
   const wait = [
-    {id:1, name:{en:"Basma Adel",ar:"بسمة عادل"}, phone:"+20 100 000 0001", service:"dental",
-     provider:"omar", date:anchorDate("dental","omar",1), status:"waiting"},
-    {id:2, name:{en:"Sherif Nabil",ar:"شريف نبيل"}, phone:"+20 100 000 0002", service:"consult",
+    {id:1, name:{en:"Charlotte Evans",ar:"Charlotte Evans"}, phone:"+1 (213) 555-0141", service:"dental",
+     provider:"james", date:anchorDate("dental","james",1), status:"waiting"},
+    {id:2, name:{en:"William Scott",ar:"William Scott"}, phone:"+1 (213) 555-0142", service:"consult",
      provider:"any", date:TODAY, status:"waiting"},
-    {id:3, name:{en:"Aya Mostafa",ar:"آية مصطفى"}, phone:"+20 100 000 0003", service:"physio",
-     provider:"sara", date:anchorDate("physio","sara",2), status:"waiting"}
+    {id:3, name:{en:"Harper Lewis",ar:"Harper Lewis"}, phone:"+1 (213) 555-0143", service:"physio",
+     provider:"megan", date:anchorDate("physio","megan",2), status:"waiting"}
   ];
   return {appts, wait, log:[]};
 }
@@ -1301,7 +1298,7 @@ function renderOverview(){
   const counts = DAYS.map(d => DB.appts.filter(a => a.date === d && isActive(a)).length);
   const max = Math.max(1, ...counts);
   $("weekChart").innerHTML = DAYS.map((d,i) => {
-    const dow = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {weekday:"short"}).format(dateOf(d));
+    const dow = new Intl.DateTimeFormat(lang === "ar" ? "ar-u-nu-latn" : "en-US", {weekday:"short"}).format(dateOf(d));
     return '<div class="wc-col"><span class="wc-val">'+counts[i]+'</span>' +
       '<div class="wc-bar'+(i===0?" today":"")+'" style="height:'+Math.max(6, counts[i]/max*100)+'%"></div>' +
       '<span class="wc-day">'+esc(i===0 ? t("today") : dow)+'<br>'+dateOf(d).getDate()+'</span></div>';
@@ -1311,7 +1308,7 @@ function renderOverview(){
 /* ---------------- Booking wizard ---------------- */
 function weekdayName(n){
   const base = new Date(2024, 0, 7 + n); /* 2024-01-07 was a Sunday */
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {weekday:"long"}).format(base);
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-u-nu-latn" : "en-US", {weekday:"long"}).format(base);
 }
 function renderServices(){
   $("serviceGrid").innerHTML = SERVICES.map(s =>
@@ -1347,7 +1344,7 @@ function renderProviders(){
     b.addEventListener("click", () => { state.provider = b.dataset.provider; state.slot = null; renderBooking(); }));
 }
 function dateStripHTML(selected, attr){
-  const loc = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  const loc = lang === "ar" ? "ar-u-nu-latn" : "en-US";
   return DAYS.map(d => {
     const dt = dateOf(d);
     const dow = new Intl.DateTimeFormat(loc, {weekday:"short"}).format(dt);
