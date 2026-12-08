@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef1ea">
+<script>(function(){try{var t=localStorage.getItem("tradedock-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+
+<title>TradeDock — B2B Wholesale Ordering Portal · Portfolio Demo</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23eef1ea%22%2F%3E%3Cpath%20d%3D%22M32%205%2045%2020h-7v19H26V20h-7Z%22%20fill%3D%22%23b9e33e%22%2F%3E%3Cpath%20d%3D%22m9%2029%2010-8%209%206-4%208Z%22%20fill%3D%22%233157d5%22%2F%3E%3Cpath%20d%3D%22m55%2029-10-8-9%206%204%208Z%22%20fill%3D%22%23ff6b4a%22%2F%3E%3Cpath%20d%3D%22m9%2029%2015%206v21L9%2049Z%22%20fill%3D%22%2324312b%22%2F%3E%3Cpath%20d%3D%22m55%2029-15%206v21l15-7Z%22%20fill%3D%22%2317201c%22%2F%3E%3Cpath%20d%3D%22M24%2035h16v21H24Z%22%20fill%3D%22%2317201c%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{
+  --ink:#17201c;--ink-2:#24312b;--muted:#68766f;--paper:#eef1ea;--surface:#fbfcf8;--surface-2:#e6ebe0;
+  --lime:#b9e33e;--lime-dark:#5d7d12;--cobalt:#3157d5;--cobalt-pale:#e3e9ff;--coral:#ff6b4a;--coral-pale:#ffe8e1;
+  --amber:#d9930d;--amber-pale:#fff1cf;--green:#247a52;--green-pale:#dff2e5;--red:#bd3f32;--red-pale:#ffe4df;
+  --line:#d6dcd0;--shadow:0 18px 45px rgba(23,32,28,.10);--radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.48}
+:focus-visible{outline:3px solid rgba(49,87,213,.38);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:40;height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 clamp(16px,3.5vw,48px);background:rgba(251,252,248,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:48px;height:48px;flex:0 0 48px;display:block}.brand-mark svg{display:block;width:100%;height:100%;overflow:visible}.logo-arrow{fill:#b9e33e}.logo-flap-left{fill:#3157d5}.logo-flap-right{fill:#ff6b4a}.logo-wall-left{fill:#24312b}.logo-wall-right,.logo-front{fill:#17201c}
+.brand-name{font-size:21px;font-weight:900;letter-spacing:-.8px;line-height:1}
+.brand-name span{color:var(--cobalt)}
+.brand-sub{font-size:10px;color:var(--muted);font-weight:750;margin-top:4px;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:800;padding:10px 12px;border-radius:10px}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.demo-pill{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:#fff;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:850;white-space:nowrap}
+.demo-pill i{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.lang{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:850}
+main{max-width:1500px;margin:auto;padding:26px clamp(14px,3vw,44px) 58px}
+.hero{position:relative;overflow:hidden;border-radius:28px;background:var(--ink);color:#fff;padding:clamp(24px,4vw,48px);box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;inset:0;background:
+  linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:38px 38px;mask-image:linear-gradient(90deg,black,transparent 82%)}
+.hero:after{content:"";position:absolute;width:520px;height:520px;border:1px solid rgba(185,227,62,.35);border-radius:50%;inset-inline-end:-210px;top:-280px;box-shadow:0 0 0 70px rgba(185,227,62,.035),0 0 0 140px rgba(185,227,62,.025)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.75fr);gap:34px;align-items:end}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--lime);font-size:11px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+.eyebrow:before{content:"";width:24px;height:2px;background:var(--lime)}
+h1{font-size:clamp(38px,5.2vw,72px);line-height:.98;letter-spacing:-3px;margin:16px 0 16px;max-width:780px}
+h1 em{font-style:normal;color:var(--lime)}
+.hero-copy{color:#c8d2cb;font-size:16px;line-height:1.65;max-width:690px;margin:0}
+.hero-points{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.hero-points span{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);border-radius:99px;padding:8px 12px;font-size:12px;font-weight:800}
+.account-panel{background:rgba(251,252,248,.97);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 24px 55px rgba(0,0,0,.22)}
+.panel-label{font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:11px}
+.account-options{display:grid;gap:8px}
+.account-option{width:100%;display:flex;align-items:center;gap:11px;text-align:start;border:1px solid var(--line);background:#fff;border-radius:15px;padding:11px 12px;color:var(--ink)}
+.account-option.selected{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(49,87,213,.12)}
+.account-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:var(--cobalt-pale);color:var(--cobalt);font-weight:900}
+.account-option:nth-child(2) .account-avatar{background:#eef6cf;color:var(--lime-dark)}
+.account-option:nth-child(3) .account-avatar{background:var(--coral-pale);color:#c94c2e}
+.account-copy{min-width:0;flex:1}.account-copy strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-copy small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.tier-badge{font-size:10px;font-weight:900;border-radius:99px;padding:5px 8px;background:var(--surface-2);white-space:nowrap}
+.account-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+.fact{background:var(--surface-2);border-radius:13px;padding:10px}
+.fact small{display:block;color:var(--muted);font-size:10px;font-weight:750;line-height:1.35}
+.fact strong{display:block;font-size:14px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(23,32,28,.05)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:850}
+.kpi-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#eef6cf;color:var(--lime-dark)}
+.kpi:nth-child(2) .kpi-icon{background:var(--cobalt-pale);color:var(--cobalt)}
+.kpi:nth-child(3) .kpi-icon{background:var(--coral-pale);color:#c94c2e}
+.kpi:nth-child(4) .kpi-icon{background:var(--amber-pale);color:#9a6507}
+.kpi strong{display:block;font-size:27px;letter-spacing:-1px;margin-top:10px}
+.kpi small{color:var(--muted);font-size:11px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+.catalog-panel,.side-panel,.orders-panel,.case-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 30px rgba(23,32,28,.055)}
+.catalog-panel{padding:20px}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.section-head h2{font-size:21px;letter-spacing:-.6px;margin:0}
+.section-head p{color:var(--muted);font-size:12px;line-height:1.55;margin:5px 0 0}
+.result-count{font-size:11px;font-weight:850;color:var(--muted);background:var(--surface-2);border-radius:99px;padding:7px 10px;white-space:nowrap}
+.toolbar{display:grid;grid-template-columns:minmax(210px,1fr) 175px 175px;gap:9px;margin:18px 0 12px}
+.field{position:relative}
+.field svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.field input{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 13px;padding-inline-start:39px;color:var(--ink);font-size:13px;outline:none}
+select{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;color:var(--ink);font-size:13px;outline:none}
+.field input:focus,select:focus{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(49,87,213,.11)}
+.chips{display:flex;gap:8px;overflow:auto;padding:2px 1px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:850}
+.chip.selected{background:var(--ink);border-color:var(--ink);color:#fff}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:8px}
+.product-card{border:1px solid var(--line);background:#fff;border-radius:19px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+.product-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(23,32,28,.10);border-color:#bcc8b4}
+.product-visual{height:132px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#dce9ff,#f4f7ff)}
+.product-visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.85),transparent 28%),linear-gradient(rgba(23,32,28,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(23,32,28,.055) 1px,transparent 1px);background-size:auto,24px 24px,24px 24px}
+.product-visual.pantry{background:linear-gradient(135deg,#f3e2b8,#fff7df)}
+.product-visual.cleaning{background:linear-gradient(135deg,#cdeee5,#effaf5)}
+.product-visual.packaging{background:linear-gradient(135deg,#e8d8c8,#fbf2e8)}
+.product-art{position:relative;width:76px;height:76px;border-radius:24px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);display:grid;place-items:center;color:var(--ink);box-shadow:0 14px 28px rgba(23,32,28,.12);transform:rotate(-3deg)}
+.stock-badge{position:absolute;top:11px;inset-inline-start:11px;z-index:1;font-size:10px;font-weight:900;border-radius:99px;padding:6px 9px;background:var(--green-pale);color:var(--green)}
+.stock-badge.low{background:var(--amber-pale);color:#8a5b06}
+.stock-badge.out{background:var(--red-pale);color:var(--red)}
+.sku{position:absolute;top:12px;inset-inline-end:12px;z-index:1;font-size:10px;font-weight:850;color:rgba(23,32,28,.58);letter-spacing:.5px}
+.product-body{padding:15px;display:flex;flex-direction:column;flex:1}
+.product-cat{font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--cobalt)}
+.product-name{font-size:16px;font-weight:900;letter-spacing:-.35px;line-height:1.3;margin:6px 0 5px}
+.product-meta{color:var(--muted);font-size:11px;line-height:1.55}
+.tier-strip{display:flex;gap:5px;margin:12px 0}
+.tier-strip span{flex:1;text-align:center;background:var(--surface-2);border-radius:9px;padding:6px 3px;font-size:10px;font-weight:800;color:var(--muted)}
+.tier-strip b{color:var(--ink)}
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto}
+.price small{display:block;color:var(--muted);font-size:10px;font-weight:750}
+.price strong{font-size:21px;letter-spacing:-.7px}
+.price del{color:#9aa49d;font-size:11px;margin-inline-start:4px}
+.per-unit{font-size:10px;color:var(--muted);text-align:end;line-height:1.45}
+.card-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:13px}
+.add-btn,.details-btn{border-radius:12px;padding:11px 12px;font-size:12px;font-weight:900}
+.add-btn{border:0;background:var(--ink);color:#fff}
+.add-btn:hover:not(:disabled){background:var(--cobalt)}
+.details-btn{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.qty-control{display:flex;align-items:center;justify-content:space-between;background:#eef6cf;border:1px solid #d7e9a8;border-radius:12px;padding:5px}
+.qty-control button{width:34px;height:34px;border:0;border-radius:9px;background:#fff;color:var(--ink);font-size:17px;font-weight:900}
+.qty-control strong{font-size:12px;text-align:center}
+.qty-control small{display:block;color:var(--muted);font-size:9px;font-weight:750}
+.empty{border:1px dashed #bfc9b8;background:#f7f9f3;border-radius:17px;padding:34px 18px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.side-stack{display:grid;gap:16px;position:sticky;top:88px}
+.side-panel{padding:18px}
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart-head h2{font-size:19px;margin:0;letter-spacing:-.5px}
+.cart-count{background:var(--lime);border-radius:99px;padding:5px 9px;font-size:11px;font-weight:900}
+.cart-note{color:var(--muted);font-size:11px;line-height:1.55;margin:6px 0 0}
+.cart-lines{display:grid;gap:10px;margin-top:15px;max-height:390px;overflow:auto;padding-inline-end:2px}
+.cart-line{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fff}
+.cart-line-top{display:flex;justify-content:space-between;gap:10px}
+.cart-line strong{font-size:13px;line-height:1.35}
+.cart-line small{display:block;color:var(--muted);font-size:10px;margin-top:3px;line-height:1.45}
+.remove-btn{border:0;background:var(--red-pale);color:var(--red);width:29px;height:29px;flex:0 0 29px;border-radius:9px;font-weight:900}
+.cart-line-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.mini-qty{display:flex;align-items:center;gap:7px}
+.mini-qty button{width:29px;height:29px;border:1px solid var(--line);background:var(--surface);border-radius:9px;font-weight:900}
+.mini-qty strong{font-size:12px;min-width:54px;text-align:center}
+.line-total{font-size:14px;font-weight:900}
+.totals{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;display:grid;gap:8px}
+.total-row{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--muted)}
+.total-row strong{color:var(--ink)}
+.total-row.saving strong{color:var(--green)}
+.total-row.grand{border-top:1px solid var(--line);padding-top:11px;margin-top:3px;font-size:15px;color:var(--ink);font-weight:900}
+.progress-wrap{margin-top:14px;background:var(--surface-2);border-radius:14px;padding:12px}
+.progress-copy{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:800}
+.progress{height:8px;background:#fff;border-radius:99px;overflow:hidden;margin-top:9px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cobalt),var(--lime));border-radius:99px;transition:.25s}
+.credit-line{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px}
+.credit-line.over{color:var(--red);font-weight:850}
+.submit-btn{width:100%;border:0;background:var(--cobalt);color:#fff;border-radius:14px;padding:14px;font-size:14px;font-weight:900;margin-top:14px}
+.submit-btn:hover:not(:disabled){background:#2448bd}
+.quote-btn{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:12px;font-size:13px;font-weight:900;margin-top:8px}
+.orders-panel{padding:18px}
+.order-list{display:grid;gap:10px;margin-top:14px}
+.order-card{border:1px solid var(--line);background:#fff;border-radius:15px;padding:12px}
+.order-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.order-id{font-size:13px;font-weight:900}
+.order-meta{color:var(--muted);font-size:11px;line-height:1.55;margin-top:3px}
+.order-status{font-size:10px;font-weight:900;border-radius:99px;padding:5px 8px;background:var(--green-pale);color:var(--green);white-space:nowrap}
+.order-status.pending{background:var(--amber-pale);color:#8a5b06}
+.order-status.shipped{background:var(--cobalt-pale);color:var(--cobalt)}
+.reorder-btn{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px;font-size:12px;font-weight:900;margin-top:10px}
+.case-panel{margin-top:16px;padding:clamp(20px,3vw,34px);background:var(--ink);color:#fff;overflow:hidden;position:relative}
+.case-panel:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(49,87,213,.24);inset-inline-end:-170px;bottom:-250px}
+.case-grid{position:relative;display:grid;grid-template-columns:1.15fr repeat(3,1fr);gap:24px}
+.case-grid h2{font-size:28px;letter-spacing:-1px;line-height:1.12;margin:8px 0}
+.case-grid p{color:#c4cfc7;font-size:12px;line-height:1.7;margin:0}
+.case-item{border-inline-start:1px solid rgba(255,255,255,.16);padding-inline-start:20px}
+.case-item b{display:block;font-size:13px;margin-bottom:8px;color:var(--lime)}
+.footer{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:11px;margin-top:18px;line-height:1.6}
+.mobile-cart-btn{display:none}
+.modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(16,24,20,.62);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:var(--surface);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.28)}
+.modal-head{display:flex;justify-content:space-between;gap:16px;padding:22px 22px 0}
+.modal-head h2{font-size:25px;letter-spacing:-.8px;margin:5px 0}
+.close-btn{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:18px;font-weight:900}
+.modal-body{padding:18px 22px 22px}
+.detail-visual{height:170px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#dce9ff,#f4f7ff);margin-bottom:16px}
+.detail-visual.pantry{background:linear-gradient(135deg,#f3e2b8,#fff7df)}
+.detail-visual.cleaning{background:linear-gradient(135deg,#cdeee5,#effaf5)}
+.detail-visual.packaging{background:linear-gradient(135deg,#e8d8c8,#fbf2e8)}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.detail-grid div{background:var(--surface-2);border-radius:13px;padding:11px}
+.detail-grid small{display:block;color:var(--muted);font-size:10px;font-weight:800}
+.detail-grid strong{display:block;font-size:13px;margin-top:4px;line-height:1.45}
+.tier-table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:13px;font-size:12px}
+.tier-table th,.tier-table td{padding:10px;text-align:start;border-bottom:1px solid var(--line)}
+.tier-table th{background:var(--surface-2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.success-mark{width:64px;height:64px;border-radius:20px;background:#eef6cf;color:var(--lime-dark);display:grid;place-items:center;margin-bottom:16px}
+.quote-box{background:var(--surface-2);border:1px dashed #b9c4b2;border-radius:16px;padding:16px;margin:15px 0}
+.quote-box strong{font-size:20px}
+.toast{position:fixed;z-index:100;inset-inline-end:18px;bottom:18px;max-width:min(390px,calc(100vw - 36px));background:var(--ink);color:#fff;border-radius:15px;padding:13px 15px;font-size:13px;font-weight:800;box-shadow:0 18px 45px rgba(0,0,0,.24);opacity:0;transform:translateY(12px);pointer-events:none;transition:.22s}
+.toast.show{opacity:1;transform:none}
+[dir="rtl"] body{font-family:Tahoma,Arial,sans-serif}
+[dir="rtl"] h1{letter-spacing:-1px;line-height:1.15}
+[dir="rtl"] .brand-sub,[dir="rtl"] .eyebrow{letter-spacing:0}
+@media(max-width:1180px){
+  .workspace{grid-template-columns:minmax(0,1fr) 350px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:920px){
+  .nav{display:none}
+  .hero-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .workspace{grid-template-columns:1fr}
+  .side-stack{position:static}
+  .cart-panel{display:none;position:fixed;z-index:70;inset-inline:12px;bottom:12px;max-height:86vh;overflow:auto;box-shadow:0 28px 70px rgba(0,0,0,.28)}
+  .cart-panel.open{display:block}
+  .mobile-cart-btn{display:flex;position:fixed;z-index:65;inset-inline:14px;bottom:14px;align-items:center;justify-content:space-between;border:0;background:var(--ink);color:#fff;border-radius:16px;padding:15px 17px;font-size:14px;font-weight:900;box-shadow:0 18px 42px rgba(0,0,0,.25)}
+  .mobile-cart-btn span:last-child{background:var(--lime);color:var(--ink);border-radius:99px;padding:4px 9px}
+  body{padding-bottom:72px}
+}
+@media(max-width:640px){
+  .topbar{height:64px;padding:0 14px}.brand-mark{width:42px;height:42px;flex-basis:42px}
+  .brand-sub,.demo-pill{display:none}
+  main{padding:14px 12px 42px}
+  .hero{border-radius:22px;padding:24px 18px}
+  h1{font-size:40px}
+  .hero-copy{font-size:14px}
+  .account-facts{grid-template-columns:repeat(3,1fr)}
+  .fact{padding:9px 7px}.fact strong{font-size:12px}
+  .kpis{gap:9px}.kpi{padding:13px}.kpi strong{font-size:22px}
+  .catalog-panel,.side-panel,.orders-panel{padding:15px}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .toolbar .field{grid-column:1/-1}
+  .product-grid{grid-template-columns:1fr}
+  .product-visual{height:118px}
+  .case-grid{grid-template-columns:1fr}
+  .case-item{border-inline-start:0;border-top:1px solid rgba(255,255,255,.16);padding:16px 0 0}
+  .detail-grid{grid-template-columns:1fr 1fr}
+  .footer{display:block}
+}
+
+.theme-toggle{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--cobalt);color:var(--cobalt)}
+[data-theme="dark"]{
+ --muted:#aebdb2;--paper:#0f1713;--surface:#18231d;--surface-2:#243129;
+ --lime:#c4ef55;--lime-dark:#b9e33e;--cobalt:#7d9bff;--cobalt-pale:#26365f;--coral:#ff8a70;--coral-pale:#4a2b24;
+ --amber:#f2bd55;--amber-pale:#45351a;--green:#72c99b;--green-pale:#1d4032;--red:#ff8b7a;--red-pale:#472b28;
+ --line:#33443a;--shadow:0 20px 48px rgba(0,0,0,.38);
+}
+[data-theme="dark"] body{background:#0f1713;color:#edf5ee}
+[data-theme="dark"] .topbar{background:rgba(15,23,19,.94)}
+[data-theme="dark"] .brand-name{color:#edf5ee}[data-theme="dark"] .logo-wall-left{fill:#cbd8ce}[data-theme="dark"] .logo-wall-right,[data-theme="dark"] .logo-front{fill:#edf5ee}[data-theme="dark"] .logo-flap-left{fill:#7d9bff}[data-theme="dark"] .logo-flap-right{fill:#ff8a70}[data-theme="dark"] .logo-arrow{fill:#c4ef55}
+[data-theme="dark"] .nav a:hover{background:var(--surface-2);color:#edf5ee}
+[data-theme="dark"] .demo-pill{background:var(--lime);color:#17201c}
+[data-theme="dark"] .lang,[data-theme="dark"] .theme-toggle{background:#18231d;color:#edf5ee}
+[data-theme="dark"] .hero{background:#101b15;border:1px solid #2b3d33}
+[data-theme="dark"] .account-panel{background:rgba(24,35,29,.98);color:#edf5ee;border:1px solid #33443a}
+[data-theme="dark"] .account-option,[data-theme="dark"] .product-card,[data-theme="dark"] .cart-line,[data-theme="dark"] .order-card{background:#1c2921;color:#edf5ee}
+[data-theme="dark"] .account-option.selected{box-shadow:0 0 0 3px rgba(125,155,255,.18)}
+[data-theme="dark"] .account-option:nth-child(2) .account-avatar{background:#33451d}
+[data-theme="dark"] .account-option:nth-child(3) .account-avatar{background:#4a2b24;color:#ffab96}
+[data-theme="dark"] .kpi{box-shadow:0 10px 28px rgba(0,0,0,.22)}
+[data-theme="dark"] .kpi-icon{background:#33451d}
+[data-theme="dark"] .kpi:nth-child(3) .kpi-icon{color:#ffab96}
+[data-theme="dark"] .kpi:nth-child(4) .kpi-icon{color:#f2bd55}
+[data-theme="dark"] .catalog-panel,[data-theme="dark"] .side-panel,[data-theme="dark"] .orders-panel{box-shadow:0 12px 32px rgba(0,0,0,.24)}
+[data-theme="dark"] .field input,[data-theme="dark"] select,[data-theme="dark"] .chip,[data-theme="dark"] .details-btn,[data-theme="dark"] .quote-btn,[data-theme="dark"] .close-btn{background:#121c16;color:#edf5ee}
+[data-theme="dark"] .chip.selected{background:var(--lime);border-color:var(--lime);color:#17201c}
+[data-theme="dark"] .product-card:hover{border-color:#496052;box-shadow:0 18px 38px rgba(0,0,0,.32)}
+[data-theme="dark"] .product-visual{background:linear-gradient(135deg,#26365f,#1c2921)}
+[data-theme="dark"] .product-visual.pantry{background:linear-gradient(135deg,#4a3a1d,#243129)}
+[data-theme="dark"] .product-visual.cleaning{background:linear-gradient(135deg,#1d4a43,#1c2921)}
+[data-theme="dark"] .product-visual.packaging{background:linear-gradient(135deg,#4a3424,#243129)}
+[data-theme="dark"] .product-visual:before{background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.16),transparent 28%),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:auto,24px 24px,24px 24px}
+[data-theme="dark"] .product-art{background:rgba(24,35,29,.82);border-color:rgba(255,255,255,.16);color:#edf5ee}
+[data-theme="dark"] .sku{color:rgba(237,245,238,.72)}
+[data-theme="dark"] .price del{color:#93a69a}
+[data-theme="dark"] .add-btn{background:var(--lime);color:#17201c}
+[data-theme="dark"] .add-btn:hover:not(:disabled){background:#d4f77a}
+[data-theme="dark"] .qty-control{background:#2b3d20;border-color:#49602e}
+[data-theme="dark"] .qty-control button{background:#18231d;color:#edf5ee}
+[data-theme="dark"] .empty{background:#142019;border-color:#3a4d40}
+[data-theme="dark"] .empty strong{color:#edf5ee}
+[data-theme="dark"] .cart-count{color:#17201c}
+[data-theme="dark"] .mini-qty button{background:#243129;color:#edf5ee}
+[data-theme="dark"] .total-row strong{color:#edf5ee}
+[data-theme="dark"] .progress{background:#121c16}
+[data-theme="dark"] .reorder-btn{background:#243129;color:#edf5ee}
+[data-theme="dark"] .case-panel{background:#101b15;border:1px solid #2b3d33}
+[data-theme="dark"] .modal{background:#18231d;color:#edf5ee}
+[data-theme="dark"] .detail-visual{background:linear-gradient(135deg,#26365f,#1c2921)}
+[data-theme="dark"] .detail-visual.pantry{background:linear-gradient(135deg,#4a3a1d,#243129)}
+[data-theme="dark"] .detail-visual.cleaning{background:linear-gradient(135deg,#1d4a43,#1c2921)}
+[data-theme="dark"] .detail-visual.packaging{background:linear-gradient(135deg,#4a3424,#243129)}
+[data-theme="dark"] .success-mark{background:#33451d}
+[data-theme="dark"] .quote-box{border-color:#496052}
+[data-theme="dark"] .toast{background:#edf5ee;color:#17201c}
+[data-theme="dark"] .mobile-cart-btn{background:var(--lime);color:#17201c}
+[data-theme="dark"] .mobile-cart-btn span:last-child{background:#17201c;color:var(--lime)}
+@media(max-width:640px){.theme-toggle{padding:8px 10px}.theme-toggle span{display:none}}
+
+/* Mobile overflow guard */
+.workspace>*,.catalog-panel,.side-stack,.product-grid>*{min-width:0}
+.toolbar>*{min-width:0}
+select,.field input{min-width:0}
+@media(max-width:640px){.section-head{flex-wrap:wrap}.result-count{white-space:normal}.toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Catalog-first composition: operational storefront, not a dashboard hero. */
+main{max-width:1540px;padding:14px clamp(12px,2.4vw,34px) 52px}
+.topbar{height:60px}
+.account-strip{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.7fr);gap:12px;align-items:stretch;margin-bottom:12px}
+.account-intro{background:var(--ink);color:#fff;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
+.account-intro p{color:#c8d2cb;font-size:13px;line-height:1.55;margin:8px 0 0}
+.account-intro .hero-points{margin-top:12px;gap:6px}
+.account-intro .hero-points span{padding:5px 8px;font-size:10px;border-radius:6px}
+.account-strip .account-panel{border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:12px;align-items:center}
+.account-strip .panel-label{grid-column:1/-1;margin-bottom:8px}
+.account-strip .account-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.account-strip .account-option{border-radius:8px;padding:9px}
+.account-strip .account-avatar{width:32px;height:32px;flex-basis:32px;border-radius:7px}
+.account-strip .account-facts{margin-top:0;grid-template-columns:repeat(3,1fr)}
+.account-strip .fact{border-radius:7px;padding:9px}
+.workspace{grid-template-columns:minmax(0,1fr) 372px;gap:12px}
+.catalog-panel,.side-panel,.orders-panel{border-radius:10px;box-shadow:none}
+.catalog-panel{padding:15px}
+.section-head h2{font-size:19px}
+.toolbar{position:sticky;top:68px;z-index:12;background:var(--surface);padding:8px 0;margin:12px 0 6px}
+.field input,select{border-radius:8px;padding-top:10px;padding-bottom:10px}
+.chip{border-radius:7px;padding:7px 11px}
+.product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.product-card{border-radius:9px}
+.product-card:hover{transform:none;box-shadow:0 8px 20px rgba(23,32,28,.08)}
+.product-visual{height:82px}
+.product-art{width:52px;height:52px;border-radius:13px}
+.product-art svg{width:30px;height:30px}
+.product-body{padding:12px}
+.product-name{font-size:14px}
+.tier-strip span{border-radius:5px}
+.add-btn,.details-btn,.qty-control{border-radius:7px}
+.side-stack{top:68px;gap:12px}
+.side-panel,.orders-panel{padding:15px}
+.cart-line,.order-card{border-radius:8px}
+.submit-btn,.quote-btn,.reorder-btn{border-radius:8px}
+.summary-strip{margin:12px 0 0}
+.summary-strip .kpi{border-radius:9px;padding:12px 14px;box-shadow:none;display:grid;grid-template-columns:1fr auto;align-items:center}
+.summary-strip .kpi strong{font-size:21px;margin-top:2px}
+.summary-strip .kpi small{grid-column:1/-1}
+.case-panel{border-radius:10px}
+[data-theme="dark"] .account-intro{background:#101b15;border:1px solid #2b3d33}
+[data-theme="dark"] .toolbar{background:var(--surface)}
+@media(max-width:1280px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.account-strip .account-panel{grid-template-columns:1fr}.account-strip .account-facts{margin-top:9px}}
+@media(max-width:920px){.account-strip{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.toolbar{top:60px}}
+@media(max-width:640px){main{padding:10px 10px 42px}.account-strip .account-options{grid-template-columns:1fr}.product-grid{grid-template-columns:1fr}.product-visual{height:96px}.summary-strip{grid-template-columns:1fr 1fr}}
+[data-theme="dark"] .total-row.grand{color:#edf5ee}[data-theme="dark"] .tier-strip b{color:#edf5ee}.account-strip .account-copy strong{white-space:normal;line-height:1.25}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path class="logo-arrow" d="M32 4 46 20h-8v20H26V20h-8Z"/><path class="logo-flap-left" d="m8 29 11-9 10 7-5 8Z"/><path class="logo-flap-right" d="m56 29-11-9-10 7 5 8Z"/><path class="logo-wall-left" d="m8 29 16 6v22L8 50Z"/><path class="logo-wall-right" d="m56 29-16 6v22l16-7Z"/><path class="logo-front" d="M24 35h16v22H24Z"/></svg></div>
+    <div><div class="brand-name">Trade<span>Dock</span></div><div class="brand-sub" data-i18n="brandSub">B2B Wholesale Ordering Portal</div></div>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a href="#catalog" data-i18n="navCatalog">Catalog</a>
+    <a href="#orders" data-i18n="navOrders">Previous orders</a>
+    <a href="#case" data-i18n="navCase">Case study</a>
+  </nav>
+  <div class="top-actions">
+    <span class="demo-pill"><i></i><span>Portfolio Demo · Sample Data</span></span>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">☾ <span>Dark</span></button>
+    <button class="lang" id="langToggle" type="button">عربي</button>
+  </div>
+</header>
+
+<main>
+  <section class="account-strip" aria-label="Buyer account and ordering rules">
+    <div class="account-intro">
+      <span class="eyebrow" data-i18n="eyebrow">Wholesale ordering, without the spreadsheet chase</span>
+      <p data-i18n="heroCopy">A focused B2B portal demo for a Los Angeles wholesale supplier — account pricing, quantity tiers, pack rules, credit checks, and repeat orders, built around the way wholesale buyers actually work.</p>
+      <div class="hero-points">
+        <span data-i18n="pointPricing">Account + tier pricing</span>
+        <span data-i18n="pointPacks">Pack & minimum rules</span>
+        <span data-i18n="pointCredit">Credit-aware checkout</span>
+        <span data-i18n="pointReorder">One-click reorder</span>
+      </div>
+    </div>
+      <aside class="account-panel" aria-label="Sample account">
+        <div class="panel-label" data-i18n="chooseAccount">Choose a sample buyer account</div>
+        <div class="account-options" id="accountOptions"></div>
+        <div class="account-facts" id="accountFacts"></div>
+      </aside>
+  </section>
+
+  <div class="workspace">
+    <section class="catalog-panel" id="catalog">
+      <div class="section-head">
+        <div><h2 data-i18n="catalogTitle">Wholesale catalog</h2><p data-i18n="catalogCopy">Prices react to the selected account and the quantity tier reached for each product.</p></div>
+        <span class="result-count" id="resultCount">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="field">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search product, category, or SKU…">
+        </label>
+        <select id="availabilityFilter" aria-label="Availability filter">
+          <option value="all" data-i18n="allAvailability">All availability</option>
+          <option value="in" data-i18n="inStock">In stock</option>
+          <option value="low" data-i18n="lowStock">Low stock</option>
+          <option value="out" data-i18n="outOfStock">Out of stock</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort products">
+          <option value="featured" data-i18n="sortFeatured">Sort: Featured</option>
+          <option value="priceAsc" data-i18n="sortPriceAsc">Price: Low to high</option>
+          <option value="priceDesc" data-i18n="sortPriceDesc">Price: High to low</option>
+          <option value="name" data-i18n="sortName">Name A–Z</option>
+          <option value="availability" data-i18n="sortAvailability">Availability first</option>
+        </select>
+      </div>
+      <div class="chips" id="categoryChips"></div>
+      <div class="product-grid" id="productGrid"></div>
+      <div class="empty" id="catalogEmpty" hidden>
+        <strong data-i18n="emptyTitle">No products match those filters.</strong>
+        <span data-i18n="emptyCopy">Try another category, availability status, or search term.</span>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="side-panel cart-panel" id="cartPanel" aria-label="Order cart">
+        <div class="cart-head"><h2 data-i18n="cartTitle">Order cart</h2><span class="cart-count" id="cartCount">0</span></div>
+        <p class="cart-note" data-i18n="cartCopy">Quantities move in case steps. Totals include account pricing, quantity tiers, estimated tax, and delivery.</p>
+        <div class="cart-lines" id="cartLines"></div>
+        <div class="empty" id="cartEmpty">
+          <strong data-i18n="cartEmptyTitle">Your cart is empty.</strong>
+          <span data-i18n="cartEmptyCopy">Add a case from the catalog to see pricing rules work.</span>
+        </div>
+        <div class="totals" id="totals"></div>
+        <div class="progress-wrap">
+          <div class="progress-copy"><span id="minimumCopy">—</span><span id="minimumValue">—</span></div>
+          <div class="progress"><i id="minimumBar"></i></div>
+          <div class="credit-line" id="creditLine">—</div>
+        </div>
+        <button class="submit-btn" id="submitBtn" type="button" data-i18n="submitOrder">Submit sample order</button>
+        <button class="quote-btn" id="quoteBtn" type="button" data-i18n="saveQuote">Save as quote draft</button>
+      </section>
+
+      <section class="orders-panel" id="orders">
+        <div class="section-head">
+          <div><h2 data-i18n="ordersTitle">Previous orders</h2><p data-i18n="ordersCopy">Repeat a previous basket without rebuilding it line by line.</p></div>
+        </div>
+        <div class="order-list" id="orderList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="kpis summary-strip" aria-label="Portal summary">
+    <article class="kpi"><div class="kpi-top"><span data-i18n="kpiProducts">Catalog products</span><span class="kpi-icon">▦</span></div><strong id="kpiProducts">—</strong><small data-i18n="kpiProductsNote">Across four wholesale categories</small></article>
+    <article class="kpi"><div class="kpi-top"><span data-i18n="kpiAvailable">Available now</span><span class="kpi-icon">✓</span></div><strong id="kpiAvailable">—</strong><small data-i18n="kpiAvailableNote">Calculated from sample stock</small></article>
+    <article class="kpi"><div class="kpi-top"><span data-i18n="kpiCart">Cases in cart</span><span class="kpi-icon">▤</span></div><strong id="kpiCart">0</strong><small data-i18n="kpiCartNote">Updates as quantities change</small></article>
+    <article class="kpi"><div class="kpi-top"><span data-i18n="kpiSavings">Pricing savings</span><span class="kpi-icon">%</span></div><strong id="kpiSavings">$0</strong><small data-i18n="kpiSavingsNote">Account and tier discounts combined</small></article>
+  </section>
+
+  <section class="case-panel" id="case">
+    <div class="case-grid">
+      <div>
+        <span class="eyebrow" data-i18n="caseEyebrow">Honest case study</span>
+        <h2 data-i18n="caseTitle">A sales workflow, not just a product grid.</h2>
+        <p data-i18n="caseCopy">TradeDock is a portfolio demonstration with fictional buyers in Los Angeles, San Diego, and Phoenix — plus sample products, prices, and orders. It does not process payment or connect to a live warehouse.</p>
+      </div>
+      <div class="case-item"><b data-i18n="problemTitle">Problem</b><p data-i18n="problemCopy">Wholesale orders often arrive as messages and spreadsheets, while account discounts, pack sizes, minimums, and credit limits live somewhere else.</p></div>
+      <div class="case-item"><b data-i18n="solutionTitle">Solution</b><p data-i18n="solutionCopy">One buyer view combines catalog, account terms, tier pricing, stock state, cart validation, previous orders, and a clear quote/order draft.</p></div>
+      <div class="case-item"><b data-i18n="productionTitle">Production next steps</b><p data-i18n="productionCopy">Authenticated buyer accounts, ERP/inventory integration, negotiated price lists, tax rules by region, payment or credit approval, audit logs, and end-to-end testing.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>TradeDock · B2B Wholesale Ordering Portal · Portfolio Demo · Sample Data</span>
+    <span data-i18n="footerNote">Illustrative interface only — no real payment, stock, or customer account is connected.</span>
+  </footer>
+</main>
+
+<button class="mobile-cart-btn" id="mobileCartBtn" type="button">
+  <span data-i18n="viewCart">View order cart</span><span id="mobileCartCount">0</span>
+</button>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="product-cat" id="modalEyebrow">Product</div><h2 id="modalTitle">—</h2></div>
+      <button class="close-btn" id="modalClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const categories={
+  beverage:{en:"Beverages",ar:"المشروبات"},
+  pantry:{en:"Pantry",ar:"المواد الغذائية"},
+  cleaning:{en:"Cleaning",ar:"التنظيف"},
+  packaging:{en:"Packaging",ar:"التغليف"}
+};
+const accounts=[
+  {id:"pacific",name:"Pacific Coast Retail Group",contact:"Rachel Nguyen",city:"Los Angeles, CA",initials:"PC",tier:{en:"Gold account",ar:"حساب ذهبي"},discount:.05,credit:12000,minimum:500,terms:{en:"Net 30",ar:"سداد خلال 30 يومًا"}},
+  {id:"harborview",name:"Harborview Hotels",contact:"Michael Brooks",city:"San Diego, CA",initials:"HH",tier:{en:"Silver account",ar:"حساب فضي"},discount:.02,credit:7500,minimum:350,terms:{en:"Net 14",ar:"سداد خلال 14 يومًا"}},
+  {id:"valleyfresh",name:"Valley Fresh Markets",contact:"Anna Miller",city:"Phoenix, AZ",initials:"VF",tier:{en:"Standard account",ar:"حساب قياسي"},discount:0,credit:5000,minimum:250,terms:{en:"Prepaid",ar:"دفع مقدم"}}
+];
+const products=[
+  {id:1,sku:"BEV-101",category:"beverage",name:{en:"Sparkling Water 24 × 12 fl oz",ar:"مياه غازية 24 × 12 أونصة سائلة"},pack:24,unit:{en:"bottles",ar:"زجاجة"},min:2,step:1,stock:86,price:18.40,tiers:[[10,.04],[25,.08]]},
+  {id:2,sku:"BEV-118",category:"beverage",name:{en:"Cold Brew Coffee 12 × 8 fl oz",ar:"قهوة باردة 12 × 8 أونصة سائلة"},pack:12,unit:{en:"bottles",ar:"زجاجة"},min:2,step:1,stock:34,price:31.20,tiers:[[8,.05],[20,.09]]},
+  {id:3,sku:"BEV-126",category:"beverage",name:{en:"Orange Juice 12 × 52 fl oz",ar:"عصير برتقال 12 × 52 أونصة سائلة"},pack:12,unit:{en:"bottles",ar:"زجاجة"},min:3,step:1,stock:0,price:26.75,tiers:[[10,.04],[24,.08]]},
+  {id:4,sku:"PAN-204",category:"pantry",name:{en:"Extra Virgin Olive Oil 6 × 25.4 fl oz",ar:"زيت زيتون بكر 6 × 25.4 أونصة سائلة"},pack:6,unit:{en:"bottles",ar:"زجاجة"},min:2,step:1,stock:42,price:54.00,tiers:[[6,.05],[15,.10]]},
+  {id:5,sku:"PAN-219",category:"pantry",name:{en:"Basmati Rice 4 × 10 lb",ar:"أرز بسمتي 4 × 10 رطل"},pack:4,unit:{en:"bags",ar:"كيس"},min:2,step:2,stock:58,price:46.80,tiers:[[8,.04],[20,.08]]},
+  {id:6,sku:"PAN-231",category:"pantry",name:{en:"Crushed Tomatoes 12 × 28 oz",ar:"طماطم مهروسة 12 × 28 أونصة"},pack:12,unit:{en:"cans",ar:"علبة"},min:3,step:1,stock:73,price:22.60,tiers:[[12,.05],[30,.09]]},
+  {id:7,sku:"PAN-247",category:"pantry",name:{en:"Roasted Almonds 10 × 16 oz",ar:"لوز محمص 10 × 16 أونصة"},pack:10,unit:{en:"packs",ar:"عبوة"},min:1,step:1,stock:5,price:68.00,tiers:[[5,.04],[12,.08]]},
+  {id:8,sku:"PAN-255",category:"pantry",name:{en:"Bronze-Cut Pasta 12 × 16 oz",ar:"مكرونة فاخرة 12 × 16 أونصة"},pack:12,unit:{en:"packs",ar:"عبوة"},min:4,step:2,stock:91,price:15.60,tiers:[[16,.05],[40,.10]]},
+  {id:9,sku:"CLN-308",category:"cleaning",name:{en:"All-Purpose Cleaner 6 × 64 fl oz",ar:"منظف متعدد الاستخدامات 6 × 64 أونصة سائلة"},pack:6,unit:{en:"bottles",ar:"زجاجة"},min:2,step:1,stock:64,price:27.50,tiers:[[10,.05],[25,.09]]},
+  {id:10,sku:"CLN-322",category:"cleaning",name:{en:"Dishwasher Tablets 8 × 40",ar:"أقراص غسالة أطباق 8 × 40"},pack:8,unit:{en:"boxes",ar:"علبة"},min:2,step:1,stock:39,price:41.60,tiers:[[8,.04],[20,.08]]},
+  {id:11,sku:"CLN-340",category:"cleaning",name:{en:"Hand Soap Refill 4 × 1 gal",ar:"عبوة إعادة تعبئة صابون 4 × 1 جالون"},pack:4,unit:{en:"containers",ar:"عبوة"},min:2,step:1,stock:9,price:38.90,tiers:[[6,.05],[15,.09]]},
+  {id:12,sku:"PKG-410",category:"packaging",name:{en:"Kraft Shipping Boxes · 50 pack",ar:"صناديق شحن كرافت · عبوة 50"},pack:50,unit:{en:"boxes",ar:"صندوق"},min:2,step:1,stock:120,price:16.90,tiers:[[15,.06],[40,.11]]},
+  {id:13,sku:"PKG-428",category:"packaging",name:{en:"Compostable Cups 20 × 50",ar:"أكواب قابلة للتحلل 20 × 50"},pack:1000,unit:{en:"cups",ar:"كوب"},min:1,step:1,stock:77,price:24.30,tiers:[[10,.05],[30,.10]]},
+  {id:14,sku:"PKG-441",category:"packaging",name:{en:"Thermal Shipping Labels 10 rolls",ar:"ملصقات شحن حرارية 10 لفات"},pack:10,unit:{en:"rolls",ar:"لفة"},min:2,step:1,stock:8,price:19.80,tiers:[[10,.04],[25,.08]]},
+  {id:15,sku:"PKG-455",category:"packaging",name:{en:"Paper Towels 12 rolls",ar:"مناديل ورقية 12 لفة"},pack:12,unit:{en:"rolls",ar:"لفة"},min:3,step:1,stock:52,price:21.40,tiers:[[12,.05],[30,.09]]},
+  {id:16,sku:"BEV-140",category:"beverage",name:{en:"Sugar-Free Energy Drink 24 × 8.4 fl oz",ar:"مشروب طاقة بدون سكر 24 × 8.4 أونصة سائلة"},pack:24,unit:{en:"cans",ar:"علبة"},min:2,step:1,stock:67,price:29.90,tiers:[[10,.05],[25,.10]]}
+];
+let orders=[
+  {id:"SO-1048",account:"pacific",date:"2026-11-24",status:"delivered",items:[[1,12],[6,10],[12,15]]},
+  {id:"SO-1039",account:"pacific",date:"2026-11-10",status:"shipped",items:[[5,8],[8,16],[15,12]]},
+  {id:"SO-1051",account:"harborview",date:"2026-11-27",status:"delivered",items:[[2,8],[4,6],[11,4]]},
+  {id:"SO-1042",account:"harborview",date:"2026-11-14",status:"pending",items:[[9,10],[10,8],[13,10]]},
+  {id:"SO-1054",account:"valleyfresh",date:"2026-11-29",status:"delivered",items:[[16,10],[1,10],[14,6]]},
+  {id:"SO-1044",account:"valleyfresh",date:"2026-11-16",status:"shipped",items:[[3,6],[6,12],[12,20]]}
+];
+const words={
+en:{brandSub:"B2B Wholesale Ordering Portal",navCatalog:"Catalog",navOrders:"Previous orders",navCase:"Case study",eyebrow:"Wholesale ordering, without the spreadsheet chase",headline:"Order cases in minutes. <em>See every price rule.</em>",heroCopy:"A focused B2B portal demo for a Los Angeles wholesale supplier — account pricing, quantity tiers, pack rules, credit checks, and repeat orders, built around the way wholesale buyers actually work.",pointPricing:"Account + tier pricing",pointPacks:"Pack & minimum rules",pointCredit:"Credit-aware checkout",pointReorder:"One-click reorder",chooseAccount:"Choose a sample buyer account",accountDiscount:"Account discount",creditLimit:"Credit limit",minimumOrder:"Minimum order",kpiProducts:"Catalog products",kpiProductsNote:"Across four wholesale categories",kpiAvailable:"Available now",kpiAvailableNote:"Calculated from sample stock",kpiCart:"Cases in cart",kpiCartNote:"Updates as quantities change",kpiSavings:"Pricing savings",kpiSavingsNote:"Account and tier discounts combined",catalogTitle:"Wholesale catalog",catalogCopy:"Prices react to the selected account and the quantity tier reached for each product.",searchPlaceholder:"Search product, category, or SKU…",allAvailability:"All availability",inStock:"In stock",lowStock:"Low stock",outOfStock:"Out of stock",sortFeatured:"Sort: Featured",sortPriceAsc:"Price: Low to high",sortPriceDesc:"Price: High to low",sortName:"Name A–Z",sortAvailability:"Availability first",allCategories:"All categories",productsShown:"products shown",case:"case",cases:"cases",perCase:"per case",eachUnit:"per unit",minCases:"Minimum",packContains:"Pack contains",stockCases:"cases available",tierHint:"Buy",save:"save",addCases:"Add cases",details:"Details",emptyTitle:"No products match those filters.",emptyCopy:"Try another category, availability status, or search term.",cartTitle:"Order cart",cartCopy:"Quantities move in case steps. Totals include account pricing, quantity tiers, estimated tax, and delivery.",cartEmptyTitle:"Your cart is empty.",cartEmptyCopy:"Add a case from the catalog to see pricing rules work.",listSubtotal:"List-price subtotal",pricingSavings:"Account + tier savings",discountedSubtotal:"Discounted subtotal",estimatedTax:"Estimated tax (10%)",delivery:"Estimated delivery",freeDelivery:"Free",grandTotal:"Estimated total",minimumReached:"Minimum order reached",minimumRemaining:"Add {amount} more to reach the minimum",creditRemaining:"Estimated credit remaining after this order: {amount}",creditExceeded:"This order exceeds the sample credit limit by {amount}.",submitOrder:"Submit sample order",saveQuote:"Save as quote draft",ordersTitle:"Previous orders",ordersCopy:"Repeat a previous basket without rebuilding it line by line.",reorder:"Reorder these items",delivered:"Delivered",shipped:"Shipped",pending:"Pending review",lines:"product lines",caseEyebrow:"Honest case study",caseTitle:"A sales workflow, not just a product grid.",caseCopy:"TradeDock is a portfolio demonstration with fictional buyers in Los Angeles, San Diego, and Phoenix — plus sample products, prices, and orders. It does not process payment or connect to a live warehouse.",problemTitle:"Problem",problemCopy:"Wholesale orders often arrive as messages and spreadsheets, while account discounts, pack sizes, minimums, and credit limits live somewhere else.",solutionTitle:"Solution",solutionCopy:"One buyer view combines catalog, account terms, tier pricing, stock state, cart validation, previous orders, and a clear quote/order draft.",productionTitle:"Production next steps",productionCopy:"Authenticated buyer accounts, ERP/inventory integration, negotiated price lists, tax rules by region, payment or credit approval, audit logs, and end-to-end testing.",footerNote:"Illustrative interface only — no real payment, stock, or customer account is connected.",viewCart:"View order cart",productDetails:"Product details",quantityTiers:"Quantity price tiers",tierFrom:"From {qty} cases",effectivePrice:"Your effective case price",basePrice:"List case price",availability:"Availability",packRule:"Pack rule",stepRule:"Order in steps of {step} case(s)",addMinimum:"Add minimum quantity",addedToCart:"Added to the sample cart.",removedFromCart:"Removed from the cart.",reorderAdded:"Previous order added to the cart.",reorderPartial:"Available items were added; unavailable lines were skipped.",quoteSaved:"Quote draft saved in this demo.",orderSubmitted:"Sample order submitted. No payment was taken.",quoteDraft:"Quote draft",sampleOrder:"Sample order",reference:"Reference",buyer:"Buyer",total:"Estimated total",status:"Status",pendingReview:"Pending review",draft:"Draft",close:"Close",terms:"Terms",units:"units",remove:"Remove",decrease:"Decrease quantity",increase:"Increase quantity"},
+ar:{brandSub:"بوابة طلبات الجملة للشركات",navCatalog:"الكتالوج",navOrders:"الطلبات السابقة",navCase:"دراسة الحالة",eyebrow:"طلبات جملة بلا مطاردة جداول",headline:"اطلب الكراتين في دقائق. <em>وشاهد كل قواعد السعر.</em>",heroCopy:"نموذج بوابة B2B مركز لمورّد جملة في Los Angeles — أسعار حسابات وشرائح كمية وقواعد عبوات وفحص ائتمان وإعادة طلب، مصمم حول طريقة عمل مشتري الجملة فعليًا.",pointPricing:"سعر الحساب + الشريحة",pointPacks:"قواعد العبوة والحد الأدنى",pointCredit:"إتمام واعٍ بحد الائتمان",pointReorder:"إعادة طلب بنقرة واحدة",chooseAccount:"اختر حساب مشتري تجريبي",accountDiscount:"خصم الحساب",creditLimit:"حد الائتمان",minimumOrder:"الحد الأدنى للطلب",kpiProducts:"منتجات الكتالوج",kpiProductsNote:"عبر أربع فئات جملة",kpiAvailable:"المتاح الآن",kpiAvailableNote:"محسوب من مخزون تجريبي",kpiCart:"كراتين في السلة",kpiCartNote:"يتحدث مع تغيير الكميات",kpiSavings:"توفير التسعير",kpiSavingsNote:"خصم الحساب والشريحة معًا",catalogTitle:"كتالوج الجملة",catalogCopy:"تتغير الأسعار حسب الحساب المختار وشريحة الكمية التي يصل إليها كل منتج.",searchPlaceholder:"ابحث بالمنتج أو الفئة أو الكود…",allAvailability:"كل حالات التوفر",inStock:"متوفر",lowStock:"مخزون منخفض",outOfStock:"نفد المخزون",sortFeatured:"الترتيب: المميز",sortPriceAsc:"السعر: من الأقل للأعلى",sortPriceDesc:"السعر: من الأعلى للأقل",sortName:"الاسم أ–ي",sortAvailability:"المتاح أولًا",allCategories:"كل الفئات",productsShown:"منتج معروض",case:"كرتونة",cases:"كرتونة",perCase:"لكل كرتونة",eachUnit:"لكل وحدة",minCases:"الحد الأدنى",packContains:"العبوة تحتوي",stockCases:"كرتونة متاحة",tierHint:"اشترِ",save:"وفّر",addCases:"أضف كراتين",details:"التفاصيل",emptyTitle:"لا توجد منتجات مطابقة لهذه الفلاتر.",emptyCopy:"جرّب فئة أو حالة توفر أو كلمة بحث أخرى.",cartTitle:"سلة الطلب",cartCopy:"تتحرك الكميات بخطوات الكرتونة. تشمل الإجماليات سعر الحساب وشرائح الكمية والضريبة والتوصيل التقديريين.",cartEmptyTitle:"سلتك فارغة.",cartEmptyCopy:"أضف كرتونة من الكتالوج لترى قواعد التسعير تعمل.",listSubtotal:"الإجمالي بسعر القائمة",pricingSavings:"توفير الحساب والشريحة",discountedSubtotal:"الإجمالي بعد الخصم",estimatedTax:"ضريبة تقديرية (10%)",delivery:"توصيل تقديري",freeDelivery:"مجاني",grandTotal:"الإجمالي التقديري",minimumReached:"تم بلوغ الحد الأدنى للطلب",minimumRemaining:"أضف {amount} للوصول إلى الحد الأدنى",creditRemaining:"الائتمان التقديري المتبقي بعد هذا الطلب: {amount}",creditExceeded:"يتجاوز هذا الطلب حد الائتمان التجريبي بمقدار {amount}.",submitOrder:"إرسال طلب تجريبي",saveQuote:"حفظ كمسودة عرض سعر",ordersTitle:"الطلبات السابقة",ordersCopy:"كرر سلة سابقة دون إعادة بنائها سطرًا بسطر.",reorder:"إعادة طلب هذه المنتجات",delivered:"تم التسليم",shipped:"تم الشحن",pending:"قيد المراجعة",lines:"سطر منتجات",caseEyebrow:"دراسة حالة صادقة",caseTitle:"سير عمل مبيعات، لا مجرد شبكة منتجات.",caseCopy:"TradeDock نموذج ضمن معرض الأعمال بمشترين خياليين في Los Angeles وSan Diego وPhoenix، ومنتجات وأسعار وطلبات تجريبية. لا يعالج دفعًا ولا يتصل بمخزن حي.",problemTitle:"المشكلة",problemCopy:"تصل طلبات الجملة غالبًا كرسائل وجداول، بينما تعيش خصومات الحسابات وأحجام العبوات والحدود الدنيا وحدود الائتمان في مكان آخر.",solutionTitle:"الحل",solutionCopy:"تجمع واجهة مشتري واحدة الكتالوج وشروط الحساب وتسعير الشرائح وحالة المخزون والتحقق من السلة والطلبات السابقة ومسودة عرض أو طلب واضحة.",productionTitle:"خطوات الإنتاج التالية",productionCopy:"حسابات مشترين موثقة، وتكامل ERP والمخزون، وقوائم أسعار متفاوض عليها، وقواعد ضريبة حسب المنطقة، واعتماد دفع أو ائتمان، وسجلات تدقيق، واختبار شامل.",footerNote:"واجهة توضيحية فقط — لا يوجد دفع أو مخزون أو حساب عميل حقيقي متصل.",viewCart:"عرض سلة الطلب",productDetails:"تفاصيل المنتج",quantityTiers:"شرائح أسعار الكمية",tierFrom:"من {qty} كرتونة",effectivePrice:"سعر الكرتونة الفعلي لك",basePrice:"سعر قائمة الكرتونة",availability:"التوفر",packRule:"قاعدة العبوة",stepRule:"الطلب بخطوات {step} كرتونة",addMinimum:"أضف الحد الأدنى",addedToCart:"تمت الإضافة إلى السلة التجريبية.",removedFromCart:"تمت الإزالة من السلة.",reorderAdded:"تمت إضافة الطلب السابق إلى السلة.",reorderPartial:"أضيفت المنتجات المتاحة وتم تخطي غير المتاح.",quoteSaved:"حُفظت مسودة عرض السعر في هذا النموذج.",orderSubmitted:"أُرسل الطلب التجريبي. لم يتم أخذ أي دفع.",quoteDraft:"مسودة عرض سعر",sampleOrder:"طلب تجريبي",reference:"المرجع",buyer:"المشتري",total:"الإجمالي التقديري",status:"الحالة",pendingReview:"قيد المراجعة",draft:"مسودة",close:"إغلاق",terms:"الشروط",units:"وحدة",remove:"إزالة",decrease:"تقليل الكمية",increase:"زيادة الكمية"}
+};
+let lang="en",selectedAccount="pacific",selectedCategory="all";
+const cart=new Map();
+const $=id=>document.getElementById(id);
+const t=(key,vars={})=>{let value=words[lang][key]||key;Object.entries(vars).forEach(([k,v])=>value=value.replaceAll("{"+k+"}",v));return value};
+const money=value=>new Intl.NumberFormat(lang==="ar"?"ar-US-u-nu-latn":"en-US",{style:"currency",currency:"USD",maximumFractionDigits:value>=1000?0:2}).format(value);
+const number=value=>new Intl.NumberFormat(lang==="ar"?"ar-US-u-nu-latn":"en-US").format(value);
+const account=()=>accounts.find(a=>a.id===selectedAccount);
+const productById=id=>products.find(p=>p.id===id);
+const stockState=p=>p.stock===0?"out":p.stock<=10?"low":"in";
+const tierDiscount=(p,qty)=>p.tiers.reduce((best,[threshold,discount])=>qty>=threshold?Math.max(best,discount):best,0);
+const effectivePrice=(p,qty=Math.max(p.min,cart.get(p.id)||0))=>p.price*(1-tierDiscount(p,qty))*(1-account().discount);
+const iconFor=category=>{
+  const paths={
+    beverage:'<path d="M9 3h6M10 3v5l-2 3v10h8V11l-2-3V3"/><path d="M8 15h8"/>',
+    pantry:'<path d="M5 8h14l-1 13H6z"/><path d="M8 8a4 4 0 0 1 8 0M9 14h6"/>',
+    cleaning:'<path d="M10 3h5l2 4h-7zM10 7h5v14h-7V10z"/><path d="M17 5l4-2M18 9h3"/>',
+    packaging:'<path d="m4 8 8-4 8 4v9l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v9"/>'
+  };
+  return `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[category]}</svg>`;
+};
+function toast(message){
+  const el=$("toast");el.textContent=message;el.classList.add("show");
+  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);
+}
+function cartTotals(){
+  let cases=0,list=0,discounted=0;
+  cart.forEach((qty,id)=>{const p=productById(id);cases+=qty;list+=p.price*qty;discounted+=effectivePrice(p,qty)*qty});
+  const savings=list-discounted;
+  const tax=discounted*.10;
+  const delivery=discounted===0?0:discounted>=1000?0:45;
+  const total=discounted+tax+delivery;
+  return {cases,list,savings,discounted,tax,delivery,total};
+}
+function renderAccounts(){
+  $("accountOptions").innerHTML=accounts.map(a=>`
+    <button class="account-option ${a.id===selectedAccount?"selected":""}" type="button" data-account="${a.id}" aria-pressed="${a.id===selectedAccount}">
+      <span class="account-avatar">${a.initials}</span>
+      <span class="account-copy"><strong dir="ltr">${a.name}</strong><small><span dir="ltr">${a.contact}</span><br><span dir="ltr">${a.city}</span></small><small>${a.tier[lang]} · ${t("terms")}: ${a.terms[lang]}</small></span>
+      <span class="tier-badge">-${number(a.discount*100)}%</span>
+    </button>`).join("");
+  const a=account();
+  $("accountFacts").innerHTML=`
+    <div class="fact"><small>${t("accountDiscount")}</small><strong>${number(a.discount*100)}%</strong></div>
+    <div class="fact"><small>${t("creditLimit")}</small><strong>${money(a.credit)}</strong></div>
+    <div class="fact"><small>${t("minimumOrder")}</small><strong>${money(a.minimum)}</strong></div>`;
+  document.querySelectorAll("[data-account]").forEach(btn=>btn.addEventListener("click",()=>{selectedAccount=btn.dataset.account;renderAll()}));
+}
+function renderCategories(){
+  const keys=["all",...Object.keys(categories)];
+  $("categoryChips").innerHTML=keys.map(key=>`<button class="chip ${selectedCategory===key?"selected":""}" type="button" data-category="${key}">${key==="all"?t("allCategories"):categories[key][lang]}</button>`).join("");
+  document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>{selectedCategory=btn.dataset.category;renderCatalog()}));
+}
+function filteredProducts(){
+  const query=$("searchInput").value.trim().toLowerCase();
+  const availability=$("availabilityFilter").value;
+  const sort=$("sortSelect").value;
+  let list=products.filter(p=>{
+    const haystack=[p.name.en,p.name.ar,p.sku,categories[p.category].en,categories[p.category].ar].join(" ").toLowerCase();
+    return (selectedCategory==="all"||p.category===selectedCategory)
+      && (availability==="all"||stockState(p)===availability)
+      && (!query||haystack.includes(query));
+  });
+  if(sort==="priceAsc")list.sort((a,b)=>effectivePrice(a)-effectivePrice(b));
+  if(sort==="priceDesc")list.sort((a,b)=>effectivePrice(b)-effectivePrice(a));
+  if(sort==="name")list.sort((a,b)=>a.name[lang].localeCompare(b.name[lang],lang));
+  if(sort==="availability")list.sort((a,b)=>({in:0,low:1,out:2}[stockState(a)]-{in:0,low:1,out:2}[stockState(b)]));
+  return list;
+}
+function qtyControl(p,compact=false){
+  const qty=cart.get(p.id)||0;
+  if(!qty)return `<button class="add-btn" type="button" data-add="${p.id}" ${p.stock===0?"disabled":""}>${t("addCases")} · ${number(p.min)}</button>`;
+  return `<div class="qty-control" aria-label="${p.name[lang]}">
+    <button type="button" data-decrease="${p.id}" aria-label="${t("decrease")}">−</button>
+    <strong>${number(qty)} ${t("cases")}<small>${number(qty*p.pack)} ${p.unit[lang]}</small></strong>
+    <button type="button" data-increase="${p.id}" aria-label="${t("increase")}" ${qty+p.step>p.stock?"disabled":""}>+</button>
+  </div>`;
+}
+function renderCatalog(){
+  renderCategories();
+  const list=filteredProducts();
+  $("resultCount").textContent=`${number(list.length)} ${t("productsShown")}`;
+  $("catalogEmpty").hidden=list.length!==0;
+  $("productGrid").innerHTML=list.map(p=>{
+    const qty=cart.get(p.id)||0;
+    const price=effectivePrice(p,Math.max(p.min,qty));
+    const state=stockState(p);
+    return `<article class="product-card">
+      <div class="product-visual ${p.category}">
+        <span class="stock-badge ${state}">${t(state==="in"?"inStock":state==="low"?"lowStock":"outOfStock")}</span>
+        <span class="sku">${p.sku}</span>
+        <div class="product-art">${iconFor(p.category)}</div>
+      </div>
+      <div class="product-body">
+        <div class="product-cat">${categories[p.category][lang]}</div>
+        <h3 class="product-name">${p.name[lang]}</h3>
+        <div class="product-meta">${t("packContains")} ${number(p.pack)} ${p.unit[lang]} · ${t("minCases")} ${number(p.min)} ${t("cases")}<br>${number(p.stock)} ${t("stockCases")}</div>
+        <div class="tier-strip">${p.tiers.map(([threshold,discount])=>`<span>${t("tierHint")} <b>${number(threshold)}+</b> · ${t("save")} ${number(discount*100)}%</span>`).join("")}</div>
+        <div class="price-row">
+          <div class="price"><small>${t("perCase")}</small><strong>${money(price)}</strong>${price<p.price?`<del>${money(p.price)}</del>`:""}</div>
+          <div class="per-unit">${money(price/p.pack)}<br>${t("eachUnit")}</div>
+        </div>
+        <div class="card-actions">${qtyControl(p)}<button class="details-btn" type="button" data-details="${p.id}">${t("details")}</button></div>
+      </div>
+    </article>`;
+  }).join("");
+  bindProductActions();
+}
+function bindProductActions(){
+  document.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addToCart(Number(btn.dataset.add))));
+  document.querySelectorAll("[data-increase]").forEach(btn=>btn.addEventListener("click",()=>changeQty(Number(btn.dataset.increase),1)));
+  document.querySelectorAll("[data-decrease]").forEach(btn=>btn.addEventListener("click",()=>changeQty(Number(btn.dataset.decrease),-1)));
+  document.querySelectorAll("[data-details]").forEach(btn=>btn.addEventListener("click",()=>openProduct(Number(btn.dataset.details))));
+}
+function addToCart(id,qty=null,quiet=false){
+  const p=productById(id);
+  if(!p||p.stock===0)return false;
+  const current=cart.get(id)||0;
+  const desired=qty===null?Math.max(p.min,current+p.step):current+qty;
+  const capped=Math.min(p.stock,desired);
+  if(capped<p.min)return false;
+  cart.set(id,capped);
+  if(!quiet){renderAll();toast(t("addedToCart"))}
+  return capped===desired;
+}
+function changeQty(id,direction){
+  const p=productById(id);const current=cart.get(id)||0;
+  const next=current+(direction*p.step);
+  if(next<p.min)cart.delete(id);
+  else cart.set(id,Math.min(p.stock,next));
+  renderAll();
+}
+function renderCart(){
+  const totals=cartTotals();const a=account();
+  $("cartCount").textContent=number(totals.cases);
+  $("mobileCartCount").textContent=number(totals.cases);
+  $("kpiCart").textContent=number(totals.cases);
+  $("kpiSavings").textContent=money(totals.savings);
+  $("cartEmpty").hidden=cart.size!==0;
+  $("cartLines").innerHTML=[...cart.entries()].map(([id,qty])=>{
+    const p=productById(id);const price=effectivePrice(p,qty);
+    return `<div class="cart-line">
+      <div class="cart-line-top">
+        <div><strong>${p.name[lang]}</strong><small>${p.sku} · ${money(price)} ${t("perCase")} · ${number(qty*p.pack)} ${p.unit[lang]}</small></div>
+        <button class="remove-btn" type="button" data-remove="${id}" aria-label="${t("remove")}">×</button>
+      </div>
+      <div class="cart-line-bottom">
+        <div class="mini-qty">
+          <button type="button" data-decrease="${id}" aria-label="${t("decrease")}">−</button>
+          <strong>${number(qty)} ${t("cases")}</strong>
+          <button type="button" data-increase="${id}" aria-label="${t("increase")}" ${qty+p.step>p.stock?"disabled":""}>+</button>
+        </div>
+        <span class="line-total">${money(price*qty)}</span>
+      </div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{cart.delete(Number(btn.dataset.remove));renderAll();toast(t("removedFromCart"))}));
+  document.querySelectorAll("#cartLines [data-increase]").forEach(btn=>btn.addEventListener("click",()=>changeQty(Number(btn.dataset.increase),1)));
+  document.querySelectorAll("#cartLines [data-decrease]").forEach(btn=>btn.addEventListener("click",()=>changeQty(Number(btn.dataset.decrease),-1)));
+  $("totals").innerHTML=`
+    <div class="total-row"><span>${t("listSubtotal")}</span><strong>${money(totals.list)}</strong></div>
+    <div class="total-row saving"><span>${t("pricingSavings")}</span><strong>−${money(totals.savings)}</strong></div>
+    <div class="total-row"><span>${t("discountedSubtotal")}</span><strong>${money(totals.discounted)}</strong></div>
+    <div class="total-row"><span>${t("estimatedTax")}</span><strong>${money(totals.tax)}</strong></div>
+    <div class="total-row"><span>${t("delivery")}</span><strong>${totals.delivery===0&&totals.discounted>0?t("freeDelivery"):money(totals.delivery)}</strong></div>
+    <div class="total-row grand"><span>${t("grandTotal")}</span><strong>${money(totals.total)}</strong></div>`;
+  const minimumMet=totals.discounted>=a.minimum;
+  $("minimumCopy").textContent=minimumMet?t("minimumReached"):t("minimumRemaining",{amount:money(a.minimum-totals.discounted)});
+  $("minimumValue").textContent=`${money(totals.discounted)} / ${money(a.minimum)}`;
+  $("minimumBar").style.width=Math.min(100,(totals.discounted/a.minimum)*100)+"%";
+  const creditRemaining=a.credit-totals.total;
+  $("creditLine").textContent=creditRemaining>=0?t("creditRemaining",{amount:money(creditRemaining)}):t("creditExceeded",{amount:money(Math.abs(creditRemaining))});
+  $("creditLine").classList.toggle("over",creditRemaining<0);
+  const valid=cart.size>0&&minimumMet&&creditRemaining>=0;
+  $("submitBtn").disabled=!valid;
+  $("quoteBtn").disabled=cart.size===0;
+}
+function orderTotal(order){
+  const savedAccount=selectedAccount;selectedAccount=order.account;
+  let subtotal=0;
+  order.items.forEach(([id,qty])=>{const p=productById(id);subtotal+=effectivePrice(p,qty)*qty});
+  selectedAccount=savedAccount;
+  return subtotal*1.10+(subtotal>=1000?0:45);
+}
+function renderOrders(){
+  const list=orders.filter(o=>o.account===selectedAccount);
+  $("orderList").innerHTML=list.map(order=>`
+    <article class="order-card">
+      <div class="order-top">
+        <div><div class="order-id">${order.id}</div><div class="order-meta">${new Intl.DateTimeFormat(lang==="ar"?"ar-US-u-nu-latn":"en-US",{dateStyle:"medium"}).format(new Date(order.date+"T12:00:00"))} · ${number(order.items.length)} ${t("lines")}<br>${money(orderTotal(order))} ${t("grandTotal")}</div></div>
+        <span class="order-status ${order.status}">${t(order.status)}</span>
+      </div>
+      <button class="reorder-btn" type="button" data-reorder="${order.id}">${t("reorder")}</button>
+    </article>`).join("");
+  document.querySelectorAll("[data-reorder]").forEach(btn=>btn.addEventListener("click",()=>{
+    const order=orders.find(o=>o.id===btn.dataset.reorder);let partial=false;
+    order.items.forEach(([id,qty])=>{if(!addToCart(id,qty,true))partial=true});
+    renderAll();toast(t(partial?"reorderPartial":"reorderAdded"));
+    if(window.innerWidth<=920)$("cartPanel").classList.add("open");
+  }));
+}
+function renderKpis(){
+  $("kpiProducts").textContent=number(products.length);
+  $("kpiAvailable").textContent=number(products.filter(p=>p.stock>0).length);
+}
+function openModal(eyebrow,title,body){
+  $("modalEyebrow").textContent=eyebrow;
+  $("modalTitle").textContent=title;
+  $("modalBody").innerHTML=body;
+  $("modalBackdrop").classList.add("open");
+  $("modalClose").focus();
+}
+function closeModal(){$("modalBackdrop").classList.remove("open")}
+function openProduct(id){
+  const p=productById(id);const qty=Math.max(p.min,cart.get(id)||0);const price=effectivePrice(p,qty);
+  openModal(categories[p.category][lang]+" · "+p.sku,p.name[lang],`
+    <div class="detail-visual ${p.category}"><div class="product-art">${iconFor(p.category)}</div></div>
+    <div class="detail-grid">
+      <div><small>${t("availability")}</small><strong>${t(stockState(p)==="in"?"inStock":stockState(p)==="low"?"lowStock":"outOfStock")} · ${number(p.stock)} ${t("cases")}</strong></div>
+      <div><small>${t("packRule")}</small><strong>${number(p.pack)} ${p.unit[lang]} / ${t("case")}<br>${t("minCases")} ${number(p.min)}</strong></div>
+      <div><small>${t("effectivePrice")}</small><strong>${money(price)}<br><span style="color:var(--muted);font-weight:600">${t("basePrice")}: ${money(p.price)}</span></strong></div>
+    </div>
+    <p style="color:var(--muted);font-size:13px;line-height:1.65">${t("stepRule",{step:number(p.step)})}. ${t("catalogCopy")}</p>
+    <h3 style="margin:18px 0 10px">${t("quantityTiers")}</h3>
+    <table class="tier-table"><thead><tr><th>${t("cases")}</th><th>${t("save")}</th><th>${t("perCase")}</th></tr></thead>
+    <tbody>
+      <tr><td>${number(p.min)}+</td><td>${number(account().discount*100)}%</td><td>${money(p.price*(1-account().discount))}</td></tr>
+      ${p.tiers.map(([threshold,discount])=>`<tr><td>${t("tierFrom",{qty:number(threshold)})}</td><td>${number((1-(1-discount)*(1-account().discount))*100)}%</td><td>${money(p.price*(1-discount)*(1-account().discount))}</td></tr>`).join("")}
+    </tbody></table>
+    <button class="submit-btn" type="button" id="modalAdd" ${p.stock===0?"disabled":""}>${t("addMinimum")} · ${number(p.min)} ${t("cases")}</button>`);
+  const add=$("modalAdd");
+  if(add)add.addEventListener("click",()=>{addToCart(id);closeModal()});
+}
+function submitDraft(kind){
+  if(cart.size===0)return;
+  const totals=cartTotals();
+  const prefix=kind==="quote"?"Q":"SO";
+  const reference=`${prefix}-2026-${String(1060+orders.length).padStart(4,"0")}`;
+  const items=[...cart.entries()];
+  if(kind==="order"){
+    orders.unshift({id:reference,account:selectedAccount,date:new Date().toISOString().slice(0,10),status:"pending",items});
+    cart.clear();
+  }
+  renderAll();
+  openModal("Portfolio Demo · Sample Data",kind==="quote"?t("quoteDraft"):t("sampleOrder"),`
+    <div class="success-mark"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 4 4L19 6"/></svg></div>
+    <p style="color:var(--muted);line-height:1.65;margin:0">${kind==="quote"?t("quoteSaved"):t("orderSubmitted")}</p>
+    <div class="quote-box">
+      <small style="color:var(--muted);font-weight:800">${t("reference")}</small><br><strong>${reference}</strong>
+      <div class="totals">
+        <div class="total-row"><span>${t("buyer")}</span><strong dir="ltr">${account().name}</strong></div>
+        <div class="total-row"><span>${t("lines")}</span><strong>${number(items.length)}</strong></div>
+        <div class="total-row"><span>${t("cases")}</span><strong>${number(totals.cases)}</strong></div>
+        <div class="total-row"><span>${t("status")}</span><strong>${kind==="quote"?t("draft"):t("pendingReview")}</strong></div>
+        <div class="total-row grand"><span>${t("total")}</span><strong>${money(totals.total)}</strong></div>
+      </div>
+    </div>
+    <button class="submit-btn" type="button" id="successClose">${t("close")}</button>`);
+  $("successClose").addEventListener("click",closeModal);
+  $("cartPanel").classList.remove("open");
+}
+function applyLanguage(next){
+  lang=next;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("langToggle").textContent=lang==="en"?"عربي":"English";
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+  renderAll();
+}
+function renderAll(){renderAccounts();renderKpis();renderCatalog();renderCart();renderOrders()}
+$("searchInput").addEventListener("input",renderCatalog);
+$("availabilityFilter").addEventListener("change",renderCatalog);
+$("sortSelect").addEventListener("change",renderCatalog);
+$("langToggle").addEventListener("click",()=>applyLanguage(lang==="en"?"ar":"en"));
+$("submitBtn").addEventListener("click",()=>submitDraft("order"));
+$("quoteBtn").addEventListener("click",()=>submitDraft("quote"));
+$("mobileCartBtn").addEventListener("click",()=>$("cartPanel").classList.toggle("open"));
+$("modalClose").addEventListener("click",closeModal);
+$("modalBackdrop").addEventListener("click",event=>{if(event.target===$("modalBackdrop"))closeModal()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeModal();$("cartPanel").classList.remove("open")}});
+renderAll();
+</script>
+
+<script>
+(function(){
+  var key="tradedock-theme", root=document.documentElement, btn=document.getElementById("themeToggle");
+  function render(){
+    var dark=root.dataset.theme==="dark";
+    btn.innerHTML=dark?"☀ <span>Light</span>":"☾ <span>Dark</span>";
+    btn.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+    btn.setAttribute("aria-pressed",dark?"true":"false");
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content",dark?"#0d1b1e":"#f7f2e7");
+  }
+  btn.addEventListener("click",function(){
+    root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
+    root.style.colorScheme=root.dataset.theme;
+    try{localStorage.setItem(key,root.dataset.theme);}catch(e){}
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

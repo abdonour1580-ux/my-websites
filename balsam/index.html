@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مجمع بلسم الطبي | كل التخصصات تحت سقف واحد</title>
+<meta name="description" content="مجمع بلسم الطبي — أسنان، جلدية، أطفال، باطنة، علاج طبيعي. احجز موعدك أونلاين وشوف المواعيد المتاحة والأسعار.">
+<meta name="theme-color" content="#0B3D91">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#0B63D6;--blue-d:#0B3D91;--blue-l:#E7F0FC;--navy:#022660;--green:#2DA13C;--ink:#243447;--mut:#64748B;--bg:#F7F9FC;--line:#E2E8F0;--gold:#F59E0B;--red:#DC2626}
+html{scroll-behavior:smooth}
+body{font-family:"Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff;line-height:1.7}
+h1,h2,h3{font-family:"Cairo","Tajawal",sans-serif;color:var(--navy);line-height:1.35}
+img{max-width:100%;display:block;background:var(--blue-l)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+a{color:inherit;text-decoration:none}
+.container{max-width:1140px;margin:0 auto;padding:0 18px}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 26px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;transition:.18s}
+.btn:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.small{padding:9px 16px;font-size:14px}
+section{padding:64px 0}
+.sec-title{text-align:center;font-size:30px;margin-bottom:8px}
+.sec-sub{text-align:center;color:var(--mut);max-width:640px;margin:0 auto 36px}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.nav{display:flex;align-items:center;gap:16px;padding:12px 18px;max-width:1140px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Cairo";font-weight:800;font-size:20px;color:var(--navy)}
+.logo .mark{height:44px;flex-shrink:0;display:block}.logo .mark img{height:44px;width:auto;display:block}.logo .name{display:flex;flex-direction:column;justify-content:center;line-height:1.4;gap:7px}
+.logo small{display:block;font-size:11px;line-height:1.4;color:var(--mut);font-weight:500}
+@media(max-width:600px){.logo{font-size:18px}.logo .mark,.logo .mark img{height:40px}}
+.nav-links{display:flex;gap:20px;margin-inline-start:auto;font-weight:700;font-size:15px}
+.nav-links a:hover{color:var(--blue)}
+.lang-btn{background:var(--blue-l);color:var(--blue-d);border:1px solid var(--blue);border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit}
+.burger{display:none;background:none;border:0;font-size:26px;cursor:pointer;color:var(--navy)}
+@media(max-width:860px){.nav-links{display:none;position:absolute;top:66px;inset-inline:0;background:#fff;flex-direction:column;padding:16px 22px;border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.08)}.nav-links.open{display:flex}.burger{display:block}.nav .btn{display:none}}
+/* hero */
+.hero{background:linear-gradient(180deg,#EAF1FC,#fff);padding:56px 0 64px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,46px);margin-bottom:14px}
+.hero h1 span{color:var(--blue)}
+.hero p.lead{font-size:18px;color:var(--mut);margin-bottom:22px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badge{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.badge b{display:block;font-size:20px;color:var(--blue);font-family:"Cairo"}
+.badge span{font-size:12.5px;color:var(--mut)}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.badges{grid-template-columns:repeat(2,1fr)}}
+/* specialties */
+#specialties{background:var(--bg)}
+.spec-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+@media(max-width:1000px){.spec-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.spec-grid{grid-template-columns:repeat(2,1fr)}}
+.spec-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:.18s;text-align:start;font-family:inherit}
+.spec-card:hover,.spec-card.active{border-color:var(--blue);box-shadow:0 10px 26px rgba(11,99,214,.16);transform:translateY(-2px)}
+.spec-card img{height:130px;width:100%;object-fit:cover}
+.spec-card .body{padding:14px}
+.spec-card h3{font-size:17px;margin-bottom:4px}
+.spec-card p{font-size:13.5px;color:var(--mut);min-height:44px}
+.spec-card .from{color:var(--blue);font-weight:800;font-size:14px}
+.spec-card .flag{display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.detail{background:#fff;border:1px solid var(--blue);border-radius:20px;padding:26px;margin-top:22px}
+.detail h3{font-size:23px;margin-bottom:4px}
+.detail .dsub{color:var(--mut);margin-bottom:18px}
+.svc{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.svc:last-child{border-bottom:0}
+.svc b{color:var(--navy)}
+.svc .price{color:var(--blue);font-weight:800;white-space:nowrap}
+.svc small{display:block;color:var(--mut);font-weight:400}
+.detail .docs{margin-top:16px;font-size:14px;color:var(--mut)}
+/* doctors */
+.doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.doc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.doc-grid{grid-template-columns:1fr}}
+.doc{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+.avatar{width:66px;height:66px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 10px;font-family:"Cairo"}
+.doc h3{font-size:17px}
+.doc .sp{color:var(--blue);font-weight:700;font-size:14px}
+.doc p{font-size:13.5px;color:var(--mut);margin-top:6px}
+.stars{color:var(--gold);letter-spacing:2px}
+/* booking */
+#booking{background:var(--bg)}
+.book{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;max-width:860px;margin:0 auto;box-shadow:0 12px 32px rgba(15,42,61,.07)}
+.steps{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.step{flex:1;min-width:120px;text-align:center;padding:9px 6px;border-radius:999px;background:#EEF2F7;color:var(--mut);font-weight:700;font-size:13.5px}
+.step.on{background:var(--blue);color:#fff}
+.step.done{background:var(--blue-l);color:var(--blue-d)}
+.panel{display:none}.panel.on{display:block}
+.opt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:560px){.opt-grid{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:#fff;font-family:inherit;text-align:start;width:100%}
+.opt:hover{border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:var(--blue-l)}
+.opt b{display:block;color:var(--navy)}
+.opt small{color:var(--mut)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:560px){.slots{grid-template-columns:repeat(3,1fr)}}
+.slot{border:2px solid var(--line);border-radius:10px;padding:10px 4px;cursor:pointer;background:#fff;font-family:inherit;font-weight:700}
+.slot.sel{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.slot:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+label.f{display:block;font-weight:700;margin:14px 0 6px;color:var(--navy)}
+input[type=text],input[type=tel],input[type=date],select{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin-top:4px}
+.book-nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+.success{text-align:center;padding:20px 0}
+.success .ok{width:74px;height:74px;border-radius:50%;background:var(--blue-l);color:var(--blue);font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.ref{display:inline-block;background:var(--blue-l);border:1px dashed var(--blue);border-radius:10px;padding:8px 18px;font-weight:800;color:var(--blue-d);margin:10px 0;font-size:18px}
+.summary{background:var(--bg);border-radius:14px;padding:16px;text-align:start;max-width:460px;margin:14px auto}
+/* cross */
+.cross{background:linear-gradient(135deg,var(--blue),#0B3D91);color:#fff;border-radius:22px;padding:28px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}
+.cross h3{color:#fff;font-size:23px}
+.cross p{opacity:.92}
+.cross .card{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:18px}
+@media(max-width:760px){.cross{grid-template-columns:1fr}}
+/* why / reviews / faq */
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.why-grid{grid-template-columns:repeat(2,1fr)}}
+.why{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.why .ic{font-size:28px;margin-bottom:8px}
+.rev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:700px){.rev-grid{grid-template-columns:1fr}}
+.rev{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px}
+.rev b{color:var(--navy)}
+.rev .who{color:var(--mut);font-size:13px}
+.faq{max-width:760px;margin:0 auto}
+.faq-item{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;overflow:hidden}
+.faq-q{width:100%;background:none;border:0;padding:16px 18px;font-family:inherit;font-size:16px;font-weight:700;color:var(--navy);cursor:pointer;display:flex;justify-content:space-between;gap:10px;text-align:start}
+.faq-a{display:none;padding:0 18px 16px;color:var(--mut)}
+.faq-item.open .faq-a{display:block}
+/* hours */
+.hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+@media(max-width:760px){.hours-grid{grid-template-columns:1fr}}
+.hours-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px}
+.hours-card .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.map-ph{border-radius:18px;background:linear-gradient(135deg,#DCE8FA,#BFD4F2);min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--navy);text-align:center;padding:20px}
+.map-ph .pin{font-size:38px}
+/* footer */
+footer{background:var(--navy);color:#CBD5E1;padding:44px 0 26px}
+footer h3{color:#fff}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px}
+@media(max-width:700px){.foot-grid{grid-template-columns:1fr}}
+footer a{display:block;padding:3px 0}
+footer a:hover{color:#fff}
+.demo-note{margin-top:26px;border-top:1px solid rgba(255,255,255,.18);padding-top:16px;font-size:13px;text-align:center;color:#94A3B8}
+.wa-float{position:fixed;bottom:20px;inset-inline-start:20px;z-index:60;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+
+/* topbar */
+.topbar{background:var(--navy);color:#fff;font-size:13.5px}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;max-width:1140px;margin:0 auto}
+.tb-info{display:flex;gap:18px;flex-wrap:wrap}
+.tb-social{display:flex;gap:8px}
+.tb-social a{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.tb-social svg{width:15px;height:15px;display:block}
+@media(max-width:700px){.tb-info span:nth-child(3){display:none}}
+/* slogan + hero feats + slider */
+.slogan{display:inline-block;background:var(--blue-l);color:var(--blue-d);font-weight:800;font-size:14px;border-radius:999px;padding:6px 14px;margin-bottom:12px}
+.slogan svg{width:14px;height:14px;vertical-align:-2px;margin-inline-end:4px}
+.hero h1 .plain{color:var(--navy)}
+.hero-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.feat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--navy)}
+.feat svg{width:26px;height:26px;flex-shrink:0}
+@media(max-width:560px){.hero-feats{grid-template-columns:1fr}}
+.hero-slider{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(15,42,61,.16);height:340px}
+.hero-slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;background:var(--blue-l)}
+.hero-slider img.on{opacity:1}
+.hero-slider .dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:2}
+.hero-slider .dots button{width:10px;height:10px;border-radius:50%;border:0;background:rgba(255,255,255,.65);cursor:pointer;padding:0}
+.hero-slider .dots button.on{background:#fff;transform:scale(1.25)}
+@media(max-width:860px){.hero-slider{height:230px}}
+/* quick book */
+.quick-book{padding:0 0 10px}
+.qb-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(2,38,96,.10);padding:18px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:-26px;position:relative;z-index:5}
+.qb-field label{display:block;font-weight:700;font-size:13.5px;color:var(--navy);margin-bottom:6px}
+@media(max-width:700px){.qb-card{grid-template-columns:1fr}}
+/* emergency */
+.emg-banner{background:linear-gradient(135deg,var(--navy),#0B3D91);color:#fff;border-radius:22px;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.emg-banner h3{color:#fff;font-size:22px;margin:8px 0 4px}
+.emg-banner p{opacity:.9}
+.emg-badge{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:4px 12px}
+.emg-call{background:#fff;color:var(--navy);font-size:18px}
+.emg-call:hover{background:var(--blue-l)}
+/* articles */
+.art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.art-grid{grid-template-columns:1fr}}
+.art{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.art img{height:170px;width:100%;object-fit:cover}
+.art .body{padding:16px}
+.art .tag{display:inline-block;background:var(--blue-l);color:var(--blue-d);font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.art h3{font-size:17px;margin-bottom:6px}
+.art p{font-size:14px;color:var(--mut)}
+.art .more{color:var(--blue);font-weight:800;font-size:14px}
+/* family badge */
+.fam-badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+/* map */
+.map-frame{width:100%;min-height:260px;border:0;border-radius:18px;display:block}
+/* mobile bar */
+.mobile-bar{display:none}
+@media(max-width:600px){.mobile-bar{display:block;position:fixed;bottom:0;inset-inline:0;z-index:55;background:#fff;border-top:1px solid var(--line);padding:10px 14px;box-shadow:0 -6px 18px rgba(0,0,0,.08)}.mobile-bar .btn{width:100%;text-align:center}.wa-float{bottom:78px}}
+/* reveal */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important}}
+html[dir=ltr] body{letter-spacing:0}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalClinic","name":"مجمع بلسم الطبي","description":"أسنان، جلدية، أطفال، باطنة، نساء وتوليد، علاج طبيعي","telephone":"+201000000000","address":{"@type":"PostalAddress","streetAddress":"12 شارع التحرير","addressLocality":"الدقي","addressRegion":"الجيزة","addressCountry":"EG"},"openingHours":["Sa-Th 10:00-21:00","Fr 14:00-21:00"]}</script>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <div class="tb-info">
+    <span>🕐 <span data-i18n="topEmg">طوارئ 24/7</span></span>
+    <span>📞 <span dir="ltr">0100 000 0000</span></span>
+    <span>📍 <span data-i18n="topAddr">الدقي، الجيزة</span></span>
+  </div>
+  <div class="tb-social">
+    <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7z" fill="#fff"/></svg></a>
+    <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 8.2c-.2-1-1-1.8-2-2C18.5 6 12 6 12 6s-6.5 0-7.6.2c-1 .2-1.8 1-2 2C2.2 9.3 2.2 12 2.2 12s0 2.7.2 3.8c.2 1 1 1.8 2 2 1.1.2 7.6.2 7.6.2s6.5 0 7.6-.2c1-.2 1.8-1 2-2 .2-1.1.2-3.8.2-3.8s0-2.7-.2-3.8zM10 15.2V8.8L15.5 12z" fill="#fff"/></svg></a>
+    <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="#fff" stroke="none"/></svg></a>
+  </div>
+</div></div>
+<header>
+  <nav class="nav">
+    <a class="logo" href="#top"><span class="mark"><img src="data:image/jpeg;base64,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" alt="شعار مجمع بلسم الطبي"></span><span class="name"><span data-i18n="brand">مجمع بلسم الطبي</span><small data-i18n="brandSub">صحتك .. أولويتنا</small></span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#top" data-i18n="navHome">الرئيسية</a>
+      <a href="#specialties" data-i18n="navSpec">التخصصات</a>
+      <a href="#doctors" data-i18n="navDocs">الدكاترة</a>
+      <a href="#articles" data-i18n="navArt">المقالات</a>
+      <a href="#faq" data-i18n="navFaq">الأسئلة الشائعة</a>
+      <a href="#contact" data-i18n="navContact">تواصل معنا</a>
+    </div>
+    <button class="lang-btn" id="langBtn" type="button">English</button>
+    <a class="btn small" href="#booking" data-i18n="navCta">احجز الآن</a>
+    <button class="burger" id="burger" type="button" aria-label="menu">☰</button>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero reveal">
+  <div class="container hero-grid">
+    <div>
+      <span class="slogan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.3-9.2C1.3 8 3.7 4.5 7.4 4.5c2 0 3.6 1.1 4.6 2.8 1-1.7 2.6-2.8 4.6-2.8 3.7 0 6.1 3.5 4.7 7.3C19.5 16.3 12 21 12 21z" fill="#0B63D6"/></svg><span data-i18n="brandSub">صحتك .. أولويتنا</span></span>
+      <h1><span class="plain" data-i18n="heroT1">مرحباً بكم في</span> <span data-i18n="heroT2">مجمع بلسم الطبي</span></h1>
+      <p class="lead" data-i18n="heroSub">رعاية طبية متكاملة .. بخبرة وثقة. أسنان وجلدية وأطفال وباطنة ونساء وتوليد وعلاج طبيعي، مع مختبر وأشعة في نفس المكان. شوف الأسعار والمواعيد المتاحة واحجز موعدك في دقيقة، من غير انتظار على التليفون.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#booking" data-i18n="heroCta">احجز موعدك</a>
+        <a class="btn ghost" href="#specialties" data-i18n="heroCta2">تصفح التخصصات</a>
+      </div>
+      <div class="hero-feats">
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="#0B63D6" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="feat1">خدمة طبية على مدار الساعة</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="#0B63D6" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6c2.4.3 4.2 1.7 4.9 4.4"/></svg><span data-i18n="feat2">فريق طبي متخصص</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="#0B63D6" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="feat3">أعلى معايير الجودة والسلامة</span></div>
+      </div>
+      <div class="badges">
+        <div class="badge"><b id="specCount">0</b><span data-i18n="b1">تخصصات طبية</span></div>
+        <div class="badge"><b id="docCount">0</b><span data-i18n="b2">دكتور وأخصائي</span></div>
+        <div class="badge"><b><span id="emgCount">0</span>/7</b><span data-i18n="b3">طوارئ</span></div>
+        <div class="badge"><b id="avgRating">0.0 ★</b><span data-i18n="b4">تقييم المرضى</span></div>
+      </div>
+    </div>
+    <div class="hero-slider" id="heroSlider">
+      <img class="on" src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&q=80&auto=format&fit=crop" alt="مجمع بلسم الطبي">
+      <img src="https://images.pexels.com/photos/6129507/pexels-photo-6129507.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="فريق مجمع بلسم الطبي" loading="lazy">
+      <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1200&q=80&auto=format&fit=crop" alt="مبنى مجمع بلسم الطبي" loading="lazy">
+      <div class="dots"><button type="button" class="on" aria-label="1"></button><button type="button" aria-label="2"></button><button type="button" aria-label="3"></button></div>
+    </div>
+  </div>
+</section>
+
+<section class="quick-book"><div class="container">
+  <div class="qb-card">
+    <div class="qb-field"><label for="qbSpec" data-i18n="qbSpecL">التخصص</label><select id="qbSpec"></select></div>
+    <div class="qb-field"><label for="qbDate" data-i18n="qbDateL">اليوم</label><input type="date" id="qbDate"></div>
+    <button class="btn" type="button" id="qbBtn" data-i18n="qbBtn">شوف المواعيد</button>
+  </div>
+  <p class="err" id="qbErr" style="text-align:center"></p>
+</div></section>
+
+<section id="specialties" class="reveal">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="specTitle">تخصصاتنا</h2>
+    <p class="sec-sub" data-i18n="specSub">اضغط على أي تخصص تشوف خدماته وأسعاره ودكاترته، وزرار الحجز بيختار التخصص ده تلقائيًا.</p>
+    <div class="spec-grid" id="specGrid"></div>
+    <div class="detail" id="specDetail"></div>
+  </div>
+</section>
+
+<section class="emg-sec reveal" style="padding-top:0"><div class="container">
+  <div class="emg-banner">
+    <div><span class="emg-badge" data-i18n="emgBadge">طوارئ 24 ساعة</span>
+    <h3 data-i18n="emgT">الطوارئ شغالة طول اليوم — من غير حجز</h3>
+    <p data-i18n="emgP">طوارئ عامة وطوارئ أطفال بدكتور مناوب بالليل، وفي الحالات الحرجة بنحوّل لأقرب مستشفى مع مرافقة طبية.</p></div>
+    <a class="btn emg-call" href="tel:01000000000"><span dir="ltr">0100 000 0000</span></a>
+  </div>
+</div></section>
+
+<section id="doctors" class="reveal">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="docTitle">دكاترتنا</h2>
+    <p class="sec-sub" data-i18n="docSub">أسماء الدكاترة في النسخة التجريبية افتراضية لأغراض العرض، والتخصص وسنين الخبرة والتقييم زي ما هيظهر في النسخة الحقيقية.</p>
+    <div class="doc-grid" id="docGrid"></div>
+  </div>
+</section>
+
+<section id="booking" class="reveal">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="bookTitle">احجز موعدك في 4 خطوات</h2>
+    <p class="sec-sub" data-i18n="bookSub">اختار التخصص والدكتور، وشوف المواعيد المتاحة قدامك، وأكد بياناتك. الحجز بيتحفظ على جهازك.</p>
+    <div class="book">
+      <div class="steps" id="stepsBar">
+        <div class="step on" data-step="1">1 · <span data-i18n="s1">التخصص</span></div>
+        <div class="step" data-step="2">2 · <span data-i18n="s2">الدكتور</span></div>
+        <div class="step" data-step="3">3 · <span data-i18n="s3">اليوم والساعة</span></div>
+        <div class="step" data-step="4">4 · <span data-i18n="s4">بياناتك</span></div>
+      </div>
+      <div id="bookForm">
+        <div class="panel on" data-panel="1"><div class="opt-grid" id="stepSpec"></div><div class="err" id="err1"></div></div>
+        <div class="panel" data-panel="2"><div class="opt-grid" id="stepDoc"></div><div class="err" id="err2"></div></div>
+        <div class="panel" data-panel="3">
+          <label class="f" for="bookDate" data-i18n="pickDay">اختار اليوم</label>
+          <input type="date" id="bookDate">
+          <div class="slots" id="slots"></div>
+          <div class="err" id="err3"></div>
+        </div>
+        <div class="panel" data-panel="4">
+          <label class="f" for="patName" data-i18n="yourName">الاسم بالكامل</label>
+          <input type="text" id="patName" data-i18n-ph="namePh" placeholder="مثال: أحمد محمد علي">
+          <label class="f" for="patPhone" data-i18n="yourPhone">رقم الموبايل</label>
+          <input type="tel" id="patPhone" inputmode="numeric" data-i18n-ph="phonePh" placeholder="01xxxxxxxxx">
+          <div class="err" id="err4"></div>
+          <div class="summary" id="bookSummary"></div>
+          <p style="font-size:13px;color:var(--mut)" data-i18n="waNote">رقم الواتساب في النسخة التجريبية رقم تجريبي: 201000000000</p>
+        </div>
+        <div class="book-nav">
+          <button class="btn ghost" id="prevBtn" type="button" data-i18n="back">رجوع</button>
+          <button class="btn" id="nextBtn" type="button" data-i18n="next">التالي</button>
+        </div>
+      </div>
+      <div class="success" id="bookSuccess" style="display:none">
+        <div class="ok">✓</div>
+        <h3 data-i18n="doneTitle">تم حجز موعدك بنجاح</h3>
+        <p data-i18n="doneSub">احتفظ برقم الحجز، وهنستناك في الموعد. تقدر تأكد الحجز على واتساب بضغطة واحدة.</p>
+        <div class="ref" id="refNo"></div>
+        <div class="summary" id="successSummary"></div>
+        <a class="btn" id="waConfirm" href="#" target="_blank" rel="noopener" data-i18n="waConfirm">تأكيد الحجز على واتساب</a>
+        <br><br>
+        <button class="btn ghost" type="button" onclick="window.print()" data-i18n="printBtn">اطبع التأكيد</button> <button class="btn ghost" id="newBooking" type="button" data-i18n="newBook">حجز موعد آخر</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="container">
+    <div class="cross">
+      <div>
+        <span class="fam-badge" data-i18n="famBadge">★ عرض مميز للعائلة</span>
+        <h3 data-i18n="crossT">جاي لتنظيف أسنان؟ ضيف كشف جلدية في نفس الزيارة</h3>
+        <p data-i18n="crossP">في المجمع تقدر تجمع تخصصين في زيارة واحدة وتوفر وقتك ومشوارك. اسأل عن باقة العائلة: كشف أسنان + كشف أطفال + تحليل سكر وضغط بسعر مخفض، والمختبر والأشعة موجودين في نفس المبنى من غير تحويل لبرّه.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:19px" data-i18n="famT">باقة العائلة</h3>
+        <p data-i18n="famP">3 كشوفات + تحليل أساسي — <b>1,100 ج</b> بدل 1,350 ج. صالحة لمدة شهر لأفراد العائلة.</p>
+        <a class="btn small" href="#booking" data-i18n="famCta" style="margin-top:10px">احجز الباقة</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why" class="reveal" style="padding-top:0">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="whyTitle">ليه مجمع بلسم الطبي؟</h2>
+    <p class="sec-sub" data-i18n="whySub">مش مجرد عيادات جنب بعض، نظام واحد يخلي زيارتك أسهل.</p>
+    <div class="why-grid">
+      <div class="why"><div class="ic">🛡️</div><h3 data-i18n="w1t">تعقيم معتمد</h3><p data-i18n="w1p">تعقيم معتمد لكل أداة، وغرف فحص منفصلة لكل تخصص.</p></div>
+      <div class="why"><div class="ic">💰</div><h3 data-i18n="w2t">أسعار واضحة</h3><p data-i18n="w2p">سعر كل خدمة مكتوب قبل الحجز، من غير مفاجآت بعد الكشف.</p></div>
+      <div class="why"><div class="ic">🕐</div><h3 data-i18n="w3t">مواعيد ظاهرة</h3><p data-i18n="w3p">بتشوف المواعيد المتاحة فعلًا وبتحجزها، مش بتستنى حد يرد عليك.</p></div>
+      <div class="why"><div class="ic">🔬</div><h3 data-i18n="w4t">مختبر وأشعة</h3><p data-i18n="w4p">تحاليل وأشعة في نفس المبنى، ونتيجتك بتوصلك على واتساب.</p></div>
+    </div>
+    <div style="margin-top:22px"><img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=1200&q=80&auto=format&fit=crop" alt="دكتور يشرح أشعة لمريض" style="border-radius:20px;width:100%;height:300px;object-fit:cover" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="reviews" class="reveal" style="background:var(--bg)">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="revTitle">مرضانا قالوا إيه؟</h2>
+    <p class="sec-sub" data-i18n="revSub">تقييمات تجريبية لأغراض العرض، بتمثل اللي هيظهر في النسخة الحقيقية.</p>
+    <div class="rev-grid" id="revGrid"></div>
+  </div>
+</section>
+
+<section id="articles" class="reveal">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="artTitle">المقالات والنصائح</h2>
+    <p class="sec-sub" data-i18n="artSub">نصائح طبية بسيطة من دكاترتنا، عشان صحتك وصحة عيلتك.</p>
+    <div class="art-grid" id="artGrid"></div>
+  </div>
+</section>
+
+<section id="faq" class="reveal">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="faqTitle">الأسئلة الشائعة</h2>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<section id="contact" class="reveal" style="background:var(--bg)">
+  <div class="container">
+    <h2 class="sec-title" data-i18n="conTitle">مواعيدنا وعنواننا</h2>
+    <div class="hours-grid">
+      <div class="hours-card">
+        <div class="row"><span data-i18n="h1">السبت – الخميس</span><b>10 ص – 9 م</b></div>
+        <div class="row"><span data-i18n="h2">الجمعة</span><b>2 م – 9 م</b></div>
+        <div class="row"><span data-i18n="h3">الطوارئ</span><b>24 ساعة</b></div>
+        <div class="row"><span data-i18n="h4">المختبر والأشعة</span><b>9 ص – 10 م</b></div>
+        <p style="margin-top:16px"><b data-i18n="addrT">العنوان:</b> <span data-i18n="addr">12 شارع التحرير، الدقي، الجيزة، مصر</span></p>
+        <p><b data-i18n="telT">التليفون:</b> <span dir="ltr">0100 000 0000</span> <span style="color:var(--mut);font-size:13px" data-i18n="demoNo">(رقم تجريبي)</span></p>
+        <a class="btn" href="#booking" style="margin-top:14px" data-i18n="heroCta">احجز موعدك</a>
+      </div>
+      <iframe class="map-frame" src="https://www.google.com/maps?q=12%20Tahrir%20St%2C%20Dokki%2C%20Giza%2C%20Egypt&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="خريطة مجمع بلسم الطبي"></iframe>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div><h3 data-i18n="brand">مجمع بلسم الطبي</h3><p data-i18n="footP">كل التخصصات تحت سقف واحد: أسنان، جلدية، أطفال، باطنة، علاج طبيعي، مع مختبر وأشعة وطوارئ 24 ساعة.</p></div>
+      <div><h3 data-i18n="footL">روابط سريعة</h3><a href="#specialties" data-i18n="navSpec">التخصصات</a><a href="#doctors" data-i18n="navDocs">الدكاترة</a><a href="#booking" data-i18n="navBook">احجز موعدك</a><a href="#faq" data-i18n="navFaq">الأسئلة الشائعة</a></div>
+      <div><h3 data-i18n="footS">التخصصات</h3><a href="#specialties" data-spec-link="dental">طب الأسنان</a><a href="#specialties" data-spec-link="derm">الجلدية والتجميل</a><a href="#specialties" data-spec-link="peds">طب الأطفال</a><a href="#specialties" data-spec-link="internal">الباطنة</a><a href="#specialties" data-spec-link="physio">العلاج الطبيعي</a><a href="#specialties" data-spec-link="obgyn">النساء والتوليد</a></div>
+    </div>
+    <p class="demo-note" data-i18n="demoNote">موقع تجريبي لأغراض العرض فقط — الأسماء والأسعار والمواعيد افتراضية، ورقم الواتساب والتليفون أرقام تجريبية.</p>
+  </div>
+</footer>
+<div class="mobile-bar"><a class="btn" href="#booking" data-i18n="navCta">احجز الآن</a></div>
+<a class="wa-float" href="https://wa.me/201000000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg></a>
+<script>
+const I18N={
+ar:{brand:"مجمع بلسم الطبي",brandSub:"صحتك .. أولويتنا",navSpec:"التخصصات",navDocs:"الدكاترة",navBook:"احجز موعدك",navRev:"آراء عملائنا",navFaq:"الأسئلة الشائعة",navContact:"تواصل معنا",navHome:"الرئيسية",navArt:"المقالات",topEmg:"طوارئ 24/7",topAddr:"الدقي، الجيزة",feat1:"خدمة طبية على مدار الساعة",feat2:"فريق طبي متخصص",feat3:"أعلى معايير الجودة والسلامة",qbSpecL:"التخصص",qbDateL:"اليوم",qbBtn:"شوف المواعيد",qbPickSpec:"اختار التخصص الأول",emgBadge:"طوارئ 24 ساعة",emgT:"الطوارئ شغالة طول اليوم — من غير حجز",emgP:"طوارئ عامة وطوارئ أطفال بدكتور مناوب بالليل، وفي الحالات الحرجة بنحوّل لأقرب مستشفى مع مرافقة طبية.",artTitle:"المقالات والنصائح",artSub:"نصائح طبية بسيطة من دكاترتنا، عشان صحتك وصحة عيلتك.",artMore:"اقرأ المزيد ←",famBadge:"★ عرض مميز للعائلة",navCta:"احجز الآن",heroT1:"مرحباً بكم في",heroT2:"مجمع بلسم الطبي",heroSub:"رعاية طبية متكاملة .. بخبرة وثقة. أسنان وجلدية وأطفال وباطنة ونساء وتوليد وعلاج طبيعي، مع مختبر وأشعة في نفس المكان. شوف الأسعار والمواعيد المتاحة واحجز موعدك في دقيقة، من غير انتظار على التليفون.",heroCta:"احجز موعدك",heroCta2:"تصفح التخصصات",b1:"تخصصات طبية",b2:"دكتور وأخصائي",b3:"طوارئ",b4:"تقييم المرضى",specTitle:"تخصصاتنا",specSub:"اضغط على أي تخصص تشوف خدماته وأسعاره ودكاترته، وزرار الحجز بيختار التخصص ده تلقائيًا.",docTitle:"دكاترتنا",docSub:"أسماء الدكاترة في النسخة التجريبية افتراضية لأغراض العرض، والتخصص وسنين الخبرة والتقييم زي ما هيظهر في النسخة الحقيقية.",bookTitle:"احجز موعدك في 4 خطوات",bookSub:"اختار التخصص والدكتور، وشوف المواعيد المتاحة قدامك، وأكد بياناتك. الحجز بيتحفظ على جهازك.",s1:"التخصص",s2:"الدكتور",s3:"اليوم والساعة",s4:"بياناتك",pickDay:"اختار اليوم",yourName:"الاسم بالكامل",yourPhone:"رقم الموبايل",namePh:"مثال: أحمد محمد علي",phonePh:"01xxxxxxxxx",waNote:"رقم الواتساب في النسخة التجريبية رقم تجريبي: 201000000000",back:"رجوع",next:"التالي",confirm:"تأكيد الحجز",doneTitle:"تم حجز موعدك بنجاح",doneSub:"احتفظ برقم الحجز، وهنستناك في الموعد. تقدر تأكد الحجز على واتساب بضغطة واحدة.",waConfirm:"تأكيد الحجز على واتساب",newBook:"حجز موعد آخر",printBtn:"اطبع التأكيد",crossT:"جاي لتنظيف أسنان؟ ضيف كشف جلدية في نفس الزيارة",crossP:"في المجمع تقدر تجمع تخصصين في زيارة واحدة وتوفر وقتك ومشوارك. اسأل عن باقة العائلة: كشف أسنان + كشف أطفال + تحليل سكر وضغط بسعر مخفض، والمختبر والأشعة موجودين في نفس المبنى من غير تحويل لبرّه.",famT:"باقة العائلة",famP:"3 كشوفات + تحليل أساسي — 1,100 ج بدل 1,350 ج. صالحة لمدة شهر لأفراد العائلة.",famCta:"احجز الباقة",whyTitle:"ليه مجمع بلسم الطبي؟",whySub:"مش مجرد عيادات جنب بعض، نظام واحد يخلي زيارتك أسهل.",w1t:"تعقيم معتمد",w1p:"تعقيم معتمد لكل أداة، وغرف فحص منفصلة لكل تخصص.",w2t:"أسعار واضحة",w2p:"سعر كل خدمة مكتوب قبل الحجز، من غير مفاجآت بعد الكشف.",w3t:"مواعيد ظاهرة",w3p:"بتشوف المواعيد المتاحة فعلًا وبتحجزها، مش بتستنى حد يرد عليك.",w4t:"مختبر وأشعة",w4p:"تحاليل وأشعة في نفس المبنى، ونتيجتك بتوصلك على واتساب.",revTitle:"مرضانا قالوا إيه؟",revSub:"تقييمات تجريبية لأغراض العرض، بتمثل اللي هيظهر في النسخة الحقيقية.",faqTitle:"الأسئلة الشائعة",conTitle:"مواعيدنا وعنواننا",h1:"السبت – الخميس",h2:"الجمعة",h3:"الطوارئ",h4:"المختبر والأشعة",addrT:"العنوان:",addr:"12 شارع التحرير، الدقي، الجيزة، مصر",telT:"التليفون:",demoNo:"(رقم تجريبي)",mapT:"مجمع بلسم الطبي — الدقي، الجيزة",mapP:"خريطة تفاعلية هتظهر هنا في النسخة الحقيقية، والعنوان التجريبي مكتوب على الشمال.",footP:"كل التخصصات تحت سقف واحد: أسنان، جلدية، أطفال، باطنة، نساء وتوليد، علاج طبيعي، مع مختبر وأشعة وطوارئ 24 ساعة.",footL:"روابط سريعة",footS:"التخصصات",demoNote:"موقع تجريبي لأغراض العرض فقط — الأسماء والأسعار والمواعيد افتراضية، ورقم الواتساب والتليفون أرقام تجريبية.",from:"يبدأ من",egp:"ج",years:"سنة خبرة",firstAvail:"أول دكتور متاح",bookIn:"احجز في التخصص ده",doctorsIn:"دكاترة التخصص:",services:"الخدمات والأسعار:",pickSpec:"اختار التخصص الأول",pickDoc:"اختار الدكتور",pickSlot:"اختار اليوم والساعة",enterName:"اكتب الاسم بالكامل",badPhone:"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01",taken:"محجوز",chooseDate:"اختار اليوم الأول",summarySpec:"التخصص:",summaryDoc:"الدكتور:",summaryDate:"اليوم:",summaryTime:"الساعة:",summaryName:"الاسم:",summaryPhone:"الموبايل:"},
+en:{brand:"Balsam Medical Complex",brandSub:"Your health is our priority",navSpec:"Specialties",navDocs:"Doctors",navBook:"Book an appointment",navRev:"Patient reviews",navFaq:"FAQ",navContact:"Contact us",navHome:"Home",navArt:"Articles",topEmg:"24/7 Emergency",topAddr:"Dokki, Giza",feat1:"Medical care around the clock",feat2:"Specialised medical team",feat3:"Highest quality & safety standards",qbSpecL:"Specialty",qbDateL:"Day",qbBtn:"See available slots",qbPickSpec:"Choose a specialty first",emgBadge:"24-hour emergency",emgT:"Emergency runs all day — no booking needed",emgP:"General and pediatric emergency with an on-call doctor at night; critical cases are transferred to the nearest hospital with medical escort.",artTitle:"Articles & health tips",artSub:"Simple health tips from our doctors, for you and your family.",artMore:"Read more →",famBadge:"★ Featured family offer",navCta:"Book now",heroT1:"Welcome to",heroT2:"Balsam Medical Complex",heroSub:"Complete medical care with experience and trust. Dental, dermatology, pediatrics, internal medicine, obstetrics & gynecology and physiotherapy, with a lab and X-ray in the same building. See prices and available slots and book in a minute — no waiting on the phone.",heroCta:"Book an appointment",heroCta2:"Browse specialties",b1:"Medical specialties",b2:"Doctors & specialists",b3:"Emergency",b4:"Patient rating",specTitle:"Our specialties",specSub:"Tap any specialty to see its services, prices and doctors — the booking button selects that specialty automatically.",docTitle:"Our doctors",docSub:"Doctor names in this demo are fictional for display purposes; specialty, experience and ratings are shown as they would appear in the live version.",bookTitle:"Book in 4 steps",bookSub:"Choose the specialty and doctor, see the slots that are actually available, and confirm your details. Your booking is saved on your device.",s1:"Specialty",s2:"Doctor",s3:"Day & time",s4:"Your details",pickDay:"Choose a day",yourName:"Full name",yourPhone:"Mobile number",namePh:"e.g. Ahmed Mohamed Ali",phonePh:"01xxxxxxxxx",waNote:"The WhatsApp number in this demo is a demo number: 201000000000",back:"Back",next:"Next",confirm:"Confirm booking",doneTitle:"Your appointment is booked",doneSub:"Keep your booking number — we will be waiting for you. You can confirm on WhatsApp with one tap.",waConfirm:"Confirm on WhatsApp",newBook:"Book another appointment",printBtn:"Print confirmation",crossT:"Coming for a dental cleaning? Add a dermatology visit the same day",crossP:"At the complex you can combine two specialties in one visit and save time and trips. Ask about the family package: dental + pediatric check-ups plus blood sugar and pressure tests at a reduced price, with lab and X-ray in the same building.",famT:"Family package",famP:"3 check-ups + one basic test — EGP 1,100 instead of EGP 1,350. Valid for one month for family members.",famCta:"Book the package",whyTitle:"Why Balsam Medical Complex?",whySub:"Not just clinics next to each other — one system that makes your visit easier.",w1t:"Certified sterilisation",w1p:"Certified sterilisation for every tool, and separate exam rooms per specialty.",w2t:"Clear prices",w2p:"Every service price is shown before booking — no surprises after the check-up.",w3t:"Visible slots",w3p:"You see the slots that are actually free and book them — no waiting for a reply.",w4t:"Lab & X-ray",w4p:"Tests and X-ray in the same building, results sent to you on WhatsApp.",revTitle:"What our patients say",revSub:"Demo reviews for display purposes, as they would appear in the live version.",faqTitle:"Frequently asked questions",conTitle:"Hours & location",h1:"Saturday – Thursday",h2:"Friday",h3:"Emergency",h4:"Lab & X-ray",addrT:"Address:",addr:"12 Tahrir St, Dokki, Giza, Egypt",telT:"Phone:",demoNo:"(demo number)",mapT:"Balsam Medical Complex — Dokki, Giza",mapP:"An interactive map will appear here in the live version; the demo address is on the left.",footP:"Every specialty under one roof: dental, dermatology, pediatrics, internal medicine, obstetrics & gynecology, physiotherapy, with lab, X-ray and 24-hour emergency.",footL:"Quick links",footS:"Specialties",demoNote:"Demo website for display purposes only — names, prices and hours are fictional, and the WhatsApp and phone numbers are demo numbers.",from:"From",egp:"EGP",years:"years experience",firstAvail:"First available doctor",bookIn:"Book in this specialty",doctorsIn:"Specialty doctors:",services:"Services & prices:",pickSpec:"Choose a specialty first",pickDoc:"Choose a doctor",pickSlot:"Choose a day and time",enterName:"Please enter your full name",badPhone:"Mobile must be 11 digits starting with 01",taken:"Booked",chooseDate:"Choose a day first",summarySpec:"Specialty:",summaryDoc:"Doctor:",summaryDate:"Day:",summaryTime:"Time:",summaryName:"Name:",summaryPhone:"Mobile:"}
+};
+let lang='ar';
+const t=k=>I18N[lang][k]||I18N.ar[k]||k;
+const IMG={
+dental:"https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&q=80&auto=format&fit=crop",
+derm:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80&auto=format&fit=crop",
+peds:"https://images.pexels.com/photos/5998457/pexels-photo-5998457.jpeg?auto=compress&cs=tinysrgb&w=800",
+internal:"https://images.pexels.com/photos/5215000/pexels-photo-5215000.jpeg?auto=compress&cs=tinysrgb&w=800",
+physio:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80&auto=format&fit=crop",
+obgyn:"https://images.pexels.com/photos/7088833/pexels-photo-7088833.jpeg?auto=compress&cs=tinysrgb&w=800"};
+const SPECS=[
+{id:"dental",ar:"طب الأسنان",en:"Dentistry",flag:true,img:IMG.dental,desc:{ar:"التخصص الرئيسي في المجمع: تجميل وزراعة وتقويم وعلاج جذور، بأجهزة حديثة وتعقيم معتمد.",en:"The complex's flagship specialty: cosmetic dentistry, implants, orthodontics and root canals, with modern equipment and certified sterilisation."},services:[["تنظيف وتلميع الأسنان","Dental cleaning & polish","800","45 دقيقة","45 min"],["تبييض الأسنان بالليزر","Laser teeth whitening","2500","60 دقيقة","60 min"],["حشو تجميلي","Cosmetic filling","1200","45 دقيقة","45 min"],["علاج جذور (حشو عصب)","Root canal treatment","3000","60 دقيقة","60 min"],["تقويم الأسنان","Orthodontics","15000","استشارة مجانية","Free consultation"],["زراعة الأسنان","Dental implant","12000","استشارة مجانية","Free consultation"]]},
+{id:"derm",ar:"الجلدية والتجميل",en:"Dermatology & Aesthetics",img:IMG.derm,desc:{ar:"عناية بالبشرة وعلاج حب الشباب وليزر وفيلر، مع متابعة بعد الجلسة.",en:"Skin care, acne treatment, laser and fillers, with follow-up after each session."},services:[["كشف جلدية","Dermatology consultation","500","30 دقيقة","30 min"],["ليزر إزالة شعر — جلسة","Laser hair removal — session","1200","45 دقيقة","45 min"],["علاج حب الشباب","Acne treatment","600","30 دقيقة","30 min"],["فيلر","Filler","4000","45 دقيقة","45 min"]]},
+{id:"peds",ar:"طب الأطفال",en:"Pediatrics",img:IMG.peds,pos:"top",desc:{ar:"كشف أطفال وتطعيمات ومتابعة نمو وتغذية، في عيادة مريحة للأطفال وأهلهم.",en:"Pediatric check-ups, vaccinations, growth and nutrition follow-up, in a child-friendly clinic."},services:[["كشف أطفال","Pediatric consultation","400","30 دقيقة","30 min"],["تطعيمات","Vaccinations","350","20 دقيقة","20 min"],["متابعة نمو وتغذية","Growth & nutrition follow-up","400","30 دقيقة","30 min"]]},
+{id:"internal",ar:"الباطنة",en:"Internal Medicine",img:IMG.internal,desc:{ar:"متابعة ضغط وسكر وأمراض باطنية، مع تحاليل في نفس المبنى ونتيجة سريعة.",en:"Blood pressure, diabetes and internal medicine follow-up, with in-house tests and fast results."},services:[["كشف باطنة","Internal medicine consultation","450","30 دقيقة","30 min"],["متابعة ضغط وسكر","Blood pressure & diabetes follow-up","400","30 دقيقة","30 min"],["تحاليل شاملة","Comprehensive lab tests","650","—","—"]]},
+{id:"obgyn",ar:"النساء والتوليد",en:"Obstetrics & Gynecology",img:IMG.obgyn,desc:{ar:"كشف نساء ومتابعة حمل وسونار، مع دكتورة متخصصة وخصوصية كاملة في كل زيارة.",en:"Gynecology check-ups, pregnancy follow-up and ultrasound, with a specialist doctor and full privacy at every visit."},services:[["كشف نساء","Gynecology consultation","500","30 دقيقة","30 min"],["متابعة حمل","Pregnancy follow-up","450","30 دقيقة","30 min"],["سونار (أشعة تلفزيونية)","Ultrasound scan","600","20 دقيقة","20 min"]]},
+{id:"physio",ar:"العلاج الطبيعي",en:"Physiotherapy",img:IMG.physio,desc:{ar:"تأهيل بعد العمليات وإصابات رياضية وآلام ظهر ورقبة، بخطط جلسات واضحة.",en:"Post-surgery rehab, sports injuries and back/neck pain, with clear session plans."},services:[["جلسة علاج طبيعي","Physiotherapy session","500","45 دقيقة","45 min"],["باقة 6 جلسات","6-session package","2700","6 جلسات","6 sessions"],["تأهيل بعد عمليات","Post-surgery rehab","550","45 دقيقة","45 min"],["إصابات رياضية","Sports injuries","550","45 دقيقة","45 min"]]}];
+const DOCS=[
+{id:"d1",spec:"dental",ar:"د. أحمد سامي",en:"Dr. Ahmed Samy",role:{ar:"استشاري تجميل وزراعة الأسنان",en:"Consultant, Cosmetic Dentistry & Implants"},exp:15,rating:"4.9",langs:"AR / EN"},
+{id:"d2",spec:"dental",ar:"د. سارة محمود",en:"Dr. Sara Mahmoud",role:{ar:"أخصائية تقويم الأسنان",en:"Orthodontics Specialist"},exp:10,rating:"4.8",langs:"AR / EN"},
+{id:"d3",spec:"derm",ar:"د. منى حسن",en:"Dr. Mona Hassan",role:{ar:"استشارية جلدية وتجميل",en:"Consultant Dermatologist"},exp:12,rating:"4.9",langs:"AR / EN"},
+{id:"d4",spec:"derm",ar:"د. كريم عادل",en:"Dr. Karim Adel",role:{ar:"أخصائي ليزر وتجميل",en:"Laser & Aesthetics Specialist"},exp:8,rating:"4.7",langs:"AR / EN"},
+{id:"d5",spec:"peds",ar:"د. هبة علي",en:"Dr. Heba Ali",role:{ar:"استشارية طب الأطفال",en:"Consultant Pediatrician"},exp:14,rating:"5.0",langs:"AR / EN"},
+{id:"d6",spec:"internal",ar:"د. محمد سمير",en:"Dr. Mohamed Samir",role:{ar:"استشاري باطنة وسكر",en:"Consultant, Internal Medicine & Diabetes"},exp:16,rating:"4.8",langs:"AR / EN"},
+{id:"d7",spec:"physio",ar:"د. عمر خالد",en:"Dr. Omar Khaled",role:{ar:"أخصائي علاج طبيعي وتأهيل",en:"Physiotherapy & Rehab Specialist"},exp:9,rating:"4.9",langs:"AR / EN"},
+{id:"d8",spec:"physio",ar:"د. ليلى فؤاد",en:"Dr. Laila Fouad",role:{ar:"أخصائية إصابات رياضية",en:"Sports Injuries Specialist"},exp:7,rating:"4.8",langs:"AR / EN"},
+{id:"d9",spec:"obgyn",ar:"د. سارة أحمد",en:"Dr. Sara Ahmed",role:{ar:"استشارية نساء وتوليد",en:"Consultant, Obstetrics & Gynecology"},exp:13,rating:"4.9",langs:"AR / EN"}];
+const REVIEWS=[
+{q:{ar:"نضفت أسناني وحجزت كشف جلدية في نفس الزيارة، وخلصت كل حاجة في مشوار واحد. الأسعار كانت مكتوبة من الأول ودي أكتر حاجة عجبتني.",en:"I had my teeth cleaned and booked a dermatology visit the same day — everything in one trip. Prices were written upfront, which I loved most."},n:{ar:"أحمد م. — أسنان وجلدية",en:"Ahmed M. — Dental & Dermatology"}},
+{q:{ar:"دكتورة الأطفال شرحت لي تطعيمات بنتي بالتفصيل، والعيادة هادية ونضيفة. الحجز أونلاين سهل ومستنيتش خالص.",en:"The pediatrician explained my daughter's vaccinations in detail, the clinic is calm and clean. Online booking was easy and I did not wait at all."},n:{ar:"سلمى خ. — أطفال",en:"Salma K. — Pediatrics"}},
+{q:{ar:"بتابع ضغط وسكر مع دكتور الباطنة، والتحاليل بتتعمل تحت والنتيجة بتوصلني واتساب. نظام محترم فعلًا.",en:"I follow up blood pressure and diabetes with internal medicine; tests are done downstairs and results come on WhatsApp. A truly professional system."},n:{ar:"محمود ع. — باطنة",en:"Mahmoud A. — Internal Medicine"}},
+{q:{ar:"بعد عملية الركبة عملت 6 جلسات علاج طبيعي هنا، والخطة كانت واضحة من أول جلسة، والتحسن كان باين.",en:"After my knee surgery I did 6 physiotherapy sessions here; the plan was clear from the first session and the improvement was obvious."},n:{ar:"مصطفى س. — علاج طبيعي",en:"Mostafa S. — Physiotherapy"}}];
+const FAQS=[
+{q:{ar:"هل أحتاج حجز مسبق ولا أقدر أجي على طول؟",en:"Do I need to book in advance or can I walk in?"},a:{ar:"الحجز المسبق أونلاين بيضمن لك الموعد والدكتور اللي اخترته، والمختبر والأشعة متاحين من غير حجز. الطوارئ شغالة 24 ساعة من غير حجز.",en:"Booking online guarantees your slot and your chosen doctor. Lab and X-ray are walk-in, and emergency runs 24 hours without booking."}},
+{q:{ar:"هل يوجد تأمين طبي؟",en:"Do you accept medical insurance?"},a:{ar:"أيوه، بنتعامل مع معظم شركات التأمين. ابعت صورة كارت التأمين على واتساب قبل الزيارة وهنأكد لك التغطية قبل ما تيجي.",en:"Yes, we work with most insurance companies. Send a photo of your insurance card on WhatsApp before your visit and we will confirm your coverage."}},
+{q:{ar:"أقدر ألغي أو أجل موعدي؟",en:"Can I cancel or reschedule my appointment?"},a:{ar:"أيوه، من واتساب قبل الموعد بـ 3 ساعات على الأقل، من غير أي رسوم. الإلغاء المتكرر في نفس اليوم ممكن يلغي أولوية الحجز الجاي.",en:"Yes, via WhatsApp at least 3 hours before the appointment, free of charge."}},
+{q:{ar:"الدفع إزاي؟",en:"How can I pay?"},a:{ar:"كاش أو فيزا أو محفظة إلكترونية في العيادة، والدفع بيكون بعد الكشف. باقة العائلة والباقات بتتدفع مرة واحدة.",en:"Cash, card or mobile wallet at the clinic, paid after the consultation. Family and session packages are paid once."}},
+{q:{ar:"فيه طوارئ للأطفال؟",en:"Is there emergency care for children?"},a:{ar:"أيوه، طوارئ الأطفال شغالة 24 ساعة، وفيه دكتور أطفال مناوب بالليل. في الحالات الحرجة بنحول لأقرب مستشفى مع مرافقة طبية.",en:"Yes, pediatric emergency runs 24 hours with an on-call pediatrician. Critical cases are transferred to the nearest hospital with medical escort."}}];
+
+const ARTICLES=[
+{img:"https://images.pexels.com/photos/7659565/pexels-photo-7659565.jpeg?auto=compress&cs=tinysrgb&w=800",tag:{ar:"ضغط وسكر",en:"Pressure & diabetes"},t:{ar:"ضغطك تحت السيطرة: 5 عادات يومية بسيطة",en:"Keep your blood pressure under control: 5 simple daily habits"},p:{ar:"قياس الضغط بانتظام، ملح أقل، ومشي نص ساعة يوميًا — خطوات صغيرة بتحمي قلبك على المدى الطويل.",en:"Measure your pressure regularly, use less salt and walk 30 minutes a day — small steps that protect your heart long-term."}},
+{img:"https://images.pexels.com/photos/3992931/pexels-photo-3992931.jpeg?auto=compress&cs=tinysrgb&w=800",tag:{ar:"أطفال",en:"Kids"},t:{ar:"تطعيمات طفلك: المواعيد اللي لازم تعرفها",en:"Your child's vaccinations: the schedule you need to know"},p:{ar:"التطعيمات بتحمي طفلك من أمراض خطيرة، والتأخير عن موعدها بيقلل فاعليتها. اسأل دكتور الأطفال عن جدول طفلك.",en:"Vaccines protect your child from serious diseases, and delaying them reduces their effect. Ask your pediatrician about your child's schedule."}},
+{img:"https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=800&q=80&auto=format&fit=crop",tag:{ar:"أسنان",en:"Dental"},t:{ar:"ابتسامة صحية: العناية بأسنانك كل يوم",en:"A healthy smile: caring for your teeth every day"},p:{ar:"فرشة مرتين في اليوم، وخيط الأسنان، وتنظيف عند الدكتور كل 6 شهور — دي أرخص طريقة لأسنان سليمة.",en:"Brush twice a day, floss, and get a cleaning every 6 months — the cheapest way to healthy teeth."}}];
+function renderArticles(){$('#artGrid').innerHTML=ARTICLES.map(a=>`<article class="art"><img src="${a.img}" alt="${lang==='ar'?a.t.ar:a.t.en}" loading="lazy"><div class="body"><span class="tag">${lang==='ar'?a.tag.ar:a.tag.en}</span><h3>${lang==='ar'?a.t.ar:a.t.en}</h3><p>${lang==='ar'?a.p.ar:a.p.en}</p></div></article>`).join('');}
+let activeSpec="dental";
+let sel={spec:null,doc:null,date:"",time:""};
+let step=1;
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+function scrollToEl(el){try{if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth'});}catch(e){}}
+function localISO(d){d=d||new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function normDigits(v){return String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\s|-/g,'');}
+function savedBookings(){try{return JSON.parse(localStorage.getItem('balsam-bookings')||'[]');}catch(e){return[];}}
+function specName(s){return lang==='ar'?s.ar:s.en}
+function money(v){return lang==='ar'?Number(v).toLocaleString('ar-EG')+" ج":"EGP "+Number(v).toLocaleString('en-US')}
+function renderSpecs(){
+  $('#specGrid').innerHTML=SPECS.map(s=>{
+    const min=Math.min(...s.services.map(x=>+x[2]));
+    return `<button type="button" class="spec-card ${s.id===activeSpec?'active':''}" data-spec="${s.id}">
+      <img src="${s.img}" alt="${specName(s)}" loading="lazy"${s.pos?` style="object-position:${s.pos}"`:''}>
+      <span class="body"><span>${s.flag?`<span class="flag">${lang==='ar'?'★ التخصص الرئيسي':'★ Flagship'}</span>`:''}</span>
+      <h3>${specName(s)}</h3><p>${lang==='ar'?s.desc.ar:s.desc.en}</p>
+      <span class="from">${t('from')} ${money(min)}</span></span></button>`;}).join('');
+  $$('#specGrid .spec-card').forEach(c=>c.onclick=()=>{activeSpec=c.dataset.spec;renderSpecs();renderDetail();});
+}
+function renderDetail(){
+  const s=SPECS.find(x=>x.id===activeSpec);
+  const docs=DOCS.filter(d=>d.spec===s.id);
+  $('#specDetail').innerHTML=`<h3>${specName(s)}</h3><p class="dsub">${lang==='ar'?s.desc.ar:s.desc.en}</p>
+  <h4>${t('services')}</h4>
+  ${s.services.map(v=>`<div class="svc"><div><b>${lang==='ar'?v[0]:v[1]}</b><small>${lang==='ar'?v[3]:v[4]}</small></div><span class="price">${(+v[2]>=10000? t('from')+' ':'')}${money(v[2])}</span></div>`).join('')}
+  <p class="docs"><b>${t('doctorsIn')}</b> ${docs.map(d=>`${lang==='ar'?d.ar:d.en} (${d.exp} ${t('years')})`).join('، ')}</p>
+  <button class="btn" type="button" id="bookSpecBtn">${t('bookIn')}</button>`;
+  $('#bookSpecBtn').onclick=()=>{sel.spec=s.id;sel.doc=null;sel.time="";renderStepSpec();renderStepDoc();goStep(2);scrollToEl(document.getElementById('booking'));};
+}
+function renderDocs(){
+  $('#docGrid').innerHTML=DOCS.map(d=>{
+    const ini=(lang==='ar'?d.ar:d.en).replace(/^د\. /,'').trim().charAt(0);
+    return `<div class="doc"><div class="avatar">${ini}</div><h3>${lang==='ar'?d.ar:d.en}</h3><div class="sp">${lang==='ar'?d.role.ar:d.role.en}</div><p>${d.exp} ${t('years')} · ${d.langs}</p><div class="stars">★★★★★ ${d.rating}</div><button class="btn ghost small" type="button" onclick="bookDoctor('${d.spec}','${d.id}')" style="margin-top:10px">${t('navCta')}</button></div>`;}).join('');
+}
+window.bookDoctor=function(specId,docId){sel.spec=specId;sel.doc=docId;sel.time="";renderStepSpec();renderStepDoc();goStep(2);scrollToEl(document.getElementById('booking'));};
+function renderStepSpec(){
+  $('#stepSpec').innerHTML=SPECS.map(s=>`<button type="button" class="opt ${sel.spec===s.id?'sel':''}" data-v="${s.id}"><b>${specName(s)}</b><small>${t('from')} ${money(Math.min(...s.services.map(x=>+x[2])))}</small></button>`).join('');
+  $$('#stepSpec .opt').forEach(b=>b.onclick=()=>{sel.spec=b.dataset.v;sel.doc=null;sel.time="";renderStepSpec();renderStepDoc();});
+}
+function renderStepDoc(){
+  if(!sel.spec){$('#stepDoc').innerHTML=`<p style="color:var(--mut)">${t('pickSpec')}</p>`;return;}
+  const list=DOCS.filter(d=>d.spec===sel.spec);
+  $('#stepDoc').innerHTML=`<button type="button" class="opt ${sel.doc==='any'?'sel':''}" data-v="any"><b>${t('firstAvail')}</b><small>${specName(SPECS.find(s=>s.id===sel.spec))}</small></button>`+
+  list.map(d=>`<button type="button" class="opt ${sel.doc===d.id?'sel':''}" data-v="${d.id}"><b>${lang==='ar'?d.ar:d.en}</b><small>${lang==='ar'?d.role.ar:d.role.en} · ${d.exp} ${t('years')} · ★ ${d.rating}</small></button>`).join('');
+  $$('#stepDoc .opt').forEach(b=>b.onclick=()=>{sel.doc=b.dataset.v;sel.time="";renderStepDoc();});
+}
+function slotHours(){
+  const d=new Date($('#bookDate').value+'T12:00:00');
+  const fri=d.getDay()===5;
+  const start=fri?14:10, end=21; const out=[];
+  for(let h=start;h<end;h++) out.push(h+':00');
+  return out;
+}
+function isTaken(h){
+  const key=(sel.doc&&sel.doc!=='any')?sel.doc:(sel.spec||'x');
+  let x=0;for(const c of key+sel.date+h)x=(x*31+c.charCodeAt(0))>>>0;
+  if(x%4===0) return true;
+  const hh=h+':00';
+  return savedBookings().some(b=>b.date===sel.date&&b.time===hh&&b.specId===sel.spec&&b.docId===sel.doc);
+}
+function renderSlots(){
+  const box=$('#slots');
+  if(!sel.date){box.innerHTML=`<p style="color:var(--mut);grid-column:1/-1">${t('chooseDate')}</p>`;return;}
+  const now=new Date(); const isToday=sel.date===localISO(now);
+  const hrs=slotHours();
+  if(sel.time&&isTaken(+sel.time.split(':')[0])) sel.time="";
+  box.innerHTML=hrs.map(hh=>{
+    const h=+hh.split(':')[0];
+    const taken=isTaken(h);
+    const past=isToday && h<=now.getHours();
+    const dis=taken||past;
+    return `<button type="button" class="slot ${sel.time===hh?'sel':''}" data-v="${hh}" ${dis?'disabled':''}>${hh}${taken?' · '+t('taken'):''}</button>`;}).join('');
+  $$('#slots .slot').forEach(b=>b.onclick=()=>{sel.time=b.dataset.v;renderSlots();});
+}
+function goStep(n){
+  step=n;
+  $$('.panel').forEach(p=>p.classList.toggle('on',+p.dataset.panel===n));
+  $$('#stepsBar .step').forEach(s=>{const k=+s.dataset.step;s.classList.toggle('on',k===n);s.classList.toggle('done',k<n);});
+  $('#prevBtn').style.visibility=n===1?'hidden':'visible';
+  $('#nextBtn').textContent=n===4?t('confirm'):t('next');
+  if(n===3) renderSlots();
+  if(n===4) renderSummary();
+}
+function renderSummary(){
+  if(!sel.spec) return;
+  const s=SPECS.find(x=>x.id===sel.spec);
+  const docName=sel.doc==='any'?t('firstAvail'):(lang==='ar'?(DOCS.find(d=>d.id===sel.doc)||{}).ar:(DOCS.find(d=>d.id===sel.doc)||{}).en);
+  $('#bookSummary').innerHTML=`<div>${t('summarySpec')} <b>${specName(s)}</b></div><div>${t('summaryDoc')} <b>${docName}</b></div><div>${t('summaryDate')} <b>${sel.date||'—'}</b></div><div>${t('summaryTime')} <b>${sel.time||'—'}</b></div>`;
+}
+function validateStep(n){
+  if(n===1){if(!sel.spec){$('#err1').textContent=t('pickSpec');return false;}$('#err1').textContent='';return true;}
+  if(n===2){if(!sel.doc){$('#err2').textContent=t('pickDoc');return false;}$('#err2').textContent='';return true;}
+  if(n===3){if(!sel.date||!sel.time){$('#err3').textContent=t('pickSlot');return false;}$('#err3').textContent='';return true;}
+  if(n===4){
+    const name=$('#patName').value.trim();
+    const phone=normDigits($('#patPhone').value);
+    if(name.length<3){$('#err4').textContent=t('enterName');return false;}
+    if(!/^01\d{9}$/.test(phone)){$('#err4').textContent=t('badPhone');return false;}
+    $('#err4').textContent='';return true;}
+  return true;
+}
+$('#qbBtn').onclick=()=>{const spec=$('#qbSpec').value;const date=$('#qbDate').value;if(!spec){$('#qbErr').textContent=t('qbPickSpec');return;}$('#qbErr').textContent='';sel.spec=spec;sel.doc='any';sel.time='';if(date){sel.date=date;$('#bookDate').value=date;}renderStepSpec();renderStepDoc();goStep(date?3:2);scrollToEl(document.getElementById('booking'));};
+$('#nextBtn').onclick=()=>{
+  if(step<4){if(validateStep(step)) goStep(step+1);return;}
+  if(!validateStep(4)) return;
+  const ref='MS-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  const s=SPECS.find(x=>x.id===sel.spec);
+  const docName=sel.doc==='any'?t('firstAvail'):(lang==='ar'?(DOCS.find(d=>d.id===sel.doc)||{}).ar:(DOCS.find(d=>d.id===sel.doc)||{}).en);
+  const booking={ref,spec:specName(s),doc:docName,date:sel.date,time:sel.time,name:$('#patName').value.trim(),phone:normDigits($('#patPhone').value),specId:sel.spec,docId:sel.doc,lang};
+  try{const all=savedBookings();all.push(booking);localStorage.setItem('balsam-bookings',JSON.stringify(all));}catch(e){}
+  $('#refNo').textContent=ref;
+  $('#successSummary').innerHTML=`<div>${t('summarySpec')} <b>${booking.spec}</b></div><div>${t('summaryDoc')} <b>${docName}</b></div><div>${t('summaryDate')} <b>${booking.date}</b> · ${t('summaryTime')} <b>${booking.time}</b></div><div>${t('summaryName')} <b>${booking.name}</b></div><div>${t('summaryPhone')} <b dir="ltr">${booking.phone}</b></div>`;
+  const msg=encodeURIComponent(`أهلاً مجمع بلسم الطبي، عايز أأكد حجزي رقم ${ref}: ${booking.spec} مع ${docName}، يوم ${booking.date} الساعة ${booking.time}، الاسم: ${booking.name}`);
+  $('#waConfirm').href=`https://wa.me/201000000000?text=${msg}`;
+  $('#bookForm').style.display='none';$('#bookSuccess').style.display='block';
+  scrollToEl(document.getElementById('booking'));
+};
+$('#prevBtn').onclick=()=>{if(step>1) goStep(step-1);};
+$('#newBooking').onclick=()=>{sel={spec:null,doc:null,date:"",time:""};$('#patName').value='';$('#patPhone').value='';$('#bookDate').value='';renderStepSpec();renderStepDoc();renderSlots();$('#bookSuccess').style.display='none';$('#bookForm').style.display='block';goStep(1);};
+$('#bookDate').addEventListener('change',e=>{if(e.target.value&&e.target.value<localISO()){e.target.value='';sel.date='';sel.time='';renderSlots();return;}sel.date=e.target.value;sel.time="";renderSlots();});
+function renderReviews(){$('#revGrid').innerHTML=REVIEWS.map(r=>`<div class="rev"><div class="stars">★★★★★</div><p>“${lang==='ar'?r.q.ar:r.q.en}”</p><b>${lang==='ar'?r.n.ar:r.n.en}</b></div>`).join('');}
+function renderFaq(){$('#faqList').innerHTML=FAQS.map((f,i)=>`<div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">${lang==='ar'?f.q.ar:f.q.en}<span>+</span></button><div class="faq-a">${lang==='ar'?f.a.ar:f.a.en}</div></div>`).join('');
+  $$('#faqList .faq-item').forEach(it=>{it.querySelector('.faq-q').onclick=()=>{const open=it.classList.contains('open');$$('#faqList .faq-item').forEach(x=>{x.classList.remove('open');x.querySelector('.faq-q').setAttribute('aria-expanded','false');});if(!open){it.classList.add('open');it.querySelector('.faq-q').setAttribute('aria-expanded','true');}};});}
+
+let slideIdx=0,slideTimer=null;
+function showSlide(i){const imgs=$$('#heroSlider img');const dots=$$('#heroSlider .dots button');if(!imgs.length)return;slideIdx=(i+imgs.length)%imgs.length;imgs.forEach((im,k)=>im.classList.toggle('on',k===slideIdx));dots.forEach((d,k)=>d.classList.toggle('on',k===slideIdx));}
+function startSlider(){stopSlider();slideTimer=setInterval(()=>showSlide(slideIdx+1),5000);}
+function stopSlider(){if(slideTimer)clearInterval(slideTimer);}
+function animNum(el,target,dec,suffix){if(!el)return;const t0=performance.now(),dur=1200;function f(now){const p=Math.min(1,(now-t0)/dur);const e=1-Math.pow(1-p,3);const v=target*e;el.textContent=(dec?v.toFixed(dec):Math.round(v))+suffix;if(p<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+function initCounters(){const b=document.querySelector('.badges');if(!b)return;const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){obs.disconnect();animNum($('#specCount'),SPECS.length,0,'');animNum($('#docCount'),DOCS.length,0,'');animNum($('#emgCount'),24,0,'');animNum($('#avgRating'),DOCS.reduce((a,x)=>a+parseFloat(x.rating),0)/DOCS.length,1,' ★');}});},{threshold:.4});obs.observe(b);}
+function initReveal(){const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:.1});$$('.reveal').forEach(el=>obs.observe(el));}
+function renderQuickBook(){const selEl=$('#qbSpec');if(!selEl)return;const cur=selEl.value;selEl.innerHTML=`<option value="">${t('qbPickSpec')}</option>`+SPECS.map(sp=>`<option value="${sp.id}"${sp.id===cur?' selected':''}>${specName(sp)}</option>`).join('');}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k]) el.textContent=I18N[lang][k];});
+  $$('[data-i18n-ph]').forEach(el=>{const k=el.dataset.i18nPh;if(I18N[lang][k]) el.placeholder=I18N[lang][k];});
+  $('#langBtn').textContent=lang==='ar'?'English':'العربية';
+  renderSpecs();renderDetail();renderDocs();renderStepSpec();renderStepDoc();renderReviews();renderFaq();renderArticles();renderQuickBook();renderSlots();if(step===4)renderSummary();
+}
+$('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang();};
+$('#burger').onclick=()=>$('#navLinks').classList.toggle('open');
+$$('#navLinks a').forEach(a=>a.onclick=()=>$('#navLinks').classList.remove('open'));
+$$('[data-spec-link]').forEach(a=>a.onclick=e=>{e.preventDefault();activeSpec=a.dataset.specLink;renderSpecs();renderDetail();scrollToEl(document.getElementById('specialties'));});
+(function init(){
+  const d=$('#bookDate');d.min=localISO();$('#qbDate').min=localISO();
+  $('#specCount').textContent='0';$('#docCount').textContent='0';$('#emgCount').textContent='0';$('#avgRating').textContent='0.0 ★';
+  applyLang();goStep(1);showSlide(0);startSlider();initReveal();initCounters();
+  $$('#heroSlider .dots button').forEach((b,k)=>b.onclick=()=>{showSlide(k);startSlider();});
+  const hs=$('#heroSlider');hs.addEventListener('mouseenter',stopSlider);hs.addEventListener('mouseleave',startSlider);
+})();
+</script>
+</body>
+</html>

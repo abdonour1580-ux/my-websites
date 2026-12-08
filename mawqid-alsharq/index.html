@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>موقد الشرق | منيو إلكتروني — </title>
+  <meta name="description" content="منيو إلكتروني تجريبي لمطعم شرقي فاخر — موقد الشرق. نموذج لعرض خدمات تصميم المواقع.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#14110d">
+
+  <!-- اختيار الوضع قبل ما الصفحة ترسم، عشان مايحصلش وميض: اختيار المستخدم أولًا، وبعدها إعداد الجهاز -->
+  <script>
+    (function () {
+      var t = "dark";
+      try {
+        var s = JSON.parse(localStorage.getItem("mawqid-theme"));
+        if (s === "light" || s === "dark") t = s;
+        else if (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) t = "light";
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+
+  <!-- مشاركة الرابط على واتساب وفيسبوك ولينكدإن — بعد الرفع ضيف og:image والرابط الحقيقي -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:title" content="موقد الشرق — منيو إلكتروني تجريبي">
+  <meta property="og:description" content="اطلب من المنيو ويوصلك الطلب على واتساب في خطوة واحدة. نموذج من أعمالي.">
+  <!-- <meta property="og:image" content="https://YOUR-DOMAIN/og-image.jpg"> -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f6c93b'/%3E%3Cpath d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z' transform='translate(2.4 2.4) scale(.8)' fill='none' stroke='%231a1408' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "موقد الشرق",
+    "servesCuisine": ["شرقي", "مشويات", "مندي"],
+    "priceRange": "$$",
+    "openingHours": "Mo-Su 12:00-24:00"
+  }
+  </script>
+</head>
+<body>
+
+  <!-- مكتبة الأيقونات: كل أيقونة بتتنادى بـ <use href="#i-الاسم"> وبتاخد لون النص الحالي -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.2 8h13.6l-1.1 11a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5.2 8z"/><path d="M9 8V6.6a3 3 0 0 1 6 0V8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol>
+    <symbol id="i-skewer" viewBox="0 0 24 24"><path d="M3.5 20.5l17-17"/><circle cx="8.3" cy="15.7" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="15.7" cy="8.3" r="2.4"/></symbol>
+    <symbol id="i-tagine" viewBox="0 0 24 24"><path d="M2.5 15.5h19"/><path d="M5 15.5l1 3.2a1.5 1.5 0 0 0 1.4 1.1h9.2a1.5 1.5 0 0 0 1.4-1.1l1-3.2"/><path d="M6.5 15.5C7.2 11 9.2 8 12 5.6c2.8 2.4 4.8 5.4 5.5 9.9"/><circle cx="12" cy="3.8" r="1.2"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8.5c0-1.2 1-1.6 1-2.8M12 8.5c0-1.2 1-1.6 1-2.8M16 8.5c0-1.2 1-1.6 1-2.8"/></symbol>
+    <symbol id="i-cupcake" viewBox="0 0 24 24"><path d="M6 12h12l-1.4 8.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8L6 12z"/><path d="M5 12a3.4 3.4 0 0 1 1.6-6.2A4.4 4.4 0 0 1 12 3a4.4 4.4 0 0 1 5.4 2.8A3.4 3.4 0 0 1 19 12"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2M10 2v2M14 2v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h12v11H2z"/><path d="M14 9h4l4 4v3h-8V9z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></symbol>
+    <symbol id="i-banknote" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6.5-8 12-8 12S4 16.5 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.6-4.6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6h17M9.5 6V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M5.5 6l1 14a2 2 0 0 0 2 1.9h7a2 2 0 0 0 2-1.9l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></symbol>
+  </defs>
+</svg>
+
+  <a class="skip-link" href="#menu">تخطَّ إلى المنيو</a>
+
+  <!-- شريط النموذج: الرابط بيظهر لو كتبت رقمك في PORTFOLIO داخل data.js -->
+  <div class="demo-bar">
+    <span>نموذج تجريبي من معرض أعمالي — جرّب تضيف أصناف وابعت الطلب.</span>
+    <a data-portfolio-cta hidden target="_blank" rel="noopener">عايز موقع زيه؟</a>
+  </div>
+
+  <!-- الهيدر: الشعار + التنقل + الوضع + السلة -->
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg></span>
+        <span class="brand-text">
+          <strong>موقد الشرق</strong>
+          <small>مطعم شرقي فاخر</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="التنقل الرئيسي">
+        <a href="#menu">المنيو</a>
+        <a href="#how">إزاي تطلب</a>
+        <a href="#about">عن المطعم</a>
+        <a href="#contact">تواصل</a>
+      </nav>
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="الوضع المظلم" aria-pressed="true" title="التبديل بين الوضع النهاري والمظلم">
+        <span class="t-opt t-sun"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></span>
+        <span class="t-opt t-moon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg></span>
+      </button>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="فتح سلة الطلب">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg>
+        <span class="cart-label">السلة</span>
+        <span class="cart-count is-empty" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- القسم الترحيبي -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="hero-kicker">منيو إلكتروني • نموذج تجريبي</p>
+      <h1>نكهة الشرق<br>على موقدٍ واحد</h1>
+      <p class="hero-sub">مشويات على الفحم، طواجن، ومندي — اطلب من المنيو وهيوصلك طلبك على واتساب في خطوة واحدة.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#menu"><span>شوف المنيو</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg></a>
+        <span class="hero-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> يوميًا 12 ظهرًا — 12 منتصف الليل</span>
+      </div>
+      <ul class="hero-badges">
+        <li><span class="badge-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span> توصيل لحد باب البيت</li>
+        <li><span class="badge-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-banknote"/></svg></span> دفع عند الاستلام</li>
+        <li><span class="badge-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span> من غير تسجيل</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- البحث والفلترة -->
+  <section class="toolbar" id="menu">
+    <div class="container">
+      <div class="search-box">
+        <label for="searchInput">ابحث عن صنف</label>
+        <div class="search-field">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="مثال: كباب، مندي، بقلاوة…" autocomplete="off">
+        </div>
+      </div>
+      <!-- أزرار الأقسام تتولد من data.js -->
+      <div class="categories" id="categories" role="group" aria-label="أقسام المنيو"></div>
+      <p class="results-info" id="resultsInfo" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- شبكة المنتجات: تتعبى من data.js عن طريق app.js -->
+  <main class="container">
+    <div class="menu-grid" id="menuGrid"></div>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>مفيش نتيجة مطابقة — جرّب كلمة تانية أو قسم تاني.</p>
+      <button class="btn btn-ghost" id="resetFilters" type="button">عرض كل المنيو</button>
+    </div>
+    <noscript><p class="empty-state">المنيو محتاج JavaScript يكون شغال في المتصفح.</p></noscript>
+  </main>
+
+  <!-- إزاي تطلب -->
+  <section class="how" id="how">
+    <div class="container">
+      <h2>الطلب في تلات خطوات</h2>
+      <ol class="how-steps">
+        <li><strong>اختار أصنافك</strong><span>تصفح الأقسام أو دوّر بالاسم، وزوّد الكمية من البطاقة نفسها.</span></li>
+        <li><strong>راجع السلة</strong><span>الإجمالي بيتحسب لوحده، وتقدر تعدّل الكميات أو تمسح أي صنف.</span></li>
+        <li><strong>ابعت على واتساب</strong><span>اكتب اسمك وعنوانك، والطلب بيتكتب جاهز في رسالة وانت بس تدوس إرسال.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- عن المطعم -->
+  <section class="about" id="about">
+    <div class="container about-inner">
+      <h2>عن موقد الشرق</h2>
+      <p>مطعم افتراضي معمول كعينة تسويقية لعرض شغلنا في تصميم المناديو الإلكترونية. الأصناف والأسعار تجريبية، والصور من Unsplash ومصادر مجانية.</p>
+      <ul class="check-list">
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> طلب سريع من غير تسجيل</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> الدفع عند الاستلام في النموذج الحقيقي</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> منيو بيتحدث من ملف بيانات واحد</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- التواصل (بيانات تجريبية) -->
+  <section class="contact" id="contact">
+    <div class="container contact-grid">
+      <div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> مواعيد العمل</h3>
+        <p>يوميًا من 12 ظهرًا حتى 12 منتصف الليل</p>
+      </div>
+      <div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> العنوان</h3>
+        <p>شارع النموذج، المدينة — عنوان تجريبي</p>
+      </div>
+      <div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> الطلب والاستفسار</h3>
+        <p>عن طريق واتساب من زر السلة</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- دعوة للتواصل: هدف المعرض (بتختفي لو مفيش رقم في PORTFOLIO) -->
+  <section class="portfolio-cta">
+    <div class="container">
+      <h2>عايز منيو إلكتروني زي ده لمطعمك؟</h2>
+      <p>اللي شفته شغال بجد، مش صور: جرّب البحث والسلة وإرسال الطلب.</p>
+      <ul class="cta-list">
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> بحث بالعربي بيتجاهل الهمزات والتشكيل</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> سلة محفوظة حتى لو قفلت الصفحة</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> طلب جاهز على واتساب بالاسم والعنوان</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> وضع نهاري ومظلم</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> شكل مظبوط على الموبايل</li>
+        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> تعديل الأصناف والأسعار من ملف واحد</li>
+      </ul>
+      <a class="btn btn-gold" data-portfolio-cta hidden target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>كلمني على واتساب</span></a>
+    </div>
+  </section>
+
+  <!-- السلة الجانبية -->
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert>
+    <div class="cart-head">
+      <h2 id="cartTitle">سلة الطلب</h2>
+      <button class="icon-btn" id="closeCart" type="button" aria-label="إغلاق السلة"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+
+    <form class="cart-foot" id="orderForm" novalidate>
+      <fieldset class="order-type">
+        <legend>طريقة الاستلام</legend>
+        <label><input type="radio" name="orderType" value="delivery" checked> توصيل</label>
+        <label><input type="radio" name="orderType" value="pickup"> استلام من المطعم</label>
+      </fieldset>
+
+      <label class="field" for="customerName">الاسم</label>
+      <input class="input" id="customerName" type="text" autocomplete="name" placeholder="اسمك">
+
+      <div id="addressField">
+        <label class="field" for="customerAddress">العنوان</label>
+        <input class="input" id="customerAddress" type="text" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة والشقة">
+      </div>
+
+      <label class="field" for="customerNotes">ملاحظات (اختياري)</label>
+      <textarea class="input" id="customerNotes" rows="2" placeholder="مثال: من غير بصل"></textarea>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
+      <div class="cart-total">
+        <span>الإجمالي</span>
+        <strong id="cartTotal">0 ر.س</strong>
+      </div>
+      <button class="btn btn-gold btn-block" id="whatsappBtn" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>إرسال الطلب عبر واتساب</span></button>
+      <button class="btn btn-ghost btn-block" id="clearCart" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><span>مسح السلة</span></button>
+      <p class="cart-note">ده نموذج تجريبي: الطلب بيتفتح في واتساب بس، ومش هيتحضّر فعلًا.</p>
+    </form>
+  </aside>
+  <div class="overlay" id="overlay" hidden></div>
+
+  <!-- شريط السلة السفلي على الموبايل -->
+  <button class="cart-bar" id="cartBar" type="button">
+    <span class="cart-bar-label"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> عرض السلة (<b id="barCount">0</b>)</span>
+    <strong id="barTotal">0 ر.س</strong>
+  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>موقد الشرق</strong> — نموذج تجريبي لأغراض العرض فقط، وليس مطعمًا حقيقيًا.</p>
+      <p class="footer-small">صُنع كعينة ضمن معرض أعمال لخدمات تصميم المواقع • الأسعار بالريال السعودي • الصور: Unsplash ومصادر مجانية<span id="ownerCredit"></span></p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

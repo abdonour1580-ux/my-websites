@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowMate — Approvals Automation</title>
+<meta name="description" content="FlowMate portfolio demo: a visual approvals workflow builder with a working rules engine, test simulator, and conflict detection. Sample data only.">
+<style>
+:root{
+  --bg:#f2f5fb; --canvas:#fbfcfe; --dot:#d7deee; --surface:#ffffff; --surface2:#f0f3fa;
+  --ink:#14213d; --muted:#5d6b87; --line:#dde4f2; --accent:#2563eb; --accent2:#1d4ed8; --accent-ink:#ffffff;
+  --teal:#0d9488; --amber:#b45309; --amber-bg:#fef3c7; --blue:#2563eb; --blue-bg:#dbeafe;
+  --green:#15803d; --green-bg:#dcfce7; --red:#b91c1c; --red-bg:#fee2e2; --violet:#7c3aed; --violet-bg:#ede9fe;
+  --shadow:0 2px 10px rgba(20,33,61,.07),0 1px 3px rgba(20,33,61,.06);
+  --shadow-lg:0 12px 32px rgba(20,33,61,.14);
+  --radius:14px; --focus:#2563eb;
+}
+html[data-theme="dark"]{
+  --bg:#0a1122; --canvas:#0e1628; --dot:#22304f; --surface:#131e36; --surface2:#1a2745;
+  --ink:#e8eefb; --muted:#9fb0cf; --line:#27365a; --accent:#3b82f6; --accent2:#2563eb;
+  --teal:#2dd4bf; --amber:#fbbf24; --amber-bg:#3a2f10; --blue:#60a5fa; --blue-bg:#1e2c4d;
+  --green:#4ade80; --green-bg:#12351f; --red:#f87171; --red-bg:#3d1717; --violet:#a78bfa; --violet-bg:#2b2145;
+  --shadow:0 2px 10px rgba(0,0,0,.4); --shadow-lg:0 12px 32px rgba(0,0,0,.5); --focus:#60a5fa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;background:var(--accent);color:#fff;padding:8px 14px;z-index:99;border-radius:0 0 10px 0}
+.skip:focus{width:auto;height:auto;clip:auto;top:0;inset-inline-start:0}
+/* ---------- shell / sidebar ---------- */
+.shell{display:flex;align-items:stretch;min-height:100dvh}
+.sidebar{width:232px;flex:none;background:linear-gradient(180deg,#0b2450 0%,#081a3d 55%,#061430 100%);color:#dbe7ff;
+  position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;padding:20px 14px 16px;gap:6px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.logo .name{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.logo .name em{font-style:normal;color:#7dd3fc}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;background:transparent;color:#c7d6f5;
+  padding:12px 14px;border-radius:12px;font-weight:650;font-size:15px}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:linear-gradient(90deg,#2563eb,#1d6ff2);color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.45)}
+.nav-btn .n-ico{font-size:17px;width:22px;text-align:center;flex:none}
+.nav-badge{margin-inline-start:auto;background:#ef4444;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px}
+.sidebar .spacer{flex:1}
+.slogan{background:rgba(10,30,70,.75);border:1px solid rgba(125,211,252,.25);border-radius:14px;padding:14px;font-size:13.5px;font-weight:700;color:#eaf2ff;line-height:1.5}
+.slogan .bolt{color:#4ade80;font-size:17px}
+.settings-box{margin-top:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.settings-box .s-label{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8fa8d4;padding:0 4px}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;color:#c7d6f5;padding:7px 10px;font-weight:650;font-size:13px}
+.seg button[aria-pressed="true"]{background:#2563eb;color:#fff}
+.icon-btn{border:1px solid rgba(255,255,255,.25);background:transparent;color:#eaf2ff;border-radius:10px;padding:8px 12px;font-weight:650;font-size:13px;display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.icon-btn:hover{border-color:#7dd3fc}
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;padding:18px 22px 6px}
+.page-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--surface);color:var(--muted);border:1px solid var(--line);
+  font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow)}
+.badge .gdot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none}
+.page-head h1{font-size:29px;margin:7px 0 2px;font-weight:850;letter-spacing:-.02em}
+.page-head .sub{color:var(--muted);font-size:14.5px}
+.head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px}
+.save-state{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.save-state .dot{width:17px;height:17px;border-radius:50%;background:#22c55e;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex:none}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:9px 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:var(--accent2);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:8px;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);min-width:0}
+.kpi .k-ico{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff}
+.kpi .k-val{font-size:27px;font-weight:850;line-height:1.1;letter-spacing:-.02em}
+.kpi .k-label{font-size:13.5px;color:var(--ink);font-weight:650}
+.kpi .k-sub{font-size:12px;color:var(--muted)}
+/* work grid */
+.work-grid{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card-head h2{font-size:18px;margin:0;font-weight:800}
+.card-head .spacer{flex:1}
+.zoom-group{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--surface2)}
+.zoom-group button{border:0;background:transparent;color:var(--ink);width:30px;height:30px;border-radius:8px;font-size:16px;font-weight:700}
+.zoom-group button:hover{background:var(--surface)}
+.zoom-group .zval{font-size:12px;min-width:44px;text-align:center;color:var(--muted);font-weight:650}
+/* canvas */
+.canvas-scroll{height:572px;overflow:auto;background:var(--canvas);background-image:radial-gradient(var(--dot) 1.4px,transparent 1.5px);background-size:22px 22px;cursor:grab;position:relative}
+.canvas-scroll.panning{cursor:grabbing}
+.canvas-sizer{position:relative}
+.canvas-inner{position:absolute;top:0;left:0;transform-origin:0 0}
+.canvas-inner svg.wires{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+.wire{fill:none;stroke:#a7b4d4;stroke-width:2;opacity:.8}
+.wire.to-approver{stroke:var(--blue);opacity:.55}
+.wire.to-approved{stroke:var(--green);opacity:.5}
+.wire.to-rejected{stroke:var(--red);opacity:.55}
+.wire.dim{opacity:.13}
+.wire.hot{stroke:var(--accent);stroke-width:3.5;opacity:1;stroke-dasharray:7 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){.wire.hot{animation:none}}
+.node{position:absolute;width:216px;text-align:start;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px 10px 14px;color:var(--ink)}
+button.node{font:inherit}
+.node::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--muted)}
+.node .n-kind{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.node .n-title{font-weight:750;font-size:14.5px;margin:2px 0 1px;line-height:1.3}
+.node .n-sub{font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.node .port{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2.5px solid #a7b4d4;transform:translateY(-50%);z-index:2}
+.node .port.in{left:-7px}.node .port.out{right:-7px}
+.node.trigger{background:var(--surface2);border-color:#c3cfe8} .node.trigger::before{background:var(--muted)} .node.trigger .port{border-color:var(--muted)}
+.node.condition::before{background:var(--blue)} .node.condition .port{border-color:var(--blue)}
+.node.condition:hover{border-color:var(--blue)}
+.node.condition.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-bg),var(--shadow-lg)}
+.node.condition.disabled{opacity:.45}
+.node.condition.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-bg),var(--shadow-lg)}
+.node.approver::before{background:var(--violet)} .node.approver .port{border-color:var(--violet)}
+.node.approver.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-bg),var(--shadow-lg)}
+.node.outcome-approved{border-color:var(--green)} .node.outcome-approved::before{background:var(--green)} .node.outcome-approved .port{border-color:var(--green)}
+.node.outcome-rejected{border-color:var(--red)} .node.outcome-rejected::before{background:var(--red)} .node.outcome-rejected .port{border-color:var(--red)}
+.node.outcome-rejected.unused{opacity:.5;border-style:dashed}
+.node .avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--violet-bg);color:var(--violet);font-weight:800;font-size:11px;flex:none}
+.node .who{display:flex;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:6px}
+.chip.require{background:var(--blue-bg);color:var(--blue)}
+.chip.escalate{background:var(--amber-bg);color:var(--amber)}
+.chip.auto{background:var(--green-bg);color:var(--green)}
+.chip.reject{background:var(--red-bg);color:var(--red)}
+.chip.off{background:var(--surface2);color:var(--muted)}
+.col-label{position:absolute;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.canvas-hint{position:absolute;bottom:12px;inset-inline-start:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12px;color:var(--muted);box-shadow:var(--shadow);pointer-events:none;max-width:calc(100% - 28px)}
+.canvas-empty{position:absolute;top:120px;left:330px;width:300px;background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:20px;text-align:center;box-shadow:var(--shadow)}
+.canvas-empty p{color:var(--muted);margin:6px 0 14px}
+/* simulator */
+.sim-head{background:linear-gradient(90deg,#0b2450,#123a7d);color:#fff;padding:15px 18px}
+.sim-head h2{margin:0;font-size:18px;font-weight:800;display:flex;gap:10px;align-items:center}
+.sim-head .flask{color:#4ade80;font-size:20px}
+.sim-head p{margin:3px 0 0;color:#b9cdf2;font-size:13px}
+.sim-body{padding:16px 18px}
+.sim-body h3{margin:0 0 12px;font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.preset{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:650}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+form .field{margin-bottom:12px}
+label.flabel{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px}
+label.flabel .hint{font-weight:500;color:var(--muted)}
+input[type="text"],input[type="number"],select{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)}
+.field-error{color:var(--red);font-size:12.5px;font-weight:650;margin-top:4px;display:none}
+.field-error.show{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-bottom:10px;cursor:pointer}
+.checkline input{width:17px;height:17px;margin-top:2px;accent-color:var(--accent);flex:none}
+.result{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.result-banner{padding:12px 15px;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center}
+.result-banner.auto{background:var(--green-bg);color:var(--green)}
+.result-banner.routed{background:#e7f8ee;color:#15803d}
+html[data-theme="dark"] .result-banner.routed{background:var(--green-bg);color:var(--green)}
+.result-banner.rejected{background:var(--red-bg);color:var(--red)}
+.result-body{padding:13px 15px}
+.step{display:flex;gap:11px;position:relative;padding-bottom:16px}
+.step:last-child{padding-bottom:2px}
+.step::before{content:"";position:absolute;inset-inline-start:13px;top:30px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .s-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface);border:2.5px solid #22c55e;color:#15803d;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;z-index:1}
+.step .s-main{flex:1;min-width:0}
+.step .s-who{font-weight:750;font-size:14px}
+.step .s-meta{font-size:12.5px;color:var(--muted)}
+.sla-total{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:10px;padding-top:11px;font-size:13.5px}
+.sla-total b{font-size:16px}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px;display:flex;gap:7px}
+.matched{font-size:12.5px;color:var(--muted);margin-top:10px}
+.matched code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:11.5px}
+/* rules + audit sections */
+.section-card{margin-top:16px;padding:18px}
+.section-card h2{font-size:18px;margin:0 0 4px;font-weight:800}
+.section-card .lede{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.status-line{font-size:13px;font-weight:650;border-radius:10px;padding:9px 12px;margin-bottom:12px;display:none}
+.status-line.show{display:block}
+.status-line.ok{background:var(--green-bg);color:var(--green)}
+.status-line.err{background:var(--red-bg);color:var(--red)}
+.conflict{border:1px solid var(--line);border-inline-start:4px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:var(--surface2);font-size:13px;width:100%;text-align:start;color:var(--ink)}
+.conflict.error{border-inline-start-color:var(--red)}
+.conflict.info{border-inline-start-color:var(--blue)}
+.conflict b{display:block;font-size:13px}
+.conflict span{color:var(--muted)}
+.all-clear{display:flex;gap:10px;align-items:flex-start;background:var(--green-bg);color:var(--green);border-radius:10px;padding:11px 13px;font-size:13.5px;font-weight:650;margin-bottom:14px}
+#ruleList{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule-card{border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;background:var(--surface)}
+.rule-card.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-bg)}
+.rule-card.disabled{opacity:.55}
+.rule-head{display:flex;align-items:flex-start;gap:9px}
+.rule-num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--blue-bg);color:var(--accent);font-weight:800;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center}
+.rule-name{font-weight:750;font-size:14.5px;line-height:1.3;flex:1;min-width:0}
+.rule-summary{font-size:12.5px;color:var(--muted);margin:7px 0 0;line-height:1.55;overflow-wrap:anywhere}
+.rule-summary .kw{font-weight:800;color:var(--amber);font-size:11px;letter-spacing:.06em}
+.rule-summary .kw.then{color:var(--teal)}
+.rule-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center}
+.mini{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:650}
+.mini:hover{border-color:var(--accent)}
+.mini.danger{color:var(--red)}
+.mini.confirm{background:var(--red);color:#fff;border-color:var(--red)}
+.switch{position:relative;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;color:var(--muted);cursor:pointer;margin-inline-start:auto}
+.switch input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:var(--shadow);transition:transform .15s}
+.switch input:checked{background:var(--teal)}
+.switch input:checked::after{transform:translateX(16px)}
+[dir="rtl"] .switch input:checked::after{transform:translateX(-16px)}
+.empty-box{border:1.5px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted)}
+.empty-box p{margin:4px 0 14px;font-size:13.5px}
+.editor{border:1.5px solid var(--accent);border-radius:14px;padding:15px;margin-bottom:14px;background:var(--surface2)}
+.editor h3{margin:0 0 12px;font-size:14.5px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.audit-wrap{overflow-x:auto}
+table.audit{width:100%;border-collapse:collapse;font-size:13.5px;min-width:820px}
+table.audit th{text-align:start;color:var(--muted);font-size:12.5px;font-weight:750;padding:9px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap;background:var(--surface2)}
+table.audit td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.audit tr:last-child td{border-bottom:0}
+.decision-tag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.decision-tag.auto{background:var(--green-bg);color:var(--green)}
+.decision-tag.routed{background:var(--blue-bg);color:var(--blue)}
+.decision-tag.rejected{background:var(--red-bg);color:var(--red)}
+.sample-tag{display:inline-block;margin-inline-start:6px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.footer-note{padding:14px 4px 18px;font-size:12px;color:var(--muted)}
+.tab-count{display:none}
+@media (max-width:1100px){.kpi-grid{grid-template-columns:1fr 1fr}.work-grid{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .shell{flex-direction:column}
+  .sidebar{width:auto;height:auto;position:static;flex-direction:column;align-items:stretch;padding:12px;gap:10px}
+  .logo{padding:0 6px}
+  .sidebar nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+  .nav-btn{width:auto;flex:none;padding:9px 12px;font-size:14px}
+  .sidebar .spacer{display:none}
+  .slogan{display:none}
+  .settings-box{margin:0;border:0;padding:0;flex-direction:row;align-items:center}
+  .settings-box .s-label{display:none}
+  .main{padding:14px 12px 4px}
+  .page-head h1{font-size:24px}
+  .canvas-scroll{height:470px}
+  #ruleList{grid-template-columns:1fr}
+  .save-state{display:none}
+}
+@media (max-width:560px){.kpi-grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#inspector" data-i18n="skip">Skip to rules panel</a>
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="40" height="40" viewBox="0 0 48 48" role="img" aria-label="FlowMate logo">
+        <defs>
+          <linearGradient id="fmA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+          <linearGradient id="fmB" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="none" stroke="url(#fmA)" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M14 25.5 21.5 33 36 15" fill="none" stroke="url(#fmB)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="name">Flow<em>Mate</em></div>
+    </div>
+    <nav aria-label="FlowMate">
+      <button type="button" class="nav-btn active" data-nav="workflows"><span class="n-ico" aria-hidden="true">⬡</span><span data-i18n="navWorkflows">Workflows</span></button>
+      <button type="button" class="nav-btn" data-nav="requests"><span class="n-ico" aria-hidden="true">▤</span><span data-i18n="navRequests">Requests</span><span class="nav-badge" id="navAuditCount">0</span></button>
+      <button type="button" class="nav-btn" data-nav="analytics"><span class="n-ico" aria-hidden="true">▥</span><span data-i18n="navAnalytics">Analytics</span></button>
+      <button type="button" class="nav-btn" data-nav="audit"><span class="n-ico" aria-hidden="true">◷</span><span data-i18n="navActivity">Activity Log</span></button>
+      <button type="button" class="nav-btn" data-nav="settings"><span class="n-ico" aria-hidden="true">⚙</span><span data-i18n="navSettings">Settings</span></button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="slogan"><span class="bolt" aria-hidden="true">⚡</span> <span data-i18n="slogan">Automate Approvals. Move Business Faster.</span></div>
+    <div class="settings-box" id="settingsBox">
+      <div class="s-label" data-i18n="navSettings">Settings</div>
+      <div class="seg" role="group" aria-label="Language / اللغة">
+        <button type="button" id="langEn" aria-pressed="true">EN</button>
+        <button type="button" id="langAr" aria-pressed="false">عربي</button>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" aria-pressed="false">
+        <span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel" data-i18n="dark">Dark</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <span class="badge"><span class="gdot" aria-hidden="true"></span><span data-i18n="badge">Portfolio Demo · Sample Data</span></span>
+        <h1 data-i18n="canvasTitle">Approval Workflow Builder</h1>
+        <div class="sub" data-i18n="canvasSub">Design smart approval flows with IF/THEN rules</div>
+      </div>
+      <div class="head-actions">
+        <span class="save-state"><span class="dot" aria-hidden="true">✓</span><span id="saveState" data-i18n="savedLocal">All changes saved in this browser</span></span>
+        <button type="button" class="btn" id="testFlowBtn">▶ <span data-i18n="testFlow">Test Flow</span></button>
+        <button type="button" class="btn primary" id="exportRulesBtn">🚀 <span data-i18n="exportRules">Export Rules</span></button>
+      </div>
+    </div>
+
+    <!-- KPI row: every number computed from the live rules / audit log -->
+    <section class="kpi-grid" id="analytics" aria-label="Analytics">
+      <div class="kpi"><span class="k-ico" style="background:#2563eb" aria-hidden="true">▤</span>
+        <div><div class="k-val" id="kpiRules">0</div><div class="k-label" data-i18n="kpiRules">Active Rules</div>
+        <div class="k-sub" id="kpiRulesSub"></div></div></div>
+      <div class="kpi"><span class="k-ico" style="background:#16a34a" aria-hidden="true">✓</span>
+        <div><div class="k-val" id="kpiAuto">—</div><div class="k-label" data-i18n="kpiAuto">Auto-Approved</div>
+        <div class="k-sub" data-i18n="kpiAutoSub">share of test runs</div></div></div>
+      <div class="kpi"><span class="k-ico" style="background:#f59e0b" aria-hidden="true">◷</span>
+        <div><div class="k-val" id="kpiSla">—</div><div class="k-label" data-i18n="kpiSla">Avg Route SLA</div>
+        <div class="k-sub" data-i18n="kpiSlaSub">from simulated routes</div></div></div>
+      <div class="kpi"><span class="k-ico" style="background:#7c3aed" aria-hidden="true">⬡</span>
+        <div><div class="k-val" id="kpiRuns">0</div><div class="k-label" data-i18n="kpiRuns">Test Runs</div>
+        <div class="k-sub" data-i18n="kpiRunsSub">recorded in audit log</div></div></div>
+    </section>
+
+    <div class="work-grid">
+      <!-- Canvas -->
+      <section class="card" id="workflows" aria-label="Workflow canvas">
+        <div class="card-head">
+          <h2>⬡ <span data-i18n="workflowFlow">Workflow Flow</span></h2>
+          <div class="spacer"></div>
+          <div class="zoom-group" role="group" aria-label="Canvas zoom">
+            <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+            <span class="zval" id="zoomVal">100%</span>
+            <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+            <button type="button" id="zoomReset" aria-label="Reset zoom" style="width:auto;padding:0 9px;font-size:12px">Reset</button>
+          </div>
+          <button type="button" class="btn primary" id="addRuleTop">+ <span data-i18n="addNode">Add Node</span></button>
+        </div>
+        <div class="canvas-scroll" id="canvasScroll">
+          <div class="canvas-sizer" id="canvasSizer">
+            <div class="canvas-inner" id="canvasInner" dir="ltr"></div>
+          </div>
+          <div class="canvas-hint" data-i18n="canvasHint">Drag empty space to pan · Click a condition node to edit its rule</div>
+        </div>
+      </section>
+
+      <!-- Simulator -->
+      <section class="card" id="requests" aria-label="Test simulator">
+        <div class="sim-head">
+          <h2><span class="flask" aria-hidden="true">⚗</span><span data-i18n="tabSim">Test Simulator</span></h2>
+          <p data-i18n="simHeadSub">Try a request and see the approval route</p>
+        </div>
+        <div class="sim-body">
+          <h3 data-i18n="sampleRequest">Sample Request</h3>
+          <div class="presets" id="presetBox" aria-label="Sample requests"></div>
+          <form id="simForm" novalidate>
+            <div class="field">
+              <label class="flabel" for="simRequester" data-i18n="requester">Requester</label>
+              <select id="simRequester"></select>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label class="flabel" for="simType" data-i18n="reqType">Request type</label>
+                <select id="simType">
+                  <option value="purchase" data-i18n="typePurchase">Purchase</option>
+                  <option value="discount" data-i18n="typeDiscount">Discount</option>
+                  <option value="expense" data-i18n="typeExpense">Expense / Refund</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="flabel" for="simDept" data-i18n="department">Department</label>
+                <select id="simDept"></select>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label class="flabel" for="simAmount"><span data-i18n="amount">Amount</span> <span class="hint" id="simUnit">(USD)</span></label>
+                <input type="number" id="simAmount" min="0" step="any" inputmode="decimal" value="6750" aria-describedby="simAmountErr">
+                <div class="field-error" id="simAmountErr" role="alert"></div>
+              </div>
+              <div class="field">
+                <label class="flabel" for="simUrgency" data-i18n="urgency">Urgency</label>
+                <select id="simUrgency">
+                  <option value="normal" data-i18n="urgNormal">Normal</option>
+                  <option value="high" data-i18n="urgHigh">High — SLA halved</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn primary" style="width:100%;justify-content:center;padding:12px" id="runSimBtn">
+              ▶ <span data-i18n="runSim">Run Simulation</span>
+            </button>
+          </form>
+          <div id="simResult" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Rules -->
+    <section class="card section-card" id="inspector" aria-label="Rules">
+      <span class="tab-count" id="rulesCount">0</span>
+      <div class="status-line" id="rulesStatus" role="status" aria-live="polite"></div>
+      <h2 data-i18n="rulesTitle">IF / THEN rules</h2>
+      <p class="lede" data-i18n="rulesLede">Evaluated top to bottom. Reorder with the arrows — order changes the approval path.</p>
+      <h2 style="font-size:15px" data-i18n="conflictTitle">Conflict check</h2>
+      <p class="lede" data-i18n="conflictLede">Runs automatically after every change: contradictions, approval loops, unreachable and duplicate rules.</p>
+      <div id="conflictBox" aria-live="polite"></div>
+      <div id="editorBox"></div>
+      <div id="ruleList"></div>
+      <div class="form-actions" style="margin-top:14px">
+        <button type="button" class="btn primary" id="addRuleBtn">+ <span data-i18n="addRule">Add rule</span></button>
+        <button type="button" class="btn" id="resetBtn" data-i18n="resetSample">Reset sample rules</button>
+      </div>
+    </section>
+
+    <!-- Audit trail -->
+    <section class="card section-card" id="auditSection" aria-label="Audit trail">
+      <span class="tab-count" id="auditCount">0</span>
+      <div class="card-head" style="border:0;padding:0 0 6px">
+        <h2>◷ <span data-i18n="auditTitle">Audit Trail</span></h2>
+        <div class="spacer"></div>
+        <div class="form-actions" id="auditActions">
+          <button type="button" class="btn small" id="exportAudit" data-i18n="exportJson">Export JSON</button>
+          <button type="button" class="btn small danger" id="clearAudit" data-i18n="clearLog">Clear log</button>
+        </div>
+      </div>
+      <p class="lede" data-i18n="auditLede">Every test run is recorded here with the rules it matched. Stored only in this browser.</p>
+      <div id="auditList"></div>
+    </section>
+
+    <footer class="footer-note" data-i18n="footer">
+      FlowMate is a portfolio demo with invented sample people, departments, and rules. It does not connect to any real company system, and nothing you type leaves this browser.
+    </footer>
+  </main>
+</div>
+<script>
+"use strict";
+/*ENGINE-START*/
+/* ============ Pure rules engine (no DOM — unit-tested in Node) ============ */
+var DEPARTMENTS = ["Sales","Marketing","Engineering","IT","Operations","Finance","Human Resources","Customer Support"];
+var APPROVERS = [
+  {id:"john-smith",     name:"John Smith",     role:"Procurement Manager"},
+  {id:"sarah-johnson",  name:"Sarah Johnson",  role:"Procurement Specialist"},
+  {id:"michael-brown",  name:"Michael Brown",  role:"Supervisor"},
+  {id:"emily-davis",    name:"Emily Davis",    role:"Sales Manager"},
+  {id:"david-wilson",   name:"David Wilson",   role:"Finance Manager"},
+  {id:"lisa-martinez",  name:"Lisa Martinez",  role:"Finance Review"},
+  {id:"jennifer-lee",   name:"Jennifer Lee",   role:"Chief Financial Officer"},
+  {id:"david-thompson", name:"David Thompson", role:"VP of Operations"}
+];
+var DEFAULT_APPROVER = {"Sales":"emily-davis","Marketing":"emily-davis","Engineering":"john-smith","IT":"john-smith","Operations":"david-thompson","Finance":"david-wilson","Human Resources":"michael-brown","Customer Support":"emily-davis"};
+var DEFAULT_SLA = 48;
+
+function seedRules(){ return [
+  {id:"r1", name:"Petty purchases auto-approve", enabled:true, type:"purchase", dept:"any", op:"lt",      value:250,   value2:null, action:"auto",     approver:null,             fallback:null,             sla:0,  stop:true},
+  {id:"r2", name:"Purchase up to $5,000 — Procurement Specialist", enabled:true, type:"purchase", dept:"any", op:"between", value:250, value2:5000, action:"require", approver:"sarah-johnson", fallback:"john-smith", sla:24, stop:false},
+  {id:"r3", name:"Purchase over $5,000 — Procurement Manager", enabled:true, type:"purchase", dept:"any", op:"gt", value:5000, value2:null, action:"require", approver:"john-smith", fallback:"david-wilson", sla:24, stop:false},
+  {id:"r4", name:"Purchase over $5,000 — Finance Manager", enabled:true, type:"purchase", dept:"any", op:"gt", value:5000, value2:null, action:"require", approver:"david-wilson", fallback:"jennifer-lee", sla:24, stop:false},
+  {id:"r5", name:"Executive purchase sign-off",  enabled:true, type:"purchase", dept:"any", op:"gt",      value:25000, value2:null, action:"require",  approver:"jennifer-lee",   fallback:"david-thompson", sla:48, stop:false},
+  {id:"r6", name:"Discount up to 10% — Sales Manager", enabled:true, type:"discount", dept:"any", op:"lte", value:10, value2:null, action:"require", approver:"emily-davis", fallback:"michael-brown", sla:12, stop:false},
+  {id:"r7", name:"Discount over 10% — Supervisor Approval", enabled:true, type:"discount", dept:"any", op:"gt", value:10, value2:null, action:"require", approver:"michael-brown", fallback:"david-thompson", sla:12, stop:false},
+  {id:"r8", name:"Deep discount escalation",     enabled:true, type:"discount", dept:"any", op:"gt",      value:25,    value2:null, action:"escalate", approver:"david-thompson", fallback:null,             sla:8,  stop:false},
+  {id:"r9", name:"Expense / refund up to $1,000 — Finance Review", enabled:true, type:"expense", dept:"any", op:"lte", value:1000, value2:null, action:"require", approver:"lisa-martinez", fallback:"david-wilson", sla:24, stop:false},
+  {id:"r10",name:"Expense / refund over $1,000 — Finance Manager", enabled:true, type:"expense", dept:"any", op:"gt", value:1000, value2:null, action:"require", approver:"david-wilson", fallback:"jennifer-lee", sla:24, stop:false}
+];}
+
+/* Amount condition -> numeric range {min,minEx,max,maxEx} (null = unbounded) */
+function amountRange(rule){
+  switch(rule.op){
+    case "gt":      return {min:rule.value, minEx:true,  max:null,       maxEx:false};
+    case "gte":     return {min:rule.value, minEx:false, max:null,       maxEx:false};
+    case "lt":      return {min:null,       minEx:false, max:rule.value, maxEx:true};
+    case "lte":     return {min:null,       minEx:false, max:rule.value, maxEx:false};
+    case "between": return {min:rule.value, minEx:false, max:rule.value2,maxEx:false};
+    default:        return {min:null,       minEx:false, max:null,       maxEx:false};
+  }
+}
+function amountMatches(rule, amount){
+  var r = amountRange(rule);
+  if(r.min !== null && (r.minEx ? amount <= r.min : amount < r.min)) return false;
+  if(r.max !== null && (r.maxEx ? amount >= r.max : amount > r.max)) return false;
+  return true;
+}
+function ruleMatches(rule, req){
+  if(!rule.enabled) return false;
+  if(rule.type !== "any" && rule.type !== req.type) return false;
+  if(rule.dept !== "any" && rule.dept !== req.dept) return false;
+  return amountMatches(rule, req.amount);
+}
+function rangesOverlap(a, b){
+  var lo, loEx, hi, hiEx;
+  if(a.min === null){ lo = b.min; loEx = b.minEx; }
+  else if(b.min === null){ lo = a.min; loEx = a.minEx; }
+  else if(a.min > b.min){ lo = a.min; loEx = a.minEx; }
+  else if(b.min > a.min){ lo = b.min; loEx = b.minEx; }
+  else { lo = a.min; loEx = a.minEx || b.minEx; }
+  if(a.max === null){ hi = b.max; hiEx = b.maxEx; }
+  else if(b.max === null){ hi = a.max; hiEx = a.maxEx; }
+  else if(a.max < b.max){ hi = a.max; hiEx = a.maxEx; }
+  else if(b.max < a.max){ hi = b.max; hiEx = b.maxEx; }
+  else { hi = a.max; hiEx = a.maxEx || b.maxEx; }
+  if(lo === null || hi === null) return true;
+  if(lo < hi) return true;
+  if(lo === hi) return !loEx && !hiEx;
+  return false;
+}
+/* Does range a fully contain range b? */
+function rangeContains(a, b){
+  if(a.min !== null){
+    if(b.min === null) return false;
+    if(b.min < a.min) return false;
+    if(b.min === a.min && a.minEx && !b.minEx) return false;
+  }
+  if(a.max !== null){
+    if(b.max === null) return false;
+    if(b.max > a.max) return false;
+    if(b.max === a.max && a.maxEx && !b.maxEx) return false;
+  }
+  return true;
+}
+function typeOverlap(a,b){ return a.type==="any" || b.type==="any" || a.type===b.type; }
+function deptOverlap(a,b){ return a.dept==="any" || b.dept==="any" || a.dept===b.dept; }
+function conditionsOverlap(a,b){
+  return typeOverlap(a,b) && deptOverlap(a,b) && rangesOverlap(amountRange(a), amountRange(b));
+}
+/* Does rule a's condition set fully cover rule b's? */
+function conditionsContain(a,b){
+  var typeOk = a.type==="any" || a.type===b.type;
+  var deptOk = a.dept==="any" || a.dept===b.dept;
+  return typeOk && deptOk && rangeContains(amountRange(a), amountRange(b));
+}
+function isTerminal(rule){ return rule.action==="auto" || rule.action==="reject"; }
+
+/* Evaluate a request {type, dept, amount, urgency} against ordered rules. */
+function evaluate(req, rules){
+  var steps = [], matched = [], deduped = [], seenApprovers = {};
+  var decision = null, stoppedBy = null;
+  for(var i=0;i<rules.length;i++){
+    var rule = rules[i];
+    if(!ruleMatches(rule, req)) continue;
+    matched.push(rule.id);
+    if(rule.action === "auto" || rule.action === "reject"){
+      /* A terminal rule decides only if no approval step is already queued;
+         otherwise it is recorded as matched but the queued chain stands. */
+      if(steps.length === 0){
+        decision = rule.action === "auto" ? "auto-approved" : "rejected";
+        stoppedBy = rule.id;
+        break;
+      }
+      deduped.push({ruleId:rule.id, reason:"terminal-after-steps"});
+    } else {
+      if(seenApprovers[rule.approver]){
+        deduped.push({ruleId:rule.id, reason:"duplicate-approver", approver:rule.approver});
+      } else {
+        seenApprovers[rule.approver] = true;
+        steps.push({ruleId:rule.id, ruleName:rule.name, approver:rule.approver,
+                    action:rule.action, sla:rule.sla, fallback:rule.fallback});
+      }
+    }
+    if(rule.stop){ stoppedBy = rule.id; break; }
+  }
+  var defaulted = false;
+  if(!decision && steps.length === 0){
+    defaulted = true;
+    steps.push({ruleId:null, ruleName:null, approver:DEFAULT_APPROVER[req.dept] || "james-walker",
+                action:"require", sla:DEFAULT_SLA, fallback:null, isDefault:true});
+  }
+  if(!decision) decision = "routed";
+  var factor = req.urgency === "high" ? 0.5 : 1;
+  var totalSla = 0;
+  steps.forEach(function(s){ s.effectiveSla = Math.ceil(s.sla * factor); totalSla += s.effectiveSla; });
+  return {decision:decision, steps:steps, matched:matched, deduped:deduped,
+          defaulted:defaulted, stoppedBy:stoppedBy, totalSla:totalSla, expedited:factor<1};
+}
+
+/* Static analysis over the rule set. Returns [{sev,kind,ruleIds,detail}] */
+function detectConflicts(rules){
+  var out = [], on = rules.filter(function(r){return r.enabled;});
+  var i, j, a, b;
+  /* Contradictions + duplicate approver steps */
+  for(i=0;i<on.length;i++) for(j=i+1;j<on.length;j++){
+    a = on[i]; b = on[j];
+    if(!conditionsOverlap(a,b)) continue;
+    if(isTerminal(a) && isTerminal(b) && a.action !== b.action){
+      out.push({sev:"error", kind:"contradiction", ruleIds:[a.id,b.id]});
+    } else if(!isTerminal(a) && !isTerminal(b) && a.approver && a.approver === b.approver){
+      out.push({sev:"warning", kind:"duplicate", ruleIds:[a.id,b.id], detail:a.approver});
+    }
+  }
+  /* Unreachable: fully shadowed by an earlier terminal / stop rule */
+  for(j=0;j<on.length;j++){
+    b = on[j];
+    for(i=0;i<j;i++){
+      a = on[i];
+      if((isTerminal(a) || a.stop) && conditionsContain(a,b)){
+        out.push({sev:"error", kind:"unreachable", ruleIds:[b.id,a.id]});
+        break;
+      }
+    }
+  }
+  /* Approval loops in the approver -> fallback graph (incl. self-escalation) */
+  var edges = {};
+  on.forEach(function(r){
+    if(r.approver && r.fallback){
+      (edges[r.approver] = edges[r.approver] || []).push({to:r.fallback, ruleId:r.id});
+    }
+  });
+  var visited = {}, stack = [], inStack = {}, reported = {};
+  function dfs(node){
+    visited[node] = true; stack.push(node); inStack[node] = true;
+    (edges[node] || []).forEach(function(e){
+      if(inStack[e.to]){
+        var cycle = stack.slice(stack.indexOf(e.to)).concat([e.to]);
+        var key = cycle.slice().sort().join(">");
+        if(!reported[key]){
+          reported[key] = true;
+          var rids = [];
+          cycle.forEach(function(n){ (edges[n]||[]).forEach(function(x){
+            if(cycle.indexOf(x.to) >= 0 && rids.indexOf(x.ruleId) < 0) rids.push(x.ruleId);
+          });});
+          out.push({sev:"error", kind:"loop", ruleIds:rids, detail:cycle});
+        }
+      } else if(!visited[e.to]) dfs(e.to);
+    });
+    stack.pop(); inStack[node] = false;
+  }
+  Object.keys(edges).forEach(function(n){ if(!visited[n]) dfs(n); });
+  /* Coverage gaps per request type */
+  ["purchase","discount","expense"].forEach(function(t){
+    var covered = on.some(function(r){ return r.type===t || r.type==="any"; });
+    if(!covered) out.push({sev:"info", kind:"coverage", ruleIds:[], detail:t});
+  });
+  return out;
+}
+/*ENGINE-END*/
+
+/* ============ i18n ============ */
+var I18N = {
+en:{skip:"Skip to rules panel",tagline:"Approvals automation",badge:"Portfolio Demo · Sample Data",
+savedLocal:"Rules saved in this browser",dark:"Dark",light:"Light",
+canvasTitle:"Approval workflow",canvasSub:"Every rule below is live — edit one and the flow, simulator, and conflict checks update instantly.",
+addRule:"Add rule",canvasHint:"Drag empty space to pan · Click a condition node to edit its rule",
+tabRules:"Rules",tabSim:"Test simulator",tabAudit:"Audit log",
+conflictTitle:"Conflict check",conflictLede:"Runs automatically after every change: contradictions, approval loops, unreachable and duplicate rules.",
+rulesTitle:"IF / THEN rules",rulesLede:"Evaluated top to bottom. Reorder with the arrows — order changes the approval path.",
+resetSample:"Reset sample rules",simTitle:"Test a request",
+simLede:"Runs your current rules exactly as written and shows the real approval path, approvers, and total SLA.",
+requester:"Requester",reqType:"Request type",typePurchase:"Purchase",typeDiscount:"Discount",
+department:"Department",amount:"Amount",urgency:"Urgency",urgNormal:"Normal",urgHigh:"High — SLA halved",
+runSim:"Run Simulation",auditTitle:"Simulation audit log",
+auditLede:"Every test run is recorded here with the rules it matched. Stored only in this browser.",
+exportJson:"Export JSON",clearLog:"Clear log",
+footer:"FlowMate is a portfolio demo with invented sample people, departments, and rules. It does not connect to any real company system, and nothing you type leaves this browser.",
+colTrigger:"Trigger",colConditions:"Conditions (rules)",colApprovers:"Approvers",colOutcome:"Outcome",
+triggerTitle:"Request submitted",triggerSub:"Purchase · Discount · Expense / Refund",
+approved:"Approved",approvedSub:"All steps signed off",rejected:"Rejected",rejectedSub:"A rule can reject outright",
+rejectedUnused:"No reject rule yet — add one to use this path",
+noRulesTitle:"No rules yet",noRulesBody:"Requests would fall back to the department manager. Add your first IF / THEN rule to shape the flow.",
+noRulesList:"No rules. The default route sends every request to its department manager (48h SLA).",
+allClear:"No conflicts detected. This rule set is consistent.",
+ifKw:"IF",thenKw:"THEN",anyType:"any request",anyDept:"any department",
+actRequire:"Require approval",actEscalate:"Escalate",actAuto:"Auto-approve",actReject:"Reject",
+chipRequire:"Approval",chipEscalate:"Escalation",chipAuto:"Auto-approve",chipReject:"Reject",chipOff:"Disabled",
+slaH:"SLA {n}h",stopTag:"stops here",fallbackTag:"fallback: {name}",
+edit:"Edit",del:"Delete",confirmDel:"Confirm delete?",cancel:"Cancel",saveRule:"Save rule",
+moveUp:"Move rule up",moveDown:"Move rule down",enabled:"Enabled",
+newRule:"New rule",editRule:"Edit rule",
+fName:"Rule name",fType:"Request type",fDept:"Department",fAny:"Any",
+fAmountCond:"Amount condition",opAny:"Any amount",opGt:"Greater than",opGte:"At least",opLt:"Less than",opLte:"At most",opBetween:"Between",
+fValue:"Value",fValue2:"And",fAction:"Action (THEN)",fApprover:"Approver",fFallback:"If no response, escalate to",
+fNoFallback:"No fallback",fSla:"SLA (hours)",fStop:"Stop evaluating further rules after this one",
+fEnabled:"Rule enabled",amountAnyHint:"Amount conditions need a specific request type.",
+errName:"Give the rule a name.",errValue:"Enter a number of 0 or more.",errBetween:"The second value must be larger than the first.",
+errSla:"SLA must be between 1 and 720 hours.",errApprover:"Choose an approver for this action.",
+ruleSaved:"Rule saved — flow and conflict check updated.",ruleDeleted:"Rule deleted.",rulesReset:"Sample rules restored.",
+confirmReset:"Replace current rules?",yesReset:"Yes, reset",
+presetChairs:"Office chairs · $1,850",presetServer:"Server upgrade · $32,000",presetDiscount:"Client discount · 20%",presetPetty:"Team lunch supplies · $120",
+unitUsd:"(USD)",unitPct:"(% discount)",unitDays:"(days)",
+errAmountReq:"Enter an amount of 0 or more.",errDiscountMax:"A discount cannot exceed 100%.",
+decAuto:"Auto-approved — no human step needed",decRouted:"Routed for approval — {n} step(s)",decRejected:"Rejected by rule",
+stepMeta:"{role} · via “{rule}”",stepDefault:"{role} · default route (no rule matched)",
+slaEach:"SLA {n}h",slaTotal:"Total SLA",slaDays:"≈ {d} business day(s)",
+noteDefault:"No rule matched, so the request went to the department manager with the standard 48h SLA.",
+noteDedup:"{name} was already in the path, so the duplicate step from “{rule}” was skipped.",
+noteTerminal:"“{rule}” also matched, but approval steps were already queued, so the chain stands.",
+noteExpedited:"High urgency: every SLA was halved.",
+noteStopped:"Evaluation stopped at “{rule}”.",
+matchedRules:"Matched rules:",noneMatched:"none",
+pathOnCanvas:"The path is highlighted on the canvas.",
+auditEmpty:"No simulations yet. Run one in the Test Simulator and it will be recorded here.",
+auditCleared:"Audit log cleared.",auditMeta:"{type} · {dept} · {amount} · matched: {matched} · SLA {sla}h",
+confContradiction:"Contradictory rules",confContradictionBody:"“{a}” and “{b}” can both match the same request but decide opposite outcomes.",
+confDuplicate:"Duplicate approver step",confDuplicateBody:"“{a}” and “{b}” can both route to {name}; the engine skips the second step.",
+confUnreachable:"Unreachable rule",confUnreachableBody:"“{a}” can never run — earlier rule “{b}” already covers every case and stops evaluation.",
+confLoop:"Approval loop",confLoopBody:"Escalation can cycle forever: {chain}.",
+confCoverage:"No coverage",confCoverageBody:"No enabled rule covers {type} requests; they will use the default route.",
+clickToSelect:"Select rule {name}",
+daysUnit:"days",deptNames:{},typeNames:{purchase:"Purchase",discount:"Discount",expense:"Expense / Refund",any:"Any"},
+opWords:{gt:"over",gte:"at least",lt:"under",lte:"at most",between:"between",any:"any amount"},
+andWord:"and",inDept:"in {dept}",simDone:"Simulation complete — see the result and the highlighted canvas path."},
+ar:{skip:"تخطَّ إلى لوحة القواعد",tagline:"أتمتة الموافقات",badge:"عرض تجريبي · بيانات نموذجية",
+savedLocal:"القواعد محفوظة في هذا المتصفح",dark:"داكن",light:"فاتح",
+canvasTitle:"سير عمل الموافقات",canvasSub:"كل قاعدة هنا حقيقية — عدّل أي قاعدة وسيتحدّث المسار والمحاكاة وفحص التعارضات فورًا.",
+addRule:"إضافة قاعدة",canvasHint:"اسحب المساحة الفارغة للتحريك · اضغط عقدة شرط لتعديل قاعدتها",
+tabRules:"القواعد",tabSim:"محاكاة الاختبار",tabAudit:"سجل التدقيق",
+conflictTitle:"فحص التعارضات",conflictLede:"يعمل تلقائيًا بعد كل تغيير: التناقضات، حلقات الموافقة، القواعد غير القابلة للوصول والمكررة.",
+rulesTitle:"قواعد إذا / إذن",rulesLede:"تُقيَّم من الأعلى إلى الأسفل. غيّر الترتيب بالأسهم — الترتيب يغيّر مسار الموافقة.",
+resetSample:"استعادة القواعد النموذجية",simTitle:"اختبر طلبًا",
+simLede:"يشغّل قواعدك الحالية كما هي مكتوبة ويعرض مسار الموافقة الحقيقي والمعتمدين وإجمالي مهلة SLA.",
+requester:"مقدّم الطلب",reqType:"نوع الطلب",typePurchase:"شراء",typeDiscount:"خصم",
+department:"القسم",amount:"القيمة",urgency:"الأولوية",urgNormal:"عادية",urgHigh:"عالية — تُخفَّض المهلة للنصف",
+runSim:"تشغيل المحاكاة",auditTitle:"سجل تدقيق المحاكاة",
+auditLede:"كل تشغيل اختبار يُسجَّل هنا مع القواعد التي طابقها. يُحفظ في هذا المتصفح فقط.",
+exportJson:"تصدير JSON",clearLog:"مسح السجل",
+footer:"FlowMate عرض تجريبي بأشخاص وأقسام وقواعد نموذجية مخترعة. لا يتصل بأي نظام شركة حقيقي، ولا شيء تكتبه يغادر هذا المتصفح.",
+colTrigger:"البداية",colConditions:"الشروط (القواعد)",colApprovers:"المعتمدون",colOutcome:"النتيجة",
+triggerTitle:"تم إرسال الطلب",triggerSub:"شراء · خصم · مصروفات / استرداد",
+approved:"تمت الموافقة",approvedSub:"اكتملت كل الخطوات",rejected:"مرفوض",rejectedSub:"يمكن لقاعدة أن ترفض مباشرة",
+rejectedUnused:"لا توجد قاعدة رفض بعد — أضف واحدة لاستخدام هذا المسار",
+noRulesTitle:"لا توجد قواعد بعد",noRulesBody:"ستذهب الطلبات إلى مدير القسم افتراضيًا. أضف أول قاعدة إذا / إذن لتشكيل المسار.",
+noRulesList:"لا توجد قواعد. المسار الافتراضي يرسل كل طلب إلى مدير قسمه (مهلة 48 ساعة).",
+allClear:"لا تعارضات. مجموعة القواعد هذه متسقة.",
+ifKw:"إذا",thenKw:"إذن",anyType:"أي طلب",anyDept:"أي قسم",
+actRequire:"طلب موافقة",actEscalate:"تصعيد",actAuto:"موافقة تلقائية",actReject:"رفض",
+chipRequire:"موافقة",chipEscalate:"تصعيد",chipAuto:"موافقة تلقائية",chipReject:"رفض",chipOff:"معطّلة",
+slaH:"المهلة {n} ساعة",stopTag:"يتوقف هنا",fallbackTag:"البديل: {name}",
+edit:"تعديل",del:"حذف",confirmDel:"تأكيد الحذف؟",cancel:"إلغاء",saveRule:"حفظ القاعدة",
+moveUp:"نقل القاعدة لأعلى",moveDown:"نقل القاعدة لأسفل",enabled:"مفعّلة",
+newRule:"قاعدة جديدة",editRule:"تعديل القاعدة",
+fName:"اسم القاعدة",fType:"نوع الطلب",fDept:"القسم",fAny:"الكل",
+fAmountCond:"شرط القيمة",opAny:"أي قيمة",opGt:"أكبر من",opGte:"على الأقل",opLt:"أقل من",opLte:"على الأكثر",opBetween:"بين",
+fValue:"القيمة",fValue2:"و",fAction:"الإجراء (إذن)",fApprover:"المعتمد",fFallback:"عند عدم الرد، صعّد إلى",
+fNoFallback:"بدون بديل",fSla:"المهلة SLA (ساعات)",fStop:"إيقاف تقييم باقي القواعد بعد هذه",
+fEnabled:"القاعدة مفعّلة",amountAnyHint:"شروط القيمة تحتاج نوع طلب محددًا.",
+errName:"اكتب اسمًا للقاعدة.",errValue:"أدخل رقمًا صفرًا أو أكثر.",errBetween:"القيمة الثانية يجب أن تكون أكبر من الأولى.",
+errSla:"المهلة يجب أن تكون بين 1 و720 ساعة.",errApprover:"اختر معتمدًا لهذا الإجراء.",
+ruleSaved:"حُفظت القاعدة — تحدّث المسار وفحص التعارضات.",ruleDeleted:"حُذفت القاعدة.",rulesReset:"استُعيدت القواعد النموذجية.",
+confirmReset:"استبدال القواعد الحالية؟",yesReset:"نعم، استعادة",
+presetChairs:"كراسي مكتب · $1,850",presetServer:"ترقية خوادم · $32,000",presetDiscount:"خصم عميل · 20%",presetPetty:"مستلزمات غداء الفريق · $120",
+unitUsd:"(دولار)",unitPct:"(٪ خصم)",unitDays:"(أيام)",
+errAmountReq:"أدخل قيمة صفرًا أو أكثر.",errDiscountMax:"الخصم لا يمكن أن يتجاوز 100٪.",
+decAuto:"موافقة تلقائية — لا خطوة بشرية",decRouted:"أُرسل للموافقة — {n} خطوة",decRejected:"رفضته قاعدة",
+stepMeta:"{role} · عبر «{rule}»",stepDefault:"{role} · المسار الافتراضي (لم تطابق أي قاعدة)",
+slaEach:"المهلة {n} ساعة",slaTotal:"إجمالي المهلة",slaDays:"≈ {d} يوم عمل",
+noteDefault:"لم تطابق أي قاعدة، فذهب الطلب إلى مدير القسم بالمهلة القياسية 48 ساعة.",
+noteDedup:"{name} موجود أصلًا في المسار، فتم تخطي الخطوة المكررة من «{rule}».",
+noteTerminal:"«{rule}» طابقت أيضًا، لكن خطوات الموافقة كانت في الانتظار أصلًا، فبقيت السلسلة كما هي.",
+noteExpedited:"أولوية عالية: خُفّضت كل مهلة إلى النصف.",
+noteStopped:"توقف التقييم عند «{rule}».",
+matchedRules:"القواعد المطابقة:",noneMatched:"لا شيء",
+pathOnCanvas:"المسار مظلَّل على اللوحة.",
+auditEmpty:"لا محاكاة بعد. شغّل واحدة من محاكي الاختبار وستُسجَّل هنا.",
+auditCleared:"مُسح سجل التدقيق.",auditMeta:"{type} · {dept} · {amount} · طابق: {matched} · المهلة {sla} ساعة",
+confContradiction:"قاعدتان متناقضتان",confContradictionBody:"«{a}» و«{b}» قد تطابقان الطلب نفسه لكنهما تقرران نتيجتين متعاكستين.",
+confDuplicate:"خطوة معتمد مكررة",confDuplicateBody:"«{a}» و«{b}» قد ترسلان إلى {name}؛ المحرك يتخطى الخطوة الثانية.",
+confUnreachable:"قاعدة غير قابلة للوصول",confUnreachableBody:"«{a}» لن تعمل أبدًا — القاعدة الأسبق «{b}» تغطي كل الحالات وتوقف التقييم.",
+confLoop:"حلقة موافقة",confLoopBody:"قد يدور التصعيد بلا نهاية: {chain}.",
+confCoverage:"لا تغطية",confCoverageBody:"لا قاعدة مفعّلة تغطي طلبات {type}؛ ستستخدم المسار الافتراضي.",
+clickToSelect:"اختيار قاعدة {name}",
+daysUnit:"يوم",deptNames:{"Sales":"المبيعات","Marketing":"التسويق","Engineering":"الهندسة","Operations":"العمليات","Finance":"المالية","Human Resources":"الموارد البشرية","Customer Support":"دعم العملاء"},
+typeNames:{purchase:"شراء",discount:"خصم",expense:"مصروفات / استرداد",any:"الكل"},
+opWords:{gt:"أكثر من",gte:"على الأقل",lt:"أقل من",lte:"على الأكثر",between:"بين",any:"أي قيمة"},
+andWord:"و",inDept:"في {dept}",simDone:"اكتملت المحاكاة — انظر النتيجة والمسار المظلَّل على اللوحة."}
+};
+
+Object.assign(I18N.en,{
+  canvasTitle:"Approval Workflow Builder", canvasSub:"Design smart approval flows with IF/THEN rules — every rule is live",
+  savedLocal:"All changes saved in this browser", tabSim:"Test Simulator", auditTitle:"Audit Trail",
+  triggerTitle:"Request Submitted", triggerSub:"Purchase · Discount · Expense / Refund",
+  typeExpense:"Expense / Refund", presetExpense:"Team expense · $850",
+  navWorkflows:"Workflows", navRequests:"Requests", navAnalytics:"Analytics", navActivity:"Activity Log", navSettings:"Settings",
+  slogan:"Automate Approvals. Move Business Faster.", testFlow:"Test Flow", exportRules:"Export Rules",
+  workflowFlow:"Workflow Flow", addNode:"Add Node", sampleRequest:"Sample Request",
+  simHeadSub:"Try a request and see the approval route", calculatedRoute:"Calculated Route",
+  kpiRules:"Active Rules", kpiAuto:"Auto-Approved", kpiAutoSub:"share of test runs",
+  kpiSla:"Avg Route SLA", kpiSlaSub:"from simulated routes", kpiRuns:"Test Runs", kpiRunsSub:"recorded in audit log",
+  kpiOfTotal:"of {n} rules enabled", kpiNoRuns:"run a test to measure",
+  thDate:"Date & Time", thRequest:"Request #", thRequester:"Requester", thType:"Type", thAmount:"Amount",
+  thDept:"Department", thRoute:"Approval Route", thStatus:"Status", thHandled:"Handled By",
+  statusInProgress:"In Progress", statusApproved:"Approved", statusRejected:"Rejected", sampleTag:"Sample",
+  typeNames:{purchase:"Purchase",discount:"Discount",expense:"Expense / Refund",any:"Any"}
+});
+Object.assign(I18N.ar,{
+  canvasTitle:"منشئ سير عمل الموافقات", canvasSub:"صمّم مسارات موافقة ذكية بقواعد إذا / إذن — كل قاعدة حقيقية",
+  savedLocal:"كل التغييرات محفوظة في هذا المتصفح", tabSim:"محاكي الاختبار", auditTitle:"سجل التدقيق",
+  triggerTitle:"تم إرسال الطلب", triggerSub:"شراء · خصم · مصروفات / استرداد",
+  typeExpense:"مصروفات / استرداد", presetExpense:"مصروفات فريق · $850",
+  navWorkflows:"سير العمل", navRequests:"الطلبات", navAnalytics:"التحليلات", navActivity:"سجل النشاط", navSettings:"الإعدادات",
+  slogan:"أتمت الموافقات. حرّك الشغل أسرع.", testFlow:"اختبار المسار", exportRules:"تصدير القواعد",
+  workflowFlow:"مخطط سير العمل", addNode:"إضافة عقدة", sampleRequest:"طلب نموذجي",
+  simHeadSub:"جرّب طلبًا وشاهد مسار الموافقة", calculatedRoute:"المسار المحسوب",
+  kpiRules:"القواعد المفعّلة", kpiAuto:"موافقة تلقائية", kpiAutoSub:"نسبة من تشغيلات الاختبار",
+  kpiSla:"متوسط مهلة المسار", kpiSlaSub:"من المسارات المحاكاة", kpiRuns:"تشغيلات الاختبار", kpiRunsSub:"مسجلة في سجل التدقيق",
+  kpiOfTotal:"من {n} قاعدة مفعّلة", kpiNoRuns:"شغّل اختبارًا للقياس",
+  thDate:"التاريخ والوقت", thRequest:"رقم الطلب", thRequester:"مقدّم الطلب", thType:"النوع", thAmount:"القيمة",
+  thDept:"القسم", thRoute:"مسار الموافقة", thStatus:"الحالة", thHandled:"بواسطة",
+  statusInProgress:"قيد التنفيذ", statusApproved:"تمت الموافقة", statusRejected:"مرفوض", sampleTag:"نموذجي",
+  deptNames:{"Sales":"المبيعات","Marketing":"التسويق","Engineering":"الهندسة","IT":"تقنية المعلومات","Operations":"العمليات","Finance":"المالية","Human Resources":"الموارد البشرية","Customer Support":"دعم العملاء"},
+  typeNames:{purchase:"شراء",discount:"خصم",expense:"مصروفات / استرداد",any:"الكل"}
+});
+var REQUESTERS = [
+  {name:"Alex Morgan", dept:"Sales"}, {name:"Taylor Reed", dept:"Marketing"},
+  {name:"Jordan Ellis", dept:"Engineering"}, {name:"Casey Nguyen", dept:"Operations"},
+  {name:"Morgan Blake", dept:"Customer Support"}, {name:"Sam Whitaker", dept:"Finance"}
+];
+</script>
+<script>
+"use strict";
+/* ============ State ============ */
+var LS = {rules:"flowmate.rules.v2", audit:"flowmate.audit.v2", prefs:"flowmate.prefs.v1", seeded:"flowmate.auditSeeded.v1"};
+var state = {rules:[], audit:[], lang:"en", theme:"light", selectedId:null,
+             editingId:null, zoom:1, lastSim:null, confirmDeleteId:null, confirmReset:false};
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function t(key, vars){
+  var s = (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+  if(vars) Object.keys(vars).forEach(function(k){ s = s.split("{"+k+"}").join(vars[k]); });
+  return s;
+}
+function approverById(id){ for(var i=0;i<APPROVERS.length;i++) if(APPROVERS[i].id===id) return APPROVERS[i]; return null; }
+function ruleById(id){ for(var i=0;i<state.rules.length;i++) if(state.rules[i].id===id) return state.rules[i]; return null; }
+function deptLabel(d){ return (I18N[state.lang].deptNames && I18N[state.lang].deptNames[d]) || d; }
+function fmtAmount(type, v){
+  if(v===null || v===undefined || v==="") return "";
+  var n = Number(v);
+  if(type==="purchase" || type==="expense") return "$" + n.toLocaleString("en-US");
+  if(type==="discount") return n + "%";
+  return String(n);
+}
+function conditionText(r){
+  var parts = [];
+  parts.push(r.type==="any" ? t("anyType") : t("typeNames")[r.type]);
+  if(r.op!=="any"){
+    var w = t("opWords")[r.op];
+    if(r.op==="between") parts.push(w+" "+fmtAmount(r.type,r.value)+" "+t("andWord")+" "+fmtAmount(r.type,r.value2));
+    else parts.push(w+" "+fmtAmount(r.type,r.value));
+  }
+  if(r.dept!=="any") parts.push(t("inDept",{dept:deptLabel(r.dept)}));
+  return parts.join(" · ");
+}
+function actionText(r){
+  if(r.action==="auto") return t("actAuto");
+  if(r.action==="reject") return t("actReject");
+  var a = approverById(r.approver);
+  return (r.action==="escalate" ? t("actEscalate") : t("actRequire")) + (a ? " → "+a.name : "");
+}
+function persist(){
+  try{
+    localStorage.setItem(LS.rules, JSON.stringify(state.rules));
+    localStorage.setItem(LS.audit, JSON.stringify(state.audit.slice(0,100)));
+    localStorage.setItem(LS.prefs, JSON.stringify({lang:state.lang, theme:state.theme}));
+  }catch(e){/* storage unavailable — demo still works in-memory */}
+}
+/* Sample audit records, generated by running sample requests through the
+   same evaluate() engine and current rules — KPIs derive from these rows.
+   Marked sample:true and shown with a Sample tag (Portfolio Demo data). */
+function seedSampleAudit(){
+  var now = Date.now(), H = 3600*1000;
+  var samples = [
+    {id:"PR-2041",  hoursAgo:2,  requester:"Jordan Ellis", type:"purchase", dept:"IT",        amount:6750, urgency:"normal"},
+    {id:"EXP-2040", hoursAgo:5,  requester:"Taylor Reed",  type:"expense",  dept:"Marketing", amount:850,  urgency:"normal"},
+    {id:"DIS-2039", hoursAgo:9,  requester:"Alex Morgan",  type:"discount", dept:"Sales",     amount:20,   urgency:"normal"},
+    {id:"PR-2038",  hoursAgo:26, requester:"Alex Morgan",  type:"purchase", dept:"Sales",     amount:120,  urgency:"normal"}
+  ];
+  return samples.map(function(sm){
+    var res = evaluate({type:sm.type, dept:sm.dept, amount:sm.amount, urgency:sm.urgency}, state.rules);
+    return {
+      id:sm.id, at:new Date(now - sm.hoursAgo*H).toISOString(), requester:sm.requester,
+      type:sm.type, dept:sm.dept, amount:sm.amount, urgency:sm.urgency,
+      decision:res.decision, sample:true,
+      steps:res.steps.map(function(st){ var a=approverById(st.approver); return a?a.name:st.approver; }),
+      matched:res.matched.map(function(id){ var r=ruleById(id); return r?r.name:id; }),
+      totalSla:res.totalSla
+    };
+  });
+}
+function loadState(){
+  try{
+    var r = JSON.parse(localStorage.getItem(LS.rules) || "null");
+    state.rules = (Array.isArray(r) && r.length) ? r : seedRules();
+    var a = JSON.parse(localStorage.getItem(LS.audit) || "null");
+    state.audit = Array.isArray(a) ? a : [];
+    /* First open only: seed sample records so KPIs/audit are not empty.
+       The seeded flag stops re-seeding after a deliberate clear. */
+    if(state.audit.length===0 && localStorage.getItem(LS.seeded)!=="1"){
+      state.audit = seedSampleAudit();
+      localStorage.setItem(LS.seeded, "1");
+      localStorage.setItem(LS.audit, JSON.stringify(state.audit));
+    }
+    var p = JSON.parse(localStorage.getItem(LS.prefs) || "null");
+    if(p){ if(p.lang) state.lang = p.lang; if(p.theme) state.theme = p.theme; }
+  }catch(e){ if(!state.rules.length) state.rules = seedRules();
+             if(!state.audit.length) state.audit = seedSampleAudit(); }
+  var q = new URLSearchParams(location.search);
+  if(q.get("lang")==="ar" || q.get("lang")==="en") state.lang = q.get("lang");
+  if(q.get("theme")==="dark" || q.get("theme")==="light") state.theme = q.get("theme");
+}
+
+/* ============ Canvas ============ */
+var COL = {trigger:26, cond:322, appr:618, out:914}, NODE_W = 216;
+function renderCanvas(){
+  var inner = $("canvasInner");
+  var rules = state.rules;
+  var condTop = 56, condGap = 112;
+  var condBottom = condTop + Math.max(rules.length,1)*condGap;
+  var height = Math.max(560, condBottom + 30);
+  var width = COL.out + NODE_W + 40;
+  /* approver nodes: unique approvers, placed near the average height of
+     the rules that route to them, with collision spacing */
+  var apprIds = [];
+  rules.forEach(function(r){ if(r.approver && apprIds.indexOf(r.approver)<0) apprIds.push(r.approver); });
+  var apprY = {};
+  apprIds.forEach(function(id){
+    var ys = [];
+    rules.forEach(function(r,i){ if(r.approver===id) ys.push(condTop + i*condGap); });
+    apprY[id] = ys.reduce(function(a,b){return a+b;},0) / ys.length;
+  });
+  apprIds.slice().sort(function(a,b){return apprY[a]-apprY[b];}).forEach(function(id,i,arr){
+    if(i>0 && apprY[id] < apprY[arr[i-1]] + 92) apprY[id] = apprY[arr[i-1]] + 92;
+    apprY[id] = Math.max(64, Math.min(apprY[id], height - 120));
+  });
+  var trigY = 300;
+  var okY = 216, rejY = 392;
+  var hasReject = rules.some(function(r){ return r.enabled && r.action==="reject"; });
+  var sim = state.lastSim;
+  var hotRules = sim ? sim.matched : [];
+  var hotAppr = sim ? sim.steps.map(function(s){return s.approver;}) : [];
+  var hotOutcome = sim ? (sim.decision==="rejected" ? "rejected" : "approved") : null;
+
+  function wire(x1,y1,x2,y2,cls){
+    var dx = Math.max(46, Math.abs(x2-x1)/2);
+    return '<path class="wire '+cls+'" d="M'+x1+' '+y1+' C '+(x1+dx)+' '+y1+', '+(x2-dx)+' '+y2+', '+x2+' '+y2+'"/>';
+  }
+  var wires = "", nodes = "";
+  /* column labels */
+  [[COL.trigger,"colTrigger"],[COL.cond,"colConditions"],[COL.appr,"colApprovers"],[COL.out,"colOutcome"]]
+    .forEach(function(c){ nodes += '<div class="col-label" style="left:'+c[0]+'px;top:26px">'+esc(t(c[1]))+'</div>'; });
+
+  /* trigger node */
+  nodes += '<div class="node trigger" style="left:'+COL.trigger+'px;top:'+trigY+'px" aria-label="'+esc(t("triggerTitle"))+'">'
+    + '<span class="port out"></span><div class="n-kind">⚡ '+esc(t("colTrigger"))+'</div>'
+    + '<div class="n-title">'+esc(t("triggerTitle"))+'</div><div class="n-sub">'+esc(t("triggerSub"))+'</div></div>';
+
+  /* condition nodes + wires */
+  rules.forEach(function(r,i){
+    var y = condTop + i*condGap, cy = y + 42;
+    var isHot = hotRules.indexOf(r.id) >= 0;
+    wires += wire(COL.trigger+NODE_W, trigY+42, COL.cond, cy, isHot ? "hot" : (sim ? "dim" : ""));
+    var target = null, tcls = "";
+    if(r.action==="auto"){ target = {x:COL.out, y:okY+42}; tcls = "to-approved"; }
+    else if(r.action==="reject"){ target = {x:COL.out, y:rejY+42}; tcls = "to-rejected"; }
+    else if(r.approver && apprY[r.approver]!==undefined){ target = {x:COL.appr, y:apprY[r.approver]+42}; tcls = "to-approver"; }
+    if(target) wires += wire(COL.cond+NODE_W, cy, target.x, target.y,
+      isHot ? "hot" : (tcls + (sim ? " dim" : "") + (!r.enabled ? " dim" : "")));
+    var chipCls = r.action==="require"?"require":r.action==="escalate"?"escalate":r.action==="auto"?"auto":"reject";
+    var chipTxt = r.action==="require"?t("chipRequire"):r.action==="escalate"?t("chipEscalate"):r.action==="auto"?t("chipAuto"):t("chipReject");
+    nodes += '<button type="button" class="node condition'+(state.selectedId===r.id?" selected":"")+(isHot?" hot":"")+(!r.enabled?" disabled":"")+'"'
+      + ' data-select-rule="'+esc(r.id)+'" style="left:'+COL.cond+'px;top:'+y+'px"'
+      + ' aria-label="'+esc(t("clickToSelect",{name:r.name}))+'">'
+      + '<span class="port in"></span><span class="port out"></span>'
+      + '<div class="n-kind">◆ '+(i+1)+' · '+esc(t("ifKw"))+'</div>'
+      + '<div class="n-title">'+esc(r.name)+'</div>'
+      + '<div class="n-sub mono">'+esc(conditionText(r))+'</div>'
+      + '<span class="chip '+(r.enabled?chipCls:"off")+'">'+esc(r.enabled?chipTxt:t("chipOff"))+'</span>'
+      + (r.enabled && (r.action==="require"||r.action==="escalate") ? ' <span class="chip off">'+esc(t("slaH",{n:r.sla}))+'</span>' : "")
+      + '</button>';
+  });
+
+  /* approver nodes + wires to outcome */
+  apprIds.forEach(function(id){
+    var a = approverById(id), y = apprY[id];
+    var isHot = hotAppr.indexOf(id) >= 0;
+    wires += wire(COL.appr+NODE_W, y+42, COL.out, okY+42, isHot ? "hot" : ("to-approved"+(sim?" dim":"")));
+    var initials = a.name.split(" ").map(function(w){return w[0];}).join("");
+    nodes += '<div class="node approver'+(isHot?" hot":"")+'" style="left:'+COL.appr+'px;top:'+y+'px">'
+      + '<span class="port in"></span><span class="port out"></span>'
+      + '<div class="who"><span class="avatar" aria-hidden="true">'+esc(initials)+'</span>'
+      + '<div><div class="n-title" style="margin:0">'+esc(a.name)+'</div>'
+      + '<div class="n-sub">'+esc(a.role)+'</div></div></div></div>';
+  });
+
+  /* outcome nodes */
+  nodes += '<div class="node outcome-approved'+(hotOutcome==="approved"?" hot":"")+'" style="left:'+COL.out+'px;top:'+okY+'px">'
+    + '<span class="port in"></span><div class="n-kind">✓ '+esc(t("colOutcome"))+'</div>'
+    + '<div class="n-title">'+esc(t("approved"))+'</div><div class="n-sub">'+esc(t("approvedSub"))+'</div></div>';
+  nodes += '<div class="node outcome-rejected'+(hasReject?"":" unused")+'" style="left:'+COL.out+'px;top:'+rejY+'px">'
+    + '<span class="port in"></span><div class="n-kind">✕ '+esc(t("colOutcome"))+'</div>'
+    + '<div class="n-title">'+esc(t("rejected"))+'</div><div class="n-sub">'
+    + esc(hasReject ? t("rejectedSub") : t("rejectedUnused"))+'</div></div>';
+
+  if(rules.length===0){
+    wires += wire(COL.trigger+NODE_W, trigY+42, COL.out, okY+42, "to-approved");
+    nodes += '<div class="canvas-empty"><strong>'+esc(t("noRulesTitle"))+'</strong><p>'+esc(t("noRulesBody"))+'</p>'
+      + '<button type="button" class="btn primary" data-add-rule>+ '+esc(t("addRule"))+'</button></div>';
+  }
+
+  inner.style.width = width+"px"; inner.style.height = height+"px";
+  inner.style.transform = "scale("+state.zoom+")";
+  var sizer = $("canvasSizer");
+  sizer.style.width = (width*state.zoom)+"px"; sizer.style.height = (height*state.zoom)+"px";
+  inner.innerHTML = '<svg class="wires" width="'+width+'" height="'+height+'" aria-hidden="true">'+wires+'</svg>' + nodes;
+  inner.querySelectorAll("[data-select-rule]").forEach(function(el){
+    el.addEventListener("click", function(){
+      state.selectedId = el.getAttribute("data-select-rule");
+      switchTab("rules"); renderAll(false);
+      var card = document.querySelector('[data-rule-card="'+state.selectedId+'"]');
+      if(card) card.scrollIntoView({block:"nearest", behavior:"smooth"});
+    });
+  });
+  inner.querySelectorAll("[data-add-rule]").forEach(function(el){
+    el.addEventListener("click", function(){ openEditor(null); });
+  });
+  $("zoomVal").textContent = Math.round(state.zoom*100)+"%";
+}
+
+/* ============ Conflicts ============ */
+function renderConflicts(){
+  var conflicts = detectConflicts(state.rules);
+  var box = $("conflictBox");
+  var badge = $("rulesCount");
+  badge.textContent = state.rules.length;
+  badge.className = "tab-count" + (conflicts.some(function(c){return c.sev!=="info";}) ? " alert" : "");
+  if(conflicts.length===0){
+    box.innerHTML = '<div class="all-clear"><span aria-hidden="true">✓</span><span>'+esc(t("allClear"))+'</span></div>';
+    return;
+  }
+  box.innerHTML = conflicts.map(function(c){
+    var names = c.ruleIds.map(function(id){ var r = ruleById(id); return r ? r.name : id; });
+    var title, body;
+    if(c.kind==="contradiction"){ title=t("confContradiction"); body=t("confContradictionBody",{a:names[0],b:names[1]}); }
+    else if(c.kind==="duplicate"){ var a=approverById(c.detail); title=t("confDuplicate");
+      body=t("confDuplicateBody",{a:names[0],b:names[1],name:a?a.name:c.detail}); }
+    else if(c.kind==="unreachable"){ title=t("confUnreachable"); body=t("confUnreachableBody",{a:names[0],b:names[1]}); }
+    else if(c.kind==="loop"){ title=t("confLoop");
+      body=t("confLoopBody",{chain:c.detail.map(function(id){var x=approverById(id);return x?x.name:id;}).join(" → ")}); }
+    else { title=t("confCoverage"); body=t("confCoverageBody",{type:t("typeNames")[c.detail]||c.detail}); }
+    var firstId = c.ruleIds[0] || "";
+    return '<button type="button" class="conflict '+c.sev+'" data-conflict-rule="'+esc(firstId)+'">'
+      + '<b>'+(c.sev==="error"?"⛔ ":c.sev==="warning"?"⚠️ ":"ℹ️ ")+esc(title)+'</b><span>'+esc(body)+'</span></button>';
+  }).join("");
+  box.querySelectorAll("[data-conflict-rule]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var id = el.getAttribute("data-conflict-rule");
+      if(id){ state.selectedId = id; renderAll(false);
+        var card = document.querySelector('[data-rule-card="'+id+'"]');
+        if(card) card.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+    });
+  });
+}
+
+/* ============ Rule list + editor ============ */
+function showStatus(msg, ok){
+  var el = $("rulesStatus");
+  el.textContent = msg; el.className = "status-line show " + (ok===false ? "err" : "ok");
+  clearTimeout(showStatus._t);
+  showStatus._t = setTimeout(function(){ el.className = "status-line"; }, 4200);
+}
+function renderRules(){
+  var list = $("ruleList");
+  if(state.rules.length===0){
+    list.innerHTML = '<div class="empty-box"><strong>'+esc(t("noRulesTitle"))+'</strong><p>'+esc(t("noRulesList"))+'</p></div>';
+    return;
+  }
+  list.innerHTML = state.rules.map(function(r,i){
+    var fb = r.fallback ? approverById(r.fallback) : null;
+    var meta = [];
+    if(r.action==="require"||r.action==="escalate") meta.push(t("slaH",{n:r.sla}));
+    if(fb) meta.push(t("fallbackTag",{name:fb.name}));
+    if(r.stop) meta.push(t("stopTag"));
+    return '<article class="rule-card'+(state.selectedId===r.id?" selected":"")+(!r.enabled?" disabled":"")+'" data-rule-card="'+esc(r.id)+'">'
+      + '<div class="rule-head"><span class="rule-num">'+(i+1)+'</span>'
+      + '<div class="rule-name">'+esc(r.name)+'</div></div>'
+      + '<p class="rule-summary"><span class="kw">'+esc(t("ifKw"))+'</span> '+esc(conditionText(r))
+      + '<br><span class="kw then">'+esc(t("thenKw"))+'</span> '+esc(actionText(r))
+      + (meta.length ? ' <span class="mono">· '+esc(meta.join(" · "))+'</span>' : '') + '</p>'
+      + '<div class="rule-actions">'
+      + '<button type="button" class="mini" data-move="-1" data-id="'+esc(r.id)+'" aria-label="'+esc(t("moveUp"))+': '+esc(r.name)+'" '+(i===0?"disabled":"")+'>↑</button>'
+      + '<button type="button" class="mini" data-move="1" data-id="'+esc(r.id)+'" aria-label="'+esc(t("moveDown"))+': '+esc(r.name)+'" '+(i===state.rules.length-1?"disabled":"")+'>↓</button>'
+      + '<button type="button" class="mini" data-edit="'+esc(r.id)+'">'+esc(t("edit"))+'</button>'
+      + (state.confirmDeleteId===r.id
+          ? '<button type="button" class="mini confirm" data-delete-confirm="'+esc(r.id)+'">'+esc(t("confirmDel"))+'</button>'
+            + '<button type="button" class="mini" data-delete-cancel="1">'+esc(t("cancel"))+'</button>'
+          : '<button type="button" class="mini danger" data-delete="'+esc(r.id)+'">'+esc(t("del"))+'</button>')
+      + '<label class="switch"><input type="checkbox" data-toggle="'+esc(r.id)+'" '+(r.enabled?"checked":"")
+      + ' aria-label="'+esc(t("enabled"))+': '+esc(r.name)+'">'+esc(t("enabled"))+'</label>'
+      + '</div></article>';
+  }).join("");
+
+  list.querySelectorAll("[data-edit]").forEach(function(b){ b.addEventListener("click",function(){ openEditor(b.getAttribute("data-edit")); }); });
+  list.querySelectorAll("[data-delete]").forEach(function(b){ b.addEventListener("click",function(){
+    state.confirmDeleteId = b.getAttribute("data-delete"); renderRules(); }); });
+  list.querySelectorAll("[data-delete-cancel]").forEach(function(b){ b.addEventListener("click",function(){
+    state.confirmDeleteId = null; renderRules(); }); });
+  list.querySelectorAll("[data-delete-confirm]").forEach(function(b){ b.addEventListener("click",function(){
+    var id = b.getAttribute("data-delete-confirm");
+    state.rules = state.rules.filter(function(r){return r.id!==id;});
+    if(state.selectedId===id) state.selectedId = null;
+    if(state.editingId===id) closeEditor();
+    state.confirmDeleteId = null; state.lastSim = null;
+    persist(); renderAll(false); showStatus(t("ruleDeleted"));
+  }); });
+  list.querySelectorAll("[data-toggle]").forEach(function(c){ c.addEventListener("change",function(){
+    var r = ruleById(c.getAttribute("data-toggle")); if(r) r.enabled = c.checked;
+    state.lastSim = null; persist(); renderAll(false);
+  }); });
+  list.querySelectorAll("[data-move]").forEach(function(b){ b.addEventListener("click",function(){
+    var id = b.getAttribute("data-id"), dir = Number(b.getAttribute("data-move"));
+    var i = state.rules.findIndex(function(r){return r.id===id;}), j = i+dir;
+    if(i<0 || j<0 || j>=state.rules.length) return;
+    var tmp = state.rules[i]; state.rules[i] = state.rules[j]; state.rules[j] = tmp;
+    state.selectedId = id; state.lastSim = null; persist(); renderAll(false);
+  }); });
+  list.querySelectorAll("[data-rule-card]").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if(e.target.closest("button,input,label")) return;
+      state.selectedId = card.getAttribute("data-rule-card"); renderAll(false);
+    });
+  });
+}
+
+function optionsHtml(values, current, labelFn){
+  return values.map(function(v){
+    return '<option value="'+esc(v)+'"'+(v===current?" selected":"")+'>'+esc(labelFn(v))+'</option>';
+  }).join("");
+}
+function openEditor(id){
+  state.editingId = id || "new";
+  switchTab("rules");
+  var r = id ? ruleById(id) : {name:"",type:"purchase",dept:"any",op:"gt",value:1000,value2:5000,
+        action:"require",approver:"john-smith",fallback:null,sla:24,stop:false,enabled:true};
+  if(id) state.selectedId = id;
+  var typeOpts = ["any","purchase","discount","expense"];
+  var deptOpts = ["any"].concat(DEPARTMENTS);
+  var opOpts = ["any","gt","gte","lt","lte","between"];
+  var actOpts = ["require","escalate","auto","reject"];
+  $("editorBox").innerHTML =
+    '<form class="editor" id="ruleForm" novalidate><h3>'+esc(id ? t("editRule") : t("newRule"))+'</h3>'
+    + '<div class="field"><label class="flabel" for="fName">'+esc(t("fName"))+'</label>'
+    + '<input type="text" id="fName" value="'+esc(r.name)+'" maxlength="80" aria-describedby="fNameErr">'
+    + '<div class="field-error" id="fNameErr" role="alert"></div></div>'
+    + '<div class="grid2"><div class="field"><label class="flabel" for="fType">'+esc(t("fType"))+'</label>'
+    + '<select id="fType">'+optionsHtml(typeOpts,r.type,function(v){return v==="any"?t("fAny"):t("typeNames")[v];})+'</select></div>'
+    + '<div class="field"><label class="flabel" for="fDept">'+esc(t("fDept"))+'</label>'
+    + '<select id="fDept">'+optionsHtml(deptOpts,r.dept,function(v){return v==="any"?t("anyDept"):deptLabel(v);})+'</select></div></div>'
+    + '<div class="field"><label class="flabel" for="fOp">'+esc(t("fAmountCond"))+' <span class="hint" id="fUnit"></span></label>'
+    + '<select id="fOp">'+optionsHtml(opOpts,r.op,function(v){return t({any:"opAny",gt:"opGt",gte:"opGte",lt:"opLt",lte:"opLte",between:"opBetween"}[v]);})+'</select>'
+    + '<div class="field-error" id="fOpErr" role="alert"></div></div>'
+    + '<div class="grid2" id="fValueRow"><div class="field"><label class="flabel" for="fValue">'+esc(t("fValue"))+'</label>'
+    + '<input type="number" id="fValue" min="0" step="any" inputmode="decimal" value="'+esc(r.value==null?"":r.value)+'" aria-describedby="fValueErr">'
+    + '<div class="field-error" id="fValueErr" role="alert"></div></div>'
+    + '<div class="field" id="fValue2Wrap"><label class="flabel" for="fValue2">'+esc(t("fValue2"))+'</label>'
+    + '<input type="number" id="fValue2" min="0" step="any" inputmode="decimal" value="'+esc(r.value2==null?"":r.value2)+'" aria-describedby="fValue2Err">'
+    + '<div class="field-error" id="fValue2Err" role="alert"></div></div></div>'
+    + '<div class="field"><label class="flabel" for="fAction">'+esc(t("fAction"))+'</label>'
+    + '<select id="fAction">'+optionsHtml(actOpts,r.action,function(v){
+        return t({require:"actRequire",escalate:"actEscalate",auto:"actAuto",reject:"actReject"}[v]);})+'</select></div>'
+    + '<div id="fApproverWrap"><div class="grid2">'
+    + '<div class="field"><label class="flabel" for="fApprover">'+esc(t("fApprover"))+'</label>'
+    + '<select id="fApprover">'+optionsHtml(APPROVERS.map(function(a){return a.id;}),r.approver,function(v){
+        var a=approverById(v); return a.name+" — "+a.role;})+'</select></div>'
+    + '<div class="field"><label class="flabel" for="fFallback">'+esc(t("fFallback"))+'</label>'
+    + '<select id="fFallback"><option value="">'+esc(t("fNoFallback"))+'</option>'
+    + optionsHtml(APPROVERS.map(function(a){return a.id;}),r.fallback||"",function(v){
+        var a=approverById(v); return a.name+" — "+a.role;})+'</select></div></div>'
+    + '<div class="field"><label class="flabel" for="fSla">'+esc(t("fSla"))+'</label>'
+    + '<input type="number" id="fSla" min="1" max="720" step="1" inputmode="numeric" value="'+esc(r.sla||24)+'" aria-describedby="fSlaErr">'
+    + '<div class="field-error" id="fSlaErr" role="alert"></div></div></div>'
+    + '<label class="checkline"><input type="checkbox" id="fStop" '+(r.stop?"checked":"")+'>'+esc(t("fStop"))+'</label>'
+    + '<label class="checkline"><input type="checkbox" id="fEnabled" '+(r.enabled?"checked":"")+'>'+esc(t("fEnabled"))+'</label>'
+    + '<div class="form-actions"><button type="submit" class="btn primary">'+esc(t("saveRule"))+'</button>'
+    + '<button type="button" class="btn" id="fCancel">'+esc(t("cancel"))+'</button></div></form>';
+
+  function syncEditor(){
+    var type = $("fType").value, op = $("fOp").value, act = $("fAction").value;
+    $("fUnit").textContent = (type==="purchase"||type==="expense")?t("unitUsd"):type==="discount"?t("unitPct"):"";
+    $("fOp").disabled = (type==="any");
+    $("fValueRow").style.display = (op==="any" || type==="any") ? "none" : "";
+    $("fValue2Wrap").style.display = (op==="between") ? "" : "none";
+    $("fApproverWrap").style.display = (act==="require"||act==="escalate") ? "" : "none";
+  }
+  ["fType","fOp","fAction"].forEach(function(id2){ $(id2).addEventListener("change", syncEditor); });
+  syncEditor();
+  $("fCancel").addEventListener("click", closeEditor);
+  $("ruleForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var ok = true;
+    function fieldErr(inputId, errId, msg){
+      var inp = $(inputId), err = $(errId);
+      if(msg){ err.textContent = msg; err.className = "field-error show";
+               inp.setAttribute("aria-invalid","true"); ok = false; }
+      else { err.className = "field-error"; inp.removeAttribute("aria-invalid"); }
+    }
+    var name = $("fName").value.trim();
+    fieldErr("fName","fNameErr", name ? "" : t("errName"));
+    var type = $("fType").value, op = type==="any" ? "any" : $("fOp").value;
+    var value = null, value2 = null;
+    if(op!=="any"){
+      value = Number($("fValue").value);
+      fieldErr("fValue","fValueErr", ($("fValue").value==="" || isNaN(value) || value<0) ? t("errValue") : "");
+      if(op==="between"){
+        value2 = Number($("fValue2").value);
+        fieldErr("fValue2","fValue2Err",
+          ($("fValue2").value==="" || isNaN(value2) || value2<=value) ? t("errBetween") : "");
+      }
+    }
+    var act = $("fAction").value, sla = 0;
+    if(act==="require" || act==="escalate"){
+      sla = Number($("fSla").value);
+      fieldErr("fSla","fSlaErr", (isNaN(sla) || sla<1 || sla>720) ? t("errSla") : "");
+    }
+    if(!ok) return;
+    var rule = {
+      id: id || ("r"+Date.now().toString(36)),
+      name:name, type:type, dept:$("fDept").value, op:op, value:value, value2:value2,
+      action:act,
+      approver:(act==="require"||act==="escalate") ? $("fApprover").value : null,
+      fallback:(act==="require"||act==="escalate") ? ($("fFallback").value || null) : null,
+      sla:sla, stop:$("fStop").checked, enabled:$("fEnabled").checked
+    };
+    if(id){ var i = state.rules.findIndex(function(x){return x.id===id;}); state.rules[i] = rule; }
+    else state.rules.push(rule);
+    state.selectedId = rule.id; state.lastSim = null;
+    closeEditor(); persist(); renderAll(false); showStatus(t("ruleSaved"));
+  });
+  $("fName").focus();
+  $("editorBox").scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function closeEditor(){ state.editingId = null; $("editorBox").innerHTML = ""; }
+</script>
+<script>
+"use strict";
+/* ============ Simulator ============ */
+var PRESETS = [
+  {key:"presetPetty",    requester:0, type:"purchase", dept:"Sales",       amount:120},
+  {key:"presetChairs",   requester:1, type:"purchase", dept:"Marketing",   amount:1850},
+  {key:"presetServer",   requester:2, type:"purchase", dept:"Engineering", amount:32000},
+  {key:"presetDiscount", requester:0, type:"discount", dept:"Sales",       amount:20},
+  {key:"presetExpense",  requester:3, type:"expense",  dept:"Marketing",   amount:850}
+];
+function renderPresets(){
+  $("presetBox").innerHTML = PRESETS.map(function(p,i){
+    return '<button type="button" class="preset" data-preset="'+i+'">'+esc(t(p.key))+'</button>';
+  }).join("");
+  $("presetBox").querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = PRESETS[Number(b.getAttribute("data-preset"))];
+      $("simRequester").value = String(p.requester);
+      $("simType").value = p.type; $("simDept").value = p.dept;
+      $("simAmount").value = p.amount; syncSimUnit();
+      runSimulation();
+    });
+  });
+}
+function syncSimUnit(){
+  var type = $("simType").value;
+  $("simUnit").textContent = type==="discount"?t("unitPct"):t("unitUsd");
+}
+function runSimulation(record){
+  var type = $("simType").value, dept = $("simDept").value;
+  var raw = $("simAmount").value, amount = Number(raw);
+  var err = $("simAmountErr"), msg = "";
+  if(raw==="" || isNaN(amount) || amount<0) msg = t("errAmountReq");
+  else if(type==="discount" && amount>100) msg = t("errDiscountMax");
+  if(msg){ err.textContent = msg; err.className = "field-error show";
+           $("simAmount").setAttribute("aria-invalid","true"); $("simAmount").focus(); return; }
+  err.className = "field-error"; $("simAmount").removeAttribute("aria-invalid");
+
+  var req = {type:type, dept:dept, amount:amount, urgency:$("simUrgency").value};
+  var res = evaluate(req, state.rules);
+  state.lastSim = res;
+  var requester = REQUESTERS[Number($("simRequester").value)] || REQUESTERS[0];
+
+  var bannerCls = res.decision==="auto-approved" ? "auto" : res.decision==="rejected" ? "rejected" : "routed";
+  var bannerTxt = res.decision==="auto-approved" ? "✓ "+t("decAuto")
+    : res.decision==="rejected" ? "✕ "+t("decRejected")
+    : "→ "+t("decRouted",{n:res.steps.length});
+  var cumulative = 0;
+  var stepsHtml = res.steps.map(function(s,i){
+    cumulative += s.effectiveSla;
+    var a = approverById(s.approver);
+    var meta = s.isDefault ? t("stepDefault",{role:a.role})
+                           : t("stepMeta",{role:a.role, rule:s.ruleName});
+    var fb = s.fallback ? approverById(s.fallback) : null;
+    return '<div class="step"><span class="s-num">'+(i+1)+'</span><div class="s-main">'
+      + '<div class="s-who">'+esc(a.name)+(s.action==="escalate"?' <span class="chip escalate">'+esc(t("chipEscalate"))+'</span>':"")+'</div>'
+      + '<div class="s-meta">'+esc(meta)+'</div>'
+      + '<div class="s-meta mono">'+esc(t("slaEach",{n:s.effectiveSla}))+' · Σ '+cumulative+'h'
+      + (fb ? ' · '+esc(t("fallbackTag",{name:fb.name})) : '') + '</div>'
+      + '</div></div>';
+  }).join("");
+  var notes = "";
+  if(res.defaulted) notes += '<div class="note"><span aria-hidden="true">ℹ️</span><span>'+esc(t("noteDefault"))+'</span></div>';
+  res.deduped.forEach(function(d){
+    var r = ruleById(d.ruleId);
+    if(d.reason==="duplicate-approver"){
+      var a = approverById(d.approver);
+      notes += '<div class="note"><span aria-hidden="true">⚠️</span><span>'
+        + esc(t("noteDedup",{name:a?a.name:d.approver, rule:r?r.name:d.ruleId}))+'</span></div>';
+    } else {
+      notes += '<div class="note"><span aria-hidden="true">ℹ️</span><span>'
+        + esc(t("noteTerminal",{rule:r?r.name:d.ruleId}))+'</span></div>';
+    }
+  });
+  if(res.expedited && res.steps.length)
+    notes += '<div class="note"><span aria-hidden="true">⚡</span><span>'+esc(t("noteExpedited"))+'</span></div>';
+  if(res.stoppedBy && res.decision==="routed"){
+    var sr = ruleById(res.stoppedBy);
+    if(sr) notes += '<div class="note"><span aria-hidden="true">⏹</span><span>'+esc(t("noteStopped",{rule:sr.name}))+'</span></div>';
+  }
+  var matchedNames = res.matched.map(function(id){ var r=ruleById(id); return r?r.name:id; });
+  var days = Math.round((res.totalSla/8)*10)/10;
+  $("simResult").innerHTML =
+    '<div class="result"><div class="result-banner '+bannerCls+'">'+esc(bannerTxt)+'</div>'
+    + '<div class="result-body">'
+    + (stepsHtml || '<div class="note"><span>'+esc(t("pathOnCanvas"))+'</span></div>')
+    + (res.steps.length
+        ? '<div class="sla-total"><span>'+esc(t("slaTotal"))+' <span style="color:var(--muted)">('+esc(t("slaDays",{d:days}))+')</span></span><b class="mono">'+res.totalSla+'h</b></div>'
+        : '')
+    + notes
+    + '<div class="matched">'+esc(t("matchedRules"))+' '
+    + (matchedNames.length ? matchedNames.map(function(n){return '<code>'+esc(n)+'</code>';}).join(" ") : esc(t("noneMatched")))
+    + '<br>'+esc(t("pathOnCanvas"))+'</div>'
+    + '</div></div>';
+
+  if(record === false){ renderCanvas(); return; }
+  var reqPrefix = type==="purchase" ? "PR" : type==="discount" ? "DIS" : "EXP";
+  state.audit.unshift({
+    id:reqPrefix+"-"+(10470+state.audit.length+1),
+    at:new Date().toISOString(), requester:requester.name, type:type, dept:dept,
+    amount:amount, urgency:req.urgency, decision:res.decision,
+    steps:res.steps.map(function(s){ var a=approverById(s.approver); return a?a.name:s.approver; }),
+    matched:matchedNames, totalSla:res.totalSla
+  });
+  state.audit = state.audit.slice(0,100);
+  persist(); renderCanvas(); renderAudit();
+}
+
+/* ============ Audit ============ */
+function renderKpis(){
+  var enabled = state.rules.filter(function(r){return r.enabled;}).length;
+  $("kpiRules").textContent = enabled;
+  $("kpiRulesSub").textContent = t("kpiOfTotal",{n:state.rules.length});
+  $("kpiRuns").textContent = state.audit.length;
+  if(state.audit.length){
+    var auto = state.audit.filter(function(e){return e.decision==="auto-approved";}).length;
+    $("kpiAuto").textContent = Math.round(auto/state.audit.length*100)+"%";
+    var avg = state.audit.reduce(function(a,e){return a+(e.totalSla||0);},0)/state.audit.length;
+    $("kpiSla").textContent = (Math.round(avg*10)/10)+"h";
+  } else {
+    $("kpiAuto").textContent = "—"; $("kpiSla").textContent = "—";
+  }
+}
+function renderAudit(){
+  $("auditCount").textContent = state.audit.length;
+  var navBadge = $("navAuditCount");
+  if(navBadge) navBadge.textContent = state.audit.length;
+  renderKpis();
+  var list = $("auditList");
+  if(state.audit.length===0){
+    list.innerHTML = '<div class="empty-box"><p>'+esc(t("auditEmpty"))+'</p></div>';
+    $("auditActions").style.display = "none";
+    return;
+  }
+  $("auditActions").style.display = "";
+  var rows = state.audit.map(function(e){
+    var cls = e.decision==="auto-approved"?"auto":e.decision==="rejected"?"rejected":"routed";
+    var label = e.decision==="auto-approved"?t("statusApproved"):e.decision==="rejected"?t("statusRejected"):t("statusInProgress");
+    var when = new Date(e.at);
+    var timeStr = isNaN(when) ? e.at : when.toLocaleString(state.lang==="ar"?"ar-EG":"en-US",
+      {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+    var handled = e.steps && e.steps.length ? e.steps[e.steps.length-1] : "—";
+    return '<tr><td style="white-space:nowrap">'+esc(timeStr)+'</td>'
+      + '<td class="mono">'+esc(e.id||"—")+(e.sample?' <span class="sample-tag">'+esc(t("sampleTag"))+'</span>':"")+'</td>'
+      + '<td>'+esc(e.requester)+'</td>'
+      + '<td>'+esc(t("typeNames")[e.type]||e.type)+'</td>'
+      + '<td class="mono">'+esc(fmtAmount(e.type,e.amount))+'</td>'
+      + '<td>'+esc(deptLabel(e.dept))+'</td>'
+      + '<td>'+esc(e.steps && e.steps.length ? e.steps.join(" → ") : "—")+'</td>'
+      + '<td><span class="decision-tag '+cls+'">'+esc(label)+'</span></td>'
+      + '<td>'+esc(handled)+'</td></tr>';
+  }).join("");
+  list.innerHTML = '<div class="audit-wrap"><table class="audit"><thead><tr>'
+    + '<th>'+esc(t("thDate"))+'</th><th>'+esc(t("thRequest"))+'</th><th>'+esc(t("thRequester"))+'</th>'
+    + '<th>'+esc(t("thType"))+'</th><th>'+esc(t("thAmount"))+'</th><th>'+esc(t("thDept"))+'</th>'
+    + '<th>'+esc(t("thRoute"))+'</th><th>'+esc(t("thStatus"))+'</th><th>'+esc(t("thHandled"))+'</th>'
+    + '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+/* ============ Tabs / theme / language ============ */
+function switchTab(name){
+  var target = {rules:"inspector", sim:"requests", audit:"auditSection",
+                workflows:"workflows", requests:"requests", analytics:"analytics",
+                activity:"auditSection", settings:"settingsBox"}[name] || "workflows";
+  var el = $(target);
+  if(el) el.scrollIntoView({block:"start", behavior:"smooth"});
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    var nav = b.getAttribute("data-nav");
+    var on = nav===name || (name==="rules" && nav==="workflows") ||
+             (name==="sim" && nav==="requests") || (name==="audit" && nav==="activity");
+    b.classList.toggle("active", !!on);
+  });
+}
+function applyStaticI18n(){
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang==="ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  $("langEn").setAttribute("aria-pressed", state.lang==="en" ? "true" : "false");
+  $("langAr").setAttribute("aria-pressed", state.lang==="ar" ? "true" : "false");
+  /* selects that carry translated options */
+  var reqSel = $("simRequester"), reqVal = reqSel.value;
+  reqSel.innerHTML = REQUESTERS.map(function(r,i){
+    return '<option value="'+i+'">'+esc(r.name)+" — "+esc(deptLabel(r.dept))+'</option>';
+  }).join("");
+  if(reqVal!=="") reqSel.value = reqVal;
+  var deptSel = $("simDept"), deptVal = deptSel.value;
+  deptSel.innerHTML = DEPARTMENTS.map(function(d){
+    return '<option value="'+esc(d)+'">'+esc(deptLabel(d))+'</option>';
+  }).join("");
+  if(deptVal) deptSel.value = deptVal;
+  syncSimUnit(); renderPresets();
+}
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme);
+  $("themeBtn").setAttribute("aria-pressed", state.theme==="dark" ? "true" : "false");
+  $("themeIcon").textContent = state.theme==="dark" ? "☀" : "☾";
+  $("themeLabel").textContent = state.theme==="dark" ? t("light") : t("dark");
+}
+function renderAll(rebuildStatic){
+  if(rebuildStatic) applyStaticI18n();
+  applyTheme();
+  renderCanvas(); renderConflicts(); renderRules(); renderAudit();
+  if(state.editingId) openEditor(state.editingId==="new" ? null : state.editingId);
+}
+
+/* ============ Wiring ============ */
+function init(){
+  loadState();
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    b.addEventListener("click", function(){ switchTab(b.getAttribute("data-nav")); });
+  });
+  $("testFlowBtn").addEventListener("click", function(){
+    switchTab("sim"); runSimulation(true);
+  });
+  $("exportRulesBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify({app:"FlowMate", exportedAt:new Date().toISOString(),
+      note:"Portfolio demo rules — sample data", rules:state.rules},null,2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "flowmate-rules.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    showStatus(t("ruleSaved"));
+  });
+  $("langEn").addEventListener("click", function(){ state.lang="en"; persist(); renderAll(true); if(state.lastSim) runSimulation(false); });
+  $("langAr").addEventListener("click", function(){ state.lang="ar"; persist(); renderAll(true); if(state.lastSim) runSimulation(false); });
+  $("themeBtn").addEventListener("click", function(){
+    state.theme = state.theme==="dark" ? "light" : "dark"; persist(); applyTheme();
+  });
+  $("addRuleBtn").addEventListener("click", function(){ openEditor(null); });
+  $("addRuleTop").addEventListener("click", function(){ openEditor(null); });
+  $("resetBtn").addEventListener("click", function(){
+    if(!state.confirmReset){
+      state.confirmReset = true;
+      $("resetBtn").textContent = t("confirmReset")+" "+t("yesReset");
+      $("resetBtn").classList.add("danger");
+      setTimeout(function(){ state.confirmReset=false;
+        $("resetBtn").textContent = t("resetSample"); $("resetBtn").classList.remove("danger"); }, 4000);
+      return;
+    }
+    state.confirmReset = false;
+    $("resetBtn").textContent = t("resetSample"); $("resetBtn").classList.remove("danger");
+    state.rules = seedRules(); state.selectedId = null; state.lastSim = null;
+    closeEditor(); persist(); renderAll(false); showStatus(t("rulesReset"));
+  });
+  /* zoom */
+  function setZoom(z){ state.zoom = Math.min(1.6, Math.max(0.45, Math.round(z*100)/100)); renderCanvas(); }
+  $("zoomIn").addEventListener("click", function(){ setZoom(state.zoom+0.15); });
+  $("zoomOut").addEventListener("click", function(){ setZoom(state.zoom-0.15); });
+  $("zoomReset").addEventListener("click", function(){ setZoom(1); });
+  /* drag to pan (empty canvas only) */
+  var scroller = $("canvasScroll"), pan = null;
+  scroller.addEventListener("pointerdown", function(e){
+    if(e.target.closest(".node,button")) return;
+    pan = {x:e.clientX, y:e.clientY, sl:scroller.scrollLeft, st:scroller.scrollTop};
+    scroller.classList.add("panning"); scroller.setPointerCapture(e.pointerId);
+  });
+  scroller.addEventListener("pointermove", function(e){
+    if(!pan) return;
+    scroller.scrollLeft = pan.sl - (e.clientX - pan.x);
+    scroller.scrollTop  = pan.st - (e.clientY - pan.y);
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    scroller.addEventListener(ev, function(){ pan = null; scroller.classList.remove("panning"); });
+  });
+  /* simulator */
+  $("simType").addEventListener("change", syncSimUnit);
+  $("simRequester").addEventListener("change", function(){
+    var r = REQUESTERS[Number($("simRequester").value)];
+    if(r) $("simDept").value = r.dept;
+  });
+  $("simForm").addEventListener("submit", function(e){ e.preventDefault(); runSimulation(); });
+  /* audit actions */
+  $("clearAudit").addEventListener("click", function(){
+    state.audit = [];
+    try{ localStorage.setItem(LS.seeded, "1"); }catch(e){}
+    persist(); renderAudit(); showStatus(t("auditCleared"));
+  });
+  $("exportAudit").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state.audit,null,2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "flowmate-audit-log.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* initial zoom: fit the full flow width when possible, never tiny */
+  var cw = $("canvasScroll").clientWidth;
+  if(cw > 0) state.zoom = Math.min(1, Math.max(0.6, Math.round((cw/1190)*100)/100));
+  renderAll(true);
+  /* sample request from the design: Purchase $6,750 · IT — route shown, not recorded */
+  $("simDept").value = "IT";
+  runSimulation(false);
+  /* deep-link demo: ?demo=sim runs the server-upgrade preset */
+  var q = new URLSearchParams(location.search);
+  if(q.get("demo")==="sim"){
+    var p = PRESETS[2];
+    $("simRequester").value = String(p.requester);
+    $("simType").value = p.type; $("simDept").value = p.dept; $("simAmount").value = p.amount;
+    syncSimUnit(); switchTab("sim"); runSimulation();
+  }
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

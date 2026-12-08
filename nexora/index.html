@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexora — Branch Profit &amp; Cash Intelligence · Portfolio Demo</title>
+<meta name="description" content="Portfolio demo with sample data: branch profit and trapped-cash intelligence with what-if levers for price, discount, collection speed and inventory level.">
+<style>
+:root{
+  --bg:#faf5e9;--bg2:#f3ead3;--surface:#fffdf7;--surface2:#f7f0dc;--sidebar:#fffaf0;
+  --ink:#17301f;--muted:#66755f;--line:#e4d9bd;
+  --green:#14632f;--green2:#1e7a3c;--green-soft:#e2efdb;--gold:#d99a16;--amber:#e8a51c;
+  --red:#c0392b;--purple:#8e44ad;--panel:#0e3d21;--panel2:#14532d;--panel-ink:#f4f8ec;--panel-muted:#b9d2ae;
+  --focus:#14632f;--shadow:0 10px 28px rgba(90,70,20,.10);--radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#0c1d12;--bg2:#0a170e;--surface:#132619;--surface2:#18301f;--sidebar:#102216;
+  --ink:#eef5e4;--muted:#a9bfa2;--line:#2a4631;
+  --green:#5cc46e;--green2:#7ed491;--green-soft:#1d3a24;--gold:#e5b84d;--amber:#f0b84a;
+  --red:#ff9a8a;--purple:#c39bd3;--panel:#0a2c18;--panel2:#0f3d21;--panel-ink:#f4f8ec;--panel-muted:#a9c79b;
+  --focus:#7ed491;--shadow:0 10px 28px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.55;font-size:16px;
+  font-family:ui-sans-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic",sans-serif;
+  background:
+    radial-gradient(900px 420px at 95% -5%,rgba(217,154,22,.16),transparent 60%),
+    radial-gradient(800px 500px at -10% 30%,rgba(30,122,60,.12),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2))}
+[dir="rtl"] body{font-family:"Noto Sans Arabic",ui-sans-system,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+/* ---------- sidebar ---------- */
+.sidebar{background:var(--sidebar);border-inline-end:1px solid var(--line);padding:22px 18px;
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none;color:var(--ink);padding:2px 6px 14px}
+.logo svg{flex:none}
+.logo b{font-size:1.85rem;letter-spacing:.01em;line-height:1.05;display:block}
+.logo small{font-size:.8rem;color:var(--muted);font-weight:600;display:block;margin-top:3px}
+.nav{display:grid;gap:4px;margin-top:4px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;color:var(--ink);
+  text-decoration:none;font-weight:600;font-size:.98rem}
+.nav a:hover{background:var(--green-soft)}
+.nav a.active{background:linear-gradient(90deg,var(--green-soft),transparent);box-shadow:inset 3px 0 0 var(--green2)}
+[dir="rtl"] .nav a.active{box-shadow:inset -3px 0 0 var(--green2)}
+.nav .ic{width:20px;text-align:center;flex:none}
+.nav .count{margin-inline-start:auto;background:var(--red);color:#fff;font-size:.72rem;font-weight:800;
+  min-width:21px;height:21px;border-radius:99px;display:grid;place-items:center;padding:0 6px}
+.slogan{margin-top:18px;border-radius:16px;padding:18px;color:#f4f8ec;min-height:118px;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:2px;
+  background:radial-gradient(220px 130px at 85% 0%,rgba(217,154,22,.55),transparent 65%),
+             linear-gradient(160deg,#1e7a3c,#0e3d21 75%)}
+.slogan .bars{font-size:1.3rem;color:var(--gold)}
+.slogan b{font-size:1.02rem;line-height:1.35}
+.side-controls{margin-top:auto;display:grid;gap:8px;padding-top:16px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--green-soft);color:var(--green);
+  font-weight:700;font-size:.76rem;padding:6px 11px;border-radius:999px;justify-content:center}
+html[data-theme="dark"] .badge{color:var(--green2)}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:8px 15px;border-radius:999px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;transition:border-color .15s,transform .1s}
+.btn:hover{border-color:var(--green2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(90deg,var(--amber),var(--gold));border-color:transparent;color:#2a1c02;font-weight:800}
+/* ---------- main ---------- */
+main{padding:22px 26px 56px;min-width:0;max-width:1460px;width:100%;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:clamp(1.55rem,2.8vw,2.15rem);line-height:1.15;border-inline-start:5px solid var(--green2);padding-inline-start:14px}
+.page-head .sub{margin:5px 0 0 19px;color:var(--muted);font-size:1.02rem}
+[dir="rtl"] .page-head .sub{margin:5px 19px 0 0}
+.head-filters{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill-select{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:999px;padding:7px 8px 7px 15px;font-weight:600;font-size:.92rem}
+[dir="rtl"] .pill-select{padding:7px 15px 7px 8px}
+.pill-select select{border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;max-width:170px}
+html[data-theme="dark"] .pill-select select option{background:var(--surface);color:var(--ink)}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:16px 18px;display:flex;gap:14px;align-items:center;min-width:0}
+.kpi .k-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;
+  background:var(--green-soft);color:var(--green)}
+.kpi.risk{background:linear-gradient(135deg,var(--surface),#fdeed3)}
+html[data-theme="dark"] .kpi.risk{background:linear-gradient(135deg,var(--surface),#3a2c12)}
+.kpi.risk .k-ic{background:#fbe3c2;color:#b35c00}
+.kpi .k-label{font-size:.86rem;color:var(--muted);font-weight:600}
+.kpi .k-val{font-size:clamp(1.3rem,2.1vw,1.75rem);font-weight:800;line-height:1.15}
+.kpi>div{min-width:0}
+.kpi .k-sub{font-size:.82rem;font-weight:700;white-space:normal}
+.up{color:#1e7a3c}.down{color:#c0392b}
+html[data-theme="dark"] .up{color:#7ed491}html[data-theme="dark"] .down{color:#ff9a8a}
+/* dashboard grid */
+.dash{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1.05fr) minmax(270px,.85fr);
+  grid-template-areas:"bridge branches whatif" "alerts donut whatif"}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;min-width:0}
+.card h2{margin:0;font-size:1.12rem;display:flex;align-items:center;gap:9px}
+.card .note{margin:3px 0 8px;color:var(--muted);font-size:.87rem}
+#bridgeCard{grid-area:bridge}#branchesCard{grid-area:branches}#alertsCard{grid-area:alerts}#donutCard{grid-area:donut}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+svg text{font-family:inherit}
+svg.chart{width:100%;height:auto;display:block}
+/* branches performance */
+.branch-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;margin-top:10px}
+.bbar{text-align:center;min-width:0}
+.bbar .b-val{font-weight:800;font-size:.95rem}
+.bbar .b-col{margin:6px auto 8px;width:min(64px,80%);border-radius:10px 10px 4px 4px;min-height:26px;transition:height .3s}
+.bbar .b-name{font-weight:700;font-size:.88rem;line-height:1.25}
+.bbar .b-chip{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:800}
+/* what-if panel */
+.whatif{grid-area:whatif;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.whatif-head{background:linear-gradient(150deg,var(--panel2),var(--panel));color:var(--panel-ink);padding:18px 20px}
+.whatif-head h2{margin:0;font-size:1.15rem}
+.whatif-head p{margin:4px 0 0;color:var(--panel-muted);font-size:.9rem}
+.whatif-body{padding:16px 20px 18px;display:grid;gap:13px}
+.whatif-body>*{min-width:0}
+.result-row>span{min-width:0}
+.result-row .r-delta{white-space:normal}
+.presets{display:flex;gap:7px;flex-wrap:wrap}
+.preset{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--ink);
+  padding:5px 12px;border-radius:999px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.preset[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#f4f8ec}
+.lever label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.94rem;cursor:pointer}
+.lever output{font-weight:800;color:var(--green);background:var(--green-soft);padding:2px 11px;border-radius:999px;
+  font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;font-size:.9rem}
+html[data-theme="dark"] .lever output{color:var(--green2)}
+.lever .lever-sub{color:var(--muted);font-size:.79rem;margin:2px 0 0}
+input[type="range"]{-webkit-appearance:none;appearance:none;direction:ltr;width:100%;height:30px;background:transparent;cursor:pointer;margin:0}
+input[type="range"]::-webkit-slider-runnable-track{height:7px;border-radius:99px;
+  background:linear-gradient(90deg,var(--green2) var(--fill,50%),var(--line) var(--fill,50%))}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:23px;height:23px;border-radius:50%;
+  background:var(--surface);border:5px solid var(--green);margin-top:-8px;box-shadow:0 2px 7px rgba(0,0,0,.25)}
+input[type="range"]::-moz-range-track{height:7px;border-radius:99px;background:var(--line)}
+input[type="range"]::-moz-range-progress{height:7px;border-radius:99px;background:var(--green2)}
+input[type="range"]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--surface);border:5px solid var(--green)}
+.result-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px dashed var(--line);padding-top:11px}
+.result-row .r-label{font-weight:700;font-size:.92rem}
+.result-row .r-val{font-size:1.35rem;font-weight:800;text-align:end}
+.result-row .r-delta{font-size:.82rem;font-weight:800;text-align:end}
+.apply-status{font-size:.85rem;color:var(--green);font-weight:700;min-height:1.2em;margin:0}
+html[data-theme="dark"] .apply-status{color:var(--green2)}
+/* alerts */
+.alert-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.alert{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--surface2)}
+.alert .a-icon{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-weight:900;
+  background:#f7e3c2;color:#8a5205}
+.alert.high .a-icon{background:#f6d7d2;color:#8c2a20}
+.alert.info .a-icon{background:var(--green-soft);color:var(--green)}
+html[data-theme="dark"] .alert .a-icon{background:#3d2c10;color:#f0c07a}
+html[data-theme="dark"] .alert.high .a-icon{background:#40201b;color:#ffab9d}
+.alert b{display:block;font-size:.94rem}
+.alert p{margin:1px 0 0;color:var(--muted);font-size:.87rem}
+.alert .sev{margin-inline-start:auto;flex:none;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:800}
+.sev.high{background:#f6d7d2;color:#8c2a20}.sev.warn{background:#f7e3c2;color:#8a5205}.sev.info{background:var(--green-soft);color:var(--green)}
+html[data-theme="dark"] .sev.high{background:#40201b;color:#ffab9d}
+html[data-theme="dark"] .sev.warn{background:#3d2c10;color:#f0c07a}
+html[data-theme="dark"] .sev.info{color:var(--green2)}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);margin-top:10px}
+/* donut */
+.donut-wrap{display:flex;gap:18px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.donut-legend{display:grid;gap:9px;font-size:.93rem;min-width:180px;flex:1}
+.donut-legend .dl-row{display:flex;align-items:center;gap:9px}
+.donut-legend i{width:13px;height:13px;border-radius:4px;flex:none}
+.donut-legend .dl-val{margin-inline-start:auto;font-weight:800}
+.donut-legend .dl-pct{color:var(--muted);font-weight:700;min-width:44px;text-align:end}
+/* insight */
+.insight{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;
+  background:linear-gradient(100deg,var(--green-soft),var(--surface) 70%);display:flex;gap:14px;align-items:flex-start}
+.insight .i-ic{font-size:1.5rem;flex:none}
+.insight p{margin:0;font-size:1rem}
+.insight b{color:var(--green)}
+html[data-theme="dark"] .insight b{color:var(--green2)}
+/* sections below */
+section.block{margin-top:34px}
+.block-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:13px}
+.block-head h2{margin:0;font-size:clamp(1.25rem,2.3vw,1.7rem)}
+.block-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.controls{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.88rem;
+  font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);color:#f4f8ec}
+.grid-2{display:grid;grid-template-columns:7fr 5fr;gap:14px;align-items:start}
+.grid-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.grid-2>*,.grid-2-eq>*,.kpis>*,.dash>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+caption{text-align:start;font-weight:700;padding-bottom:10px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:end;vertical-align:middle}
+th:first-child,td:first-child{text-align:start}
+thead th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line)}
+tbody tr:hover{background:var(--surface2)}
+tbody tr.focused{background:var(--green-soft)}
+tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+.branch-name{font-weight:800}
+.branch-sub{display:block;font-size:.78rem;color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:800}
+.pill.good{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:#f7e3c2;color:#8a5205}
+.pill.bad{background:#f6d7d2;color:#8c2a20}
+html[data-theme="dark"] .pill.good{color:var(--green2)}
+html[data-theme="dark"] .pill.warn{background:#3d2c10;color:#f0c07a}
+html[data-theme="dark"] .pill.bad{background:#40201b;color:#ffab9d}
+.table-scroll{overflow-x:auto}
+.bar-cell{min-width:130px}
+.mini-bar{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:5px}
+.mini-bar i{display:block;height:100%;background:var(--amber);border-radius:99px}
+.period-grid{display:grid;gap:10px}
+.period{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface2)}
+.period.current{border-color:var(--green2);box-shadow:inset 0 0 0 1.5px var(--green2)}
+.period h3{margin:0 0 8px;font-size:1rem}
+.period dl{margin:0;display:grid;gap:6px;font-size:.92rem}
+.period dl div{display:flex;justify-content:space-between;gap:10px}
+.period dt{color:var(--muted)} .period dd{margin:0;font-weight:700}
+.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.method-grid h3{margin:0 0 8px;font-size:1.02rem}
+.method-grid p,.method-grid li{color:var(--muted);font-size:.94rem}
+.method-grid ul{margin:0;padding-inline-start:1.15em;display:grid;gap:6px}
+.method-grid code{color:var(--ink);background:var(--surface2);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;font-size:.84rem;direction:ltr;unicode-bidi:isolate}
+.limits{border:1.5px dashed var(--gold)}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+footer .spacer{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:1180px){
+  .dash{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"bridge whatif" "branches whatif" "alerts donut"}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .logo{flex-direction:row;align-items:center;padding:0}
+  .logo b{font-size:1.35rem}.logo small{display:none}
+  .nav{display:flex;flex-wrap:wrap}
+  .nav a{padding:7px 10px;font-size:.9rem}
+  .slogan{display:none}
+  .side-controls{margin:0;display:flex;flex-wrap:wrap;align-items:center;padding:0}
+  main{padding:18px 14px 48px}
+  .dash{grid-template-columns:1fr;grid-template-areas:"bridge" "branches" "whatif" "alerts" "donut"}
+  .grid-2,.grid-2-eq,.method-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .branch-bars{gap:7px}
+  .bbar .b-name{font-size:.78rem}
+  th,td{padding:9px 7px;font-size:.88rem}
+  .head-filters{margin-inline-start:0}
+}
+@media print{
+  .sidebar,.head-filters,footer .spacer,.presets{display:none!important}
+  .shell{grid-template-columns:1fr}body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <a class="logo" href="#top" aria-label="Nexora home">
+      <svg width="58" height="52" viewBox="0 0 58 52" aria-hidden="true">
+        <defs><linearGradient id="lgN" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#0e3d21"/><stop offset=".55" stop-color="#1e7a3c"/><stop offset="1" stop-color="#5cc46e"/>
+        </linearGradient></defs>
+        <path d="M8 46V14c0-3 4-4.5 6.5-2L34 34V12c0-3 4-4.5 6.5-2L44 14" fill="none" stroke="url(#lgN)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M38 22C42 10 48 5 56 3c-1 9-6 16-16 19z" fill="#1e7a3c"/>
+        <path d="M39 21C44 13 49 8 55 4" fill="none" stroke="#d99a16" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span><b>Nexora</b><small>Profit. Cash. Control.</small></span>
+    </a>
+    <nav class="nav" aria-label="Nexora sections">
+      <a href="#top" class="active"><span class="ic" aria-hidden="true">⌂</span><span data-i18n="navDash">Dashboard</span></a>
+      <a href="#branches"><span class="ic" aria-hidden="true">◎</span><span data-i18n="navBranches">Branches</span></a>
+      <a href="#bridgeCard"><span class="ic" aria-hidden="true">⇄</span><span data-i18n="navCash">Cash Flow</span></a>
+      <a href="#donutCard"><span class="ic" aria-hidden="true">▤</span><span data-i18n="navRecv">Receivables</span></a>
+      <a href="#donutCard"><span class="ic" aria-hidden="true">⬢</span><span data-i18n="navInv">Inventory</span></a>
+      <a href="#alertsCard"><span class="ic" aria-hidden="true">🔔</span><span data-i18n="navAlerts">Alerts</span><span class="count num" id="alertCount">0</span></a>
+      <a href="#reports"><span class="ic" aria-hidden="true">▥</span><span data-i18n="navReports">Reports</span></a>
+      <a href="#settings"><span class="ic" aria-hidden="true">⚙</span><span data-i18n="navSettings">Settings</span></a>
+    </nav>
+    <div class="slogan" aria-hidden="true">
+      <span class="bars">📈</span>
+      <b data-i18n="slogan">Smarter Decisions. Stronger Business.</b>
+    </div>
+    <div class="side-controls" id="settings">
+      <span class="badge" data-i18n="badge">Portfolio Demo · Sample Data</span>
+      <button class="btn" id="langBtn" type="button" aria-pressed="false">العربية</button>
+      <button class="btn" id="themeBtn" type="button" aria-pressed="false"><span aria-hidden="true">◐</span> <span data-i18n="theme">Dark</span></button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main id="top">
+    <div class="page-head">
+      <div>
+        <h1 data-i18n="h1">Branch Profit &amp; Cash Intelligence</h1>
+        <p class="sub" data-i18n="sub">See the true picture. Unlock trapped cash. Grow profit.</p>
+      </div>
+      <div class="head-filters">
+        <label class="pill-select">📅
+          <select id="periodSelect" aria-label="Baseline month">
+            <option value="oct">Oct 2026</option>
+            <option value="nov">Nov 2026</option>
+            <option value="dec" selected>Dec 2026</option>
+          </select>
+        </label>
+        <label class="pill-select">🏢
+          <select id="branchSelect" aria-label="Focus branch">
+            <option value="all" data-i18n="allBranches">All Branches</option>
+            <option value="la">Los Angeles</option>
+            <option value="phx">Phoenix</option>
+            <option value="las">Las Vegas</option>
+            <option value="sd">San Diego</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpis" aria-live="polite">
+      <div class="kpi"><span class="k-ic" aria-hidden="true">🪙</span><div>
+        <div class="k-label" data-i18n="kRevenue">Total Revenue</div>
+        <div class="k-val num" id="kRevenue">—</div>
+        <div class="k-sub num" id="kRevenueSub">—</div></div></div>
+      <div class="kpi"><span class="k-ic" aria-hidden="true">👛</span><div>
+        <div class="k-label" data-i18n="kCollected">Real Cash Collected</div>
+        <div class="k-val num" id="kCollected">—</div>
+        <div class="k-sub num" id="kCollectedSub">—</div></div></div>
+      <div class="kpi"><span class="k-ic" aria-hidden="true">📈</span><div>
+        <div class="k-label" data-i18n="kProfit">Net Profit</div>
+        <div class="k-val num" id="kProfit">—</div>
+        <div class="k-sub num" id="kProfitSub">—</div></div></div>
+      <div class="kpi risk"><span class="k-ic" aria-hidden="true">⚠️</span><div>
+        <div class="k-label" data-i18n="kRisk">Cash at Risk</div>
+        <div class="k-val num" id="kRisk">—</div>
+        <div class="k-sub num" id="kRiskSub">—</div></div></div>
+    </div>
+
+    <!-- dashboard grid -->
+    <div class="dash">
+      <section class="card" id="bridgeCard" aria-labelledby="bridgeTitle">
+        <h2 id="bridgeTitle">⚖️ <span data-i18n="bridgeTitle">Revenue to Real Cash Bridge</span></h2>
+        <p class="note" data-i18n="bridgeNote">Revenue, minus cost of goods and expenses, plus trapped cash released — every bar computed from the branch data and your levers.</p>
+        <div id="bridgeChart" role="img" aria-label="Waterfall bridge from revenue to cash effect"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:#1e7a3c"></i><span data-i18n="legIn">Money in / kept</span></span>
+          <span><i style="background:#e8a51c"></i><span data-i18n="legOut">Money out</span></span>
+          <span><i style="background:#5cc46e"></i><span data-i18n="legCash">Cash effect</span></span>
+        </div>
+      </section>
+
+      <section class="card" id="branchesCard" aria-labelledby="branchesTitle">
+        <h2 id="branchesTitle">🏢 <span data-i18n="branchesTitle">Branches Performance</span></h2>
+        <p class="note" data-i18n="branchesNote">Scenario revenue per branch; chip = gross margin.</p>
+        <div class="branch-bars" id="branchBars"></div>
+      </section>
+
+      <section class="whatif" id="console" aria-labelledby="whatifTitle">
+        <div class="whatif-head">
+          <h2 id="whatifTitle">💡 <span data-i18n="consoleTitle">What-If Scenario</span></h2>
+          <p data-i18n="consoleHint">See the impact of your decisions on profit and cash.</p>
+        </div>
+        <div class="whatif-body">
+          <div class="presets" role="group" aria-label="Scenario presets">
+            <button class="preset" type="button" data-preset="base" aria-pressed="false" data-i18n="presetBase">Today</button>
+            <button class="preset" type="button" data-preset="cautious" aria-pressed="false" data-i18n="presetCautious">Cautious</button>
+            <button class="preset" type="button" data-preset="growth" aria-pressed="false" data-i18n="presetGrowth">Growth push</button>
+            <button class="preset" type="button" data-preset="rescue" aria-pressed="false" data-i18n="presetRescue">Cash rescue</button>
+          </div>
+          <div class="lever">
+            <label for="leverPrice"><span data-i18n="lvPrice">Price Change</span><output id="outPrice" for="leverPrice">+2.0%</output></label>
+            <input type="range" id="leverPrice" min="-5" max="10" step="0.5" value="2" aria-describedby="outPrice">
+            <p class="lever-sub" data-i18n="lvPriceSub">Raises (or lowers) list prices before any discount.</p>
+          </div>
+          <div class="lever">
+            <label for="leverDiscount"><span data-i18n="lvDiscount">Discount Rate</span><output id="outDiscount" for="leverDiscount">3.0%</output></label>
+            <input type="range" id="leverDiscount" min="0" max="15" step="0.5" value="3" aria-describedby="outDiscount">
+            <p class="lever-sub" data-i18n="lvDiscountSub">Extra discount offered; volume answers back.</p>
+          </div>
+          <div class="lever">
+            <label for="leverCollect"><span data-i18n="lvCollect">Collection Speed</span><output id="outCollect" for="leverCollect">7 days</output></label>
+            <input type="range" id="leverCollect" min="0" max="14" step="1" value="7" aria-describedby="outCollect">
+            <p class="lever-sub" data-i18n="lvCollectSub">Collect customer payments this many days faster.</p>
+          </div>
+          <div class="lever">
+            <label for="leverInventory"><span data-i18n="lvInventory">Inventory Level</span><output id="outInventory" for="leverInventory">−10%</output></label>
+            <input type="range" id="leverInventory" min="-40" max="20" step="2" value="-10" aria-describedby="outInventory">
+            <p class="lever-sub" data-i18n="lvInventorySub">Leaner shelves free cash once; fuller shelves trap it.</p>
+          </div>
+          <div class="result-row">
+            <span class="r-label">📈 <span data-i18n="resProfit">Resulting Profit</span></span>
+            <span><span class="r-val num" id="resProfit">—</span><br><span class="r-delta num" id="resProfitDelta">—</span></span>
+          </div>
+          <div class="result-row">
+            <span class="r-label">💵 <span data-i18n="resCash">Resulting Cash</span></span>
+            <span><span class="r-val num" id="resCash">—</span><br><span class="r-delta num" id="resCashDelta">—</span></span>
+          </div>
+          <button class="btn primary" type="button" id="applyBtn" data-i18n="apply">✓ Apply Scenario</button>
+          <p class="apply-status" id="applyStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="card" id="alertsCard" aria-labelledby="alertTitle">
+        <h2 id="alertTitle">⚠️ <span data-i18n="alertTitle">Key Alerts</span></h2>
+        <p class="note" data-i18n="alertLede">Computed live from the scenario — change a lever and alerts appear or clear. Thresholds are stated on each alert.</p>
+        <ul class="alert-list" id="alertList"></ul>
+        <div class="empty" id="alertEmpty" hidden>
+          <b data-i18n="alertEmptyTitle">No leakage detected</b><br>
+          <span data-i18n="alertEmptyBody">Every branch is inside its discount, margin, collection and stock thresholds at these lever settings.</span>
+        </div>
+      </section>
+
+      <section class="card" id="donutCard" aria-labelledby="donutTitle">
+        <h2 id="donutTitle">⬢ <span data-i18n="donutTitle">Trapped Cash Breakdown</span></h2>
+        <p class="note" data-i18n="donutNote">Where the trapped cash sits in this scenario.</p>
+        <div class="donut-wrap">
+          <div id="donutChart" role="img" aria-label="Donut chart of trapped cash components"></div>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="insight" aria-live="polite">
+      <span class="i-ic" aria-hidden="true">💡</span>
+      <p id="insightText">—</p>
+    </div>
+
+    <!-- ================= BRANCH TABLE + SCENARIOS ================= -->
+    <section class="block" id="branches" aria-labelledby="branchTitle">
+      <div class="block-head">
+        <div>
+          <h2 id="branchTitle" data-i18n="branchTitle">Branch by branch — where profit leaks</h2>
+          <p data-i18n="branchLede">Scenario values for the selected month. Focus a branch to highlight it; levers always apply company-wide so branches stay comparable.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Focus branch" id="focusSeg">
+            <button type="button" data-focus="all" aria-pressed="true" data-i18n="allBranches">All Branches</button>
+            <button type="button" data-focus="la" aria-pressed="false">Los Angeles</button>
+            <button type="button" data-focus="phx" aria-pressed="false">Phoenix</button>
+            <button type="button" data-focus="las" aria-pressed="false">Las Vegas</button>
+            <button type="button" data-focus="sd" aria-pressed="false">San Diego</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="table-scroll">
+          <table id="branchTable">
+            <caption class="sr-only" data-i18n="tableCaption">Scenario profit and trapped cash per branch</caption>
+            <thead><tr>
+              <th scope="col" data-i18n="thBranch">Branch</th>
+              <th scope="col" data-i18n="thRevenue">Revenue</th>
+              <th scope="col" data-i18n="thGross">Gross profit</th>
+              <th scope="col" data-i18n="thMargin">Margin</th>
+              <th scope="col" data-i18n="thOpProfit">Operating profit</th>
+              <th scope="col" data-i18n="thTrapped">Trapped cash</th>
+            </tr></thead>
+            <tbody id="branchRows"></tbody>
+            <tfoot id="branchFoot"></tfoot>
+          </table>
+          </div>
+          <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="focusNote" aria-live="polite"></p>
+        </div>
+        <div class="card" id="reports">
+          <h3 style="margin:0 0 2px" data-i18n="periodTitle">Month against month (baseline, before levers)</h3>
+          <p style="color:var(--muted);margin:0 0 14px;font-size:.9rem" data-i18n="periodNote">The selected month is outlined. Use the month filter above to re-base the whole scenario.</p>
+          <div class="period-grid" id="periodGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= APPLIED SCENARIOS ================= -->
+    <section class="block" aria-labelledby="scenarioTitle">
+      <div class="block-head">
+        <div>
+          <h2 id="scenarioTitle" data-i18n="scenarioTitle">Applied scenarios</h2>
+          <p data-i18n="scenarioLede">Press “Apply Scenario” in the What-If panel to pin the current levers here and compare decisions side by side.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+        <table id="scenarioTable">
+          <thead><tr>
+            <th scope="col" data-i18n="scName">Scenario</th>
+            <th scope="col" data-i18n="scLevers">Levers (price · discount · collect · inventory)</th>
+            <th scope="col" data-i18n="thRevenue">Revenue</th>
+            <th scope="col" data-i18n="resProfit">Resulting Profit</th>
+            <th scope="col" data-i18n="thTrapped">Trapped cash</th>
+            <th scope="col" data-i18n="resCash">Resulting Cash</th>
+          </tr></thead>
+          <tbody id="scenarioRows"></tbody>
+        </table>
+        </div>
+        <div class="empty" id="scenarioEmpty">
+          <span data-i18n="scenarioEmpty">No scenario applied yet — move the levers, then press Apply Scenario.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= METHOD + LIMITS ================= -->
+    <section class="block" aria-labelledby="methodTitle">
+      <div class="block-head"><h2 id="methodTitle" data-i18n="methodTitle">How the numbers work — and what this is not</h2></div>
+      <div class="method-grid">
+        <div class="card">
+          <h3 data-i18n="m1Title">The model, in plain words</h3>
+          <ul>
+            <li data-i18n="m1a">Discounts and price rises move volume: each 1% of extra discount adds 1.4% volume; each 1% price rise costs 0.8% volume.</li>
+            <li data-i18n="m1b">Unit cost stays fixed, so cost of goods scales with volume only. Expenses are 85% fixed, 15% variable with volume.</li>
+            <li data-i18n="m1c">Receivables = revenue ÷ 30 × collection days. Trapped cash = inventory + receivables. Real cash collected = revenue − receivables still outstanding.</li>
+            <li data-i18n="m1d">Cash effect = operating profit + (trapped cash before − trapped cash after). Releasing trapped cash is a one-time gain, not monthly profit.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 data-i18n="m2Title">What an owner decides with it</h3>
+          <ul>
+            <li data-i18n="m2a">“Can we afford a 5% discount campaign?” — see the margin it eats before signing.</li>
+            <li data-i18n="m2b">“Which branch is quietly bleeding?” — discount, collection and stock alerts name it.</li>
+            <li data-i18n="m2c">“Where does next month's cash come from?” — faster collection and leaner stock, priced in dollars.</li>
+          </ul>
+        </div>
+        <div class="card limits">
+          <h3 data-i18n="m3Title">Honest limits</h3>
+          <ul>
+            <li data-i18n="m3a">Portfolio demo with invented sample data for a fictional 4-branch company. No real clients, no real results, no promised savings.</li>
+            <li data-i18n="m3b">Nexora is a profit-and-cash lens for decisions. It is not an inventory system: it keeps no stock records, runs no point of sale, and replaces no accounting software.</li>
+            <li data-i18n="m3c">Elasticities are stated assumptions, not measurements. A real engagement would fit them to the company's own history.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span><b>Nexora</b> · <span data-i18n="footerNote">Portfolio demo · Sample data · Every figure on this page is computed from the branch data in the file.</span></span>
+      <span class="spacer">
+        <button class="btn" type="button" id="downloadBtn" data-i18n="download">Download scenario summary (.txt)</button>
+        <button class="btn" type="button" id="printBtn" data-i18n="print">Print</button>
+        <button class="btn" type="button" id="resetBtn" data-i18n="reset">Reset levers</button>
+      </span>
+    </footer>
+  </main>
+</div>
+<script>
+"use strict";
+/*CALC-START*/
+/* ---- Sample data: fictional 4-branch distribution company, USD per month.
+   rev = revenue, cogs = cost of goods sold, exp = operating expenses,
+   inv = inventory value held, disc = average discount already given (%),
+   days = average collection days. Receivables are NOT stored: they are
+   computed as rev/30*days so the model always reconciles. ---- */
+var BRANCHES = [
+  { id:"la",  name:"Los Angeles", state:"CA", months:{
+    oct:{rev:561000,cogs:381480,exp:112000,inv:318000,disc:7.8,days:15},
+    nov:{rev:588000,cogs:399840,exp:115000,inv:331000,disc:8.1,days:15},
+    dec:{rev:612000,cogs:416160,exp:118000,inv:342000,disc:8.5,days:14} } },
+  { id:"phx", name:"Phoenix", state:"AZ", months:{
+    oct:{rev:402000,cogs:281400,exp:88000,inv:247000,disc:5.6,days:13},
+    nov:{rev:421000,cogs:294700,exp:90000,inv:259000,disc:5.9,days:13},
+    dec:{rev:438000,cogs:306600,exp:92000,inv:268000,disc:6.2,days:12} } },
+  { id:"las", name:"Las Vegas", state:"NV", months:{
+    oct:{rev:319000,cogs:210540,exp:76000,inv:209000,disc:10.2,days:18},
+    nov:{rev:338000,cogs:223080,exp:79000,inv:224000,disc:10.8,days:18},
+    dec:{rev:356000,cogs:234960,exp:81000,inv:231000,disc:11.4,days:17} } },
+  { id:"sd",  name:"San Diego", state:"CA", months:{
+    oct:{rev:271000,cogs:186990,exp:60000,inv:138000,disc:4.2,days:12},
+    nov:{rev:283000,cogs:195270,exp:62000,inv:144000,disc:4.5,days:12},
+    dec:{rev:294000,cogs:202860,exp:64000,inv:149000,disc:4.8,days:11} } }
+];
+var PERIODS = ["oct","nov","dec"];
+/* Stated model assumptions (shown in the UI, not hidden): */
+var ASSUMPTIONS = { discountElasticity:1.4, priceElasticity:0.8, fixedExpenseShare:0.85, minCollectionDays:3 };
+var THRESHOLDS = { discountWarn:10, discountHigh:13, marginWarn:26, marginHigh:22,
+                   collectWarn:13, collectHigh:15, stockDaysWarn:28, stockDaysHigh:34, expenseRatioWarn:22 };
+
+function baseline(m){ /* one branch-month, before levers */
+  var rec = m.rev/30*m.days, gross = m.rev-m.cogs;
+  return { rev:m.rev, cogs:m.cogs, exp:m.exp, gross:gross, profit:gross-m.exp,
+           margin:m.rev? gross/m.rev*100:0, inv:m.inv, rec:rec, trapped:m.inv+rec,
+           disc:m.disc, days:m.days };
+}
+function scenarioBranch(m, lv){ /* lv: {discount,price,collect,inventory} in % / days */
+  var vol = (ASSUMPTIONS.discountElasticity*lv.discount - ASSUMPTIONS.priceElasticity*lv.price)/100;
+  var rev  = m.rev*(1+vol)*(1+lv.price/100)*(1-lv.discount/100);
+  var cogs = m.cogs*(1+vol);
+  var exp  = m.exp*(ASSUMPTIONS.fixedExpenseShare + (1-ASSUMPTIONS.fixedExpenseShare)*(1+vol));
+  var gross = rev-cogs;
+  var days = Math.max(ASSUMPTIONS.minCollectionDays, m.days - lv.collect);
+  var rec  = rev/30*days;
+  var inv  = m.inv*(1+lv.inventory/100);
+  var base = baseline(m);
+  return { rev:rev, cogs:cogs, exp:exp, gross:gross, profit:gross-exp,
+           margin:rev? gross/rev*100:0, inv:inv, rec:rec, trapped:inv+rec,
+           disc:m.disc+lv.discount, days:days, vol:vol*100,
+           stockDays:cogs? inv/cogs*30:0, expenseRatio:rev? exp/rev*100:0,
+           release:base.trapped-(inv+rec), base:base };
+}
+function totals(rows){
+  var t={rev:0,cogs:0,exp:0,gross:0,profit:0,inv:0,rec:0,trapped:0,release:0,
+         baseRev:0,baseGross:0,baseProfit:0,baseTrapped:0};
+  rows.forEach(function(r){ t.rev+=r.rev;t.cogs+=r.cogs;t.exp+=r.exp;t.gross+=r.gross;
+    t.profit+=r.profit;t.inv+=r.inv;t.rec+=r.rec;t.trapped+=r.trapped;t.release+=r.release;
+    t.baseRev+=r.base.rev;t.baseGross+=r.base.gross;t.baseProfit+=r.base.profit;t.baseTrapped+=r.base.trapped; });
+  t.margin = t.rev? t.gross/t.rev*100:0;
+  t.baseMargin = t.baseRev? t.baseGross/t.baseRev*100:0;
+  t.cashEffect = t.profit + t.release;         /* profit + one-time working-capital release */
+  t.cashDeltaVsBase = t.cashEffect - t.baseProfit;
+  return t;
+}
+function computeAlerts(branches, rows){
+  var out=[];
+  rows.forEach(function(r,i){
+    var name=branches[i].name;
+    if(r.disc>THRESHOLDS.discountWarn) out.push({branch:name,type:"discount",
+      level:r.disc>THRESHOLDS.discountHigh?"high":"warn",value:r.disc,threshold:THRESHOLDS.discountWarn});
+    if(r.margin<THRESHOLDS.marginWarn) out.push({branch:name,type:"margin",
+      level:r.margin<THRESHOLDS.marginHigh?"high":"warn",value:r.margin,threshold:THRESHOLDS.marginWarn});
+    if(r.days>THRESHOLDS.collectWarn) out.push({branch:name,type:"collect",
+      level:r.days>THRESHOLDS.collectHigh?"high":"warn",value:r.days,threshold:THRESHOLDS.collectWarn});
+    if(r.stockDays>THRESHOLDS.stockDaysWarn) out.push({branch:name,type:"stock",
+      level:r.stockDays>THRESHOLDS.stockDaysHigh?"high":"warn",value:r.stockDays,threshold:THRESHOLDS.stockDaysWarn});
+    if(r.expenseRatio>THRESHOLDS.expenseRatioWarn) out.push({branch:name,type:"expenses",
+      level:"warn",value:r.expenseRatio,threshold:THRESHOLDS.expenseRatioWarn});
+  });
+  out.sort(function(a,b){ return (a.level===b.level)?0:(a.level==="high"?-1:1); });
+  return out;
+}
+/*CALC-END*/
+if (typeof module!=="undefined" && module.exports){
+  module.exports={BRANCHES:BRANCHES,PERIODS:PERIODS,baseline:baseline,scenarioBranch:scenarioBranch,totals:totals,computeAlerts:computeAlerts};
+}
+</script>
+<script>
+"use strict";
+var I18N={
+en:{badge:"Portfolio Demo · Sample Data",themeDark:"Dark",themeLight:"Light",
+navDash:"Dashboard",navBranches:"Branches",navCash:"Cash Flow",navRecv:"Receivables",navInv:"Inventory",
+navAlerts:"Alerts",navReports:"Reports",navSettings:"Settings",slogan:"Smarter Decisions. Stronger Business.",
+h1:"Branch Profit & Cash Intelligence",sub:"See the true picture. Unlock trapped cash. Grow profit.",
+allBranches:"All Branches",
+kRevenue:"Total Revenue",kCollected:"Real Cash Collected",kProfit:"Net Profit",kRisk:"Cash at Risk",
+ofRevenue:"of revenue",vsBase:"vs doing nothing",pts:"pts",days:"days",
+bridgeTitle:"Revenue to Real Cash Bridge",
+bridgeNote:"Revenue, minus cost of goods and expenses, plus trapped cash released — every bar computed from the branch data and your levers.",
+legIn:"Money in / kept",legOut:"Money out",legCash:"Cash effect",
+branchesTitle:"Branches Performance",branchesNote:"Scenario revenue per branch; chip = gross margin.",
+consoleTitle:"What-If Scenario",consoleHint:"See the impact of your decisions on profit and cash.",
+presetBase:"Today",presetCautious:"Cautious",presetGrowth:"Growth push",presetRescue:"Cash rescue",
+lvPrice:"Price Change",lvPriceSub:"Raises (or lowers) list prices before any discount.",
+lvDiscount:"Discount Rate",lvDiscountSub:"Extra discount offered; volume answers back.",
+lvCollect:"Collection Speed",lvCollectSub:"Collect customer payments this many days faster.",
+lvInventory:"Inventory Level",lvInventorySub:"Leaner shelves free cash once; fuller shelves trap it.",
+resProfit:"Resulting Profit",resCash:"Resulting Cash",apply:"✓ Apply Scenario",
+appliedMsg:"Scenario {n} pinned in the table below.",
+alertTitle:"Key Alerts",
+alertLede:"Computed live from the scenario — change a lever and alerts appear or clear. Thresholds are stated on each alert.",
+alertEmptyTitle:"No leakage detected",
+alertEmptyBody:"Every branch is inside its discount, margin, collection and stock thresholds at these lever settings.",
+sevHigh:"High",sevWarn:"Medium",sevInfo:"Info",
+donutTitle:"Trapped Cash Breakdown",donutNote:"Where the trapped cash sits in this scenario.",
+donutInv:"Inventory Stock",donutRec:"Unpaid Invoices",donutTotal:"Total",
+insight:"<b>Key Insight:</b> {trapped} ({share} of revenue) is tied up in stock ({inv}) and unpaid invoices ({rec}). This scenario releases {release} of it once — the release happens once; the {profit} operating profit is what repeats.",
+branchTitle:"Branch by branch — where profit leaks",
+branchLede:"Scenario values for the selected month. Focus a branch to highlight it; levers always apply company-wide so branches stay comparable.",
+tableCaption:"Scenario profit and trapped cash per branch",
+thBranch:"Branch",thRevenue:"Revenue",thGross:"Gross profit",thMargin:"Margin",thOpProfit:"Operating profit",thTrapped:"Trapped cash",
+total:"Company total",baseMargin:"base margin",
+focusAll:"Showing all four branches. Totals in the last row.",
+focusOne:"Focused on {name}: it holds {share} of trapped cash and earns {pshare} of operating profit in this scenario.",
+periodTitle:"Month against month (baseline, before levers)",
+periodNote:"The selected month is outlined. Use the month filter above to re-base the whole scenario.",
+periodRev:"Revenue",periodProfit:"Operating profit",periodTrapped:"Trapped cash",periodMargin:"Gross margin",
+months:{oct:"Oct 2026",nov:"Nov 2026",dec:"Dec 2026"},selectedMonth:"selected baseline",
+scenarioTitle:"Applied scenarios",
+scenarioLede:"Press “Apply Scenario” in the What-If panel to pin the current levers here and compare decisions side by side.",
+scName:"Scenario",scLevers:"Levers (price · discount · collect · inventory)",
+scenarioEmpty:"No scenario applied yet — move the levers, then press Apply Scenario.",
+methodTitle:"How the numbers work — and what this is not",
+m1Title:"The model, in plain words",
+m1a:"Discounts and price rises move volume: each 1% of extra discount adds 1.4% volume; each 1% price rise costs 0.8% volume.",
+m1b:"Unit cost stays fixed, so cost of goods scales with volume only. Expenses are 85% fixed, 15% variable with volume.",
+m1c:"Receivables = revenue ÷ 30 × collection days. Trapped cash = inventory + receivables. Real cash collected = revenue − receivables still outstanding.",
+m1d:"Cash effect = operating profit + (trapped cash before − trapped cash after). Releasing trapped cash is a one-time gain, not monthly profit.",
+m2Title:"What an owner decides with it",
+m2a:"“Can we afford a 5% discount campaign?” — see the margin it eats before signing.",
+m2b:"“Which branch is quietly bleeding?” — discount, collection and stock alerts name it.",
+m2c:"“Where does next month's cash come from?” — faster collection and leaner stock, priced in dollars.",
+m3Title:"Honest limits",
+m3a:"Portfolio demo with invented sample data for a fictional 4-branch company. No real clients, no real results, no promised savings.",
+m3b:"Nexora is a profit-and-cash lens for decisions. It is not an inventory system: it keeps no stock records, runs no point of sale, and replaces no accounting software.",
+m3c:"Elasticities are stated assumptions, not measurements. A real engagement would fit them to the company's own history.",
+footerNote:"Portfolio demo · Sample data · Every figure on this page is computed from the branch data in the file.",
+download:"Download scenario summary (.txt)",print:"Print",reset:"Reset levers",
+chartRev:"Revenue",chartCogs:"Cost of goods",chartGross:"Gross profit",chartExp:"Expenses",
+chartProfit:"Operating profit",chartRelease:"Cash released",chartCash:"Cash effect",
+alertDiscount:"{branch}: discount above the guardrail",
+alertDiscountBody:"Effective discount {value} exceeds the {threshold} threshold — margin is being given away faster than volume can repay it.",
+alertMargin:"{branch}: gross margin too thin",
+alertMarginBody:"Gross margin {value} is below the {threshold} floor at these lever settings.",
+alertCollect:"{branch}: slow collection",
+alertCollectBody:"Customers take {value} on average, above the {threshold} threshold — profit waits in unpaid invoices.",
+alertStock:"{branch}: heavy shelves",
+alertStockBody:"Inventory covers {value} of cost of goods, above the {threshold} threshold — cash sleeps on shelves.",
+alertExpenses:"{branch}: expenses eat the margin",
+alertExpensesBody:"Operating expenses are {value} of revenue, above the {threshold} threshold."},
+ar:{badge:"عرض أعمال · بيانات تجريبية",themeDark:"داكن",themeLight:"فاتح",
+navDash:"لوحة المتابعة",navBranches:"الفروع",navCash:"التدفق النقدي",navRecv:"المستحقات",navInv:"المخزون",
+navAlerts:"التنبيهات",navReports:"التقارير",navSettings:"الإعدادات",slogan:"قرارات أذكى. شغل أقوى.",
+h1:"ذكاء ربح وكاش الفروع",sub:"شوف الصورة الحقيقية. حرّر الكاش المحبوس. كبّر الربح.",
+allBranches:"كل الفروع",
+kRevenue:"إجمالي الإيرادات",kCollected:"الكاش الحقيقي المحصّل",kProfit:"صافي الربح",kRisk:"كاش في خطر",
+ofRevenue:"من الإيرادات",vsBase:"مقارنة بعدم التغيير",pts:"نقطة",days:"يوم",
+bridgeTitle:"جسر الإيرادات إلى الكاش الحقيقي",
+bridgeNote:"الإيرادات ناقص تكلفة البضاعة والمصروفات زائد الكاش المحبوس المتحرّر — كل عمود محسوب من بيانات الفروع والروافع.",
+legIn:"فلوس داخلة / محفوظة",legOut:"فلوس خارجة",legCash:"أثر الكاش",
+branchesTitle:"أداء الفروع",branchesNote:"إيرادات السيناريو لكل فرع؛ الشريحة = هامش الربح الإجمالي.",
+consoleTitle:"سيناريو «ماذا لو»",consoleHint:"شوف تأثير قراراتك على الربح والكاش.",
+presetBase:"النهاردة",presetCautious:"حذر",presetGrowth:"دفعة نمو",presetRescue:"إنقاذ كاش",
+lvPrice:"تغيير الأسعار",lvPriceSub:"بيرفع (أو يقلل) أسعار القائمة قبل أي خصم.",
+lvDiscount:"نسبة الخصم",lvDiscountSub:"خصم إضافي معروض؛ والحجم بيرد.",
+lvCollect:"سرعة التحصيل",lvCollectSub:"حصّل دفعات العملاء أسرع بعدد الأيام ده.",
+lvInventory:"مستوى المخزون",lvInventorySub:"أرفف أخف تحرّر كاش مرة واحدة؛ وأرفف أتقل تحبسه.",
+resProfit:"الربح الناتج",resCash:"الكاش الناتج",apply:"✓ طبّق السيناريو",
+appliedMsg:"السيناريو {n} اتثبّت في الجدول تحت.",
+alertTitle:"تنبيهات أساسية",
+alertLede:"محسوبة مباشرة من السيناريو — غيّر رافعة والتنبيهات تظهر أو تختفي. الحد مذكور في كل تنبيه.",
+alertEmptyTitle:"مفيش تسريب مكتشف",
+alertEmptyBody:"كل فرع داخل حدود الخصم والهامش والتحصيل والمخزون عند إعدادات الروافع دي.",
+sevHigh:"عالي",sevWarn:"متوسط",sevInfo:"معلومة",
+donutTitle:"تفكيك الكاش المحبوس",donutNote:"الكاش المحبوس قاعد فين في السيناريو ده.",
+donutInv:"مخزون البضاعة",donutRec:"فواتير غير مدفوعة",donutTotal:"الإجمالي",
+insight:"<b>رؤية أساسية:</b> {trapped} ({share} من الإيرادات) محبوس في المخزون ({inv}) والفواتير غير المدفوعة ({rec}). السيناريو ده بيحرّر {release} منه مرة واحدة — التحرير بيحصل مرة واحدة؛ والربح التشغيلي {profit} هو اللي بيتكرر.",
+branchTitle:"فرع فرع — الربح بيهرب منين",
+branchLede:"قيم السيناريو للشهر المختار. ركّز على فرع عشان يبرز؛ والروافع دايمًا على الشركة كلها عشان الفروع تفضل قابلة للمقارنة.",
+tableCaption:"ربح السيناريو والكاش المحبوس لكل فرع",
+thBranch:"الفرع",thRevenue:"الإيرادات",thGross:"الربح الإجمالي",thMargin:"الهامش",thOpProfit:"الربح التشغيلي",thTrapped:"كاش محبوس",
+total:"إجمالي الشركة",baseMargin:"هامش الأساس",
+focusAll:"عارض الفروع الأربعة كلها. الإجماليات في الصف الأخير.",
+focusOne:"التركيز على {name}: عنده {share} من الكاش المحبوس وبيكسب {pshare} من الربح التشغيلي في السيناريو ده.",
+periodTitle:"شهر مقابل شهر (الأساس، قبل الروافع)",
+periodNote:"الشهر المختار مميّز بإطار. استخدم فلتر الشهر فوق عشان تعيد تأسيس السيناريو كله.",
+periodRev:"إيرادات",periodProfit:"ربح تشغيلي",periodTrapped:"كاش محبوس",periodMargin:"هامش إجمالي",
+months:{oct:"أكتوبر 2026",nov:"نوفمبر 2026",dec:"ديسمبر 2026"},selectedMonth:"الأساس المختار",
+scenarioTitle:"سيناريوهات مطبّقة",
+scenarioLede:"دوس «طبّق السيناريو» في لوحة «ماذا لو» عشان تثبّت الروافع الحالية هنا وتقارن القرارات جنب بعض.",
+scName:"السيناريو",scLevers:"الروافع (سعر · خصم · تحصيل · مخزون)",
+scenarioEmpty:"لسه مفيش سيناريو مطبّق — حرّك الروافع وبعدين دوس طبّق السيناريو.",
+methodTitle:"الأرقام بتشتغل إزاي — وده مش إيه",
+m1Title:"النموذج بكلام بسيط",
+m1a:"الخصومات ورفع الأسعار بيحرّكوا الحجم: كل ١٪ خصم إضافي يزود الحجم ١٫٤٪؛ وكل ١٪ رفع سعر يكلّف ٠٫٨٪ من الحجم.",
+m1b:"تكلفة الوحدة ثابتة، فتكلفة البضاعة بتتحرك مع الحجم بس. المصروفات ٨٥٪ ثابتة و١٥٪ متغيرة مع الحجم.",
+m1c:"المستحقات = الإيرادات ÷ ٣٠ × أيام التحصيل. الكاش المحبوس = المخزون + المستحقات. الكاش الحقيقي المحصّل = الإيرادات − المستحقات اللي لسه بره.",
+m1d:"أثر الكاش = الربح التشغيلي + (الكاش المحبوس قبل − بعده). تحرير الكاش المحبوس مكسب مرة واحدة، مش ربح شهري.",
+m2Title:"صاحب الشركة بيقرر بيه إيه",
+m2a:"«نقدر على حملة خصم ٥٪؟» — شوف الهامش اللي هتاكله قبل ما تمضي.",
+m2b:"«أنهي فرع بينزف في صمت؟» — تنبيهات الخصم والتحصيل والمخزون بتسمّيه.",
+m2c:"«كاش الشهر الجاي ييجي منين؟» — تحصيل أسرع ومخزون أخف، مسعّرين بالدولار.",
+m3Title:"حدود صريحة",
+m3a:"عرض أعمال ببيانات تجريبية مخترعة لشركة وهمية من ٤ فروع. مفيش عملاء حقيقيين ولا نتائج حقيقية ولا وعود بتوفير.",
+m3b:"Nexora عدسة ربح وكاش لاتخاذ القرار. هو مش نظام مخزون: ما بيحتفظش بسجلات مخزون، ولا بيدير نقطة بيع، ولا بيحل محل برنامج محاسبة.",
+m3c:"المرونات افتراضات معلنة، مش قياسات. الشغل الحقيقي هيظبطها على تاريخ الشركة نفسها.",
+footerNote:"عرض أعمال · بيانات تجريبية · كل رقم في الصفحة محسوب من بيانات الفروع داخل الملف.",
+download:"تنزيل ملخص السيناريو (.txt)",print:"طباعة",reset:"تصفير الروافع",
+chartRev:"إيرادات",chartCogs:"تكلفة بضاعة",chartGross:"ربح إجمالي",chartExp:"مصروفات",
+chartProfit:"ربح تشغيلي",chartRelease:"كاش اتحرّر",chartCash:"أثر الكاش",
+alertDiscount:"{branch}: خصم فوق الحد الآمن",
+alertDiscountBody:"الخصم الفعلي {value} فوق حد {threshold} — الهامش بيروح أسرع ما الحجم يقدر يعوّضه.",
+alertMargin:"{branch}: هامش إجمالي رفيع قوي",
+alertMarginBody:"الهامش الإجمالي {value} تحت حد {threshold} عند إعدادات الروافع دي.",
+alertCollect:"{branch}: تحصيل بطيء",
+alertCollectBody:"العملاء بياخدوا {value} في المتوسط، فوق حد {threshold} — الربح مستني في فواتير غير مدفوعة.",
+alertStock:"{branch}: أرفف تقيلة",
+alertStockBody:"المخزون بيغطي {value} من تكلفة البضاعة، فوق حد {threshold} — الكاش نايم على الأرفف.",
+alertExpenses:"{branch}: المصروفات بتاكل الهامش",
+alertExpensesBody:"المصروفات التشغيلية {value} من الإيرادات، فوق حد {threshold}."}
+};
+var state={lang:"en",period:"dec",focus:"all",levers:{discount:3,price:2,collect:7,inventory:-10}};
+var DEFAULTS={discount:3,price:2,collect:7,inventory:-10};
+var PRESETS={base:{discount:0,price:0,collect:0,inventory:0},
+  cautious:{discount:1,price:3,collect:4,inventory:-5},
+  growth:{discount:8,price:0,collect:3,inventory:10},
+  rescue:{discount:0,price:4,collect:12,inventory:-25}};
+var applied=[];
+function t(k){return I18N[state.lang][k]||I18N.en[k]||k;}
+function fill(s,map){return s.replace(/\{(\w+)\}/g,function(_,k){return map[k];});}
+function money(v){var s=v<0?"−":"";return s+"$"+Math.abs(Math.round(v)).toLocaleString("en-US");}
+function moneySigned(v){return (v>0?"+":v<0?"−":"")+"$"+Math.abs(Math.round(v)).toLocaleString("en-US");}
+function compact(v){var a=Math.abs(v),s=v<0?"−":"";
+  if(a>=1e6)return s+"$"+(a/1e6).toFixed(2)+"M";
+  if(a>=1e3)return s+"$"+Math.round(a/1e3)+"k";return s+"$"+Math.round(a);}
+function pct(v,d){return v.toFixed(d==null?1:d)+"%";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var $=function(id){return document.getElementById(id);};
+function currentRows(){return BRANCHES.map(function(b){return scenarioBranch(b.months[state.period],state.levers);});}
+function deltaHTML(diff,base,invert,short){
+  var good=invert?diff<0:diff>0,flat=Math.abs(diff)<0.5;
+  var cls=flat?"":(good?"up":"down");
+  var pc=base?(" ("+(diff>0?"+":"")+(diff/Math.abs(base)*100).toFixed(1)+"%)"):"";
+  return '<span class="'+cls+'">'+moneySigned(diff)+pc+"</span>"+(short?"":" "+esc(t("vsBase")));
+}
+/* waterfall bridge — green in, amber out, reconciles to cash effect */
+function bridgeSVG(T){
+  var steps=[
+    {label:t("chartRev"),from:0,to:T.rev,color:"#14632f",val:T.rev},
+    {label:t("chartCogs"),from:T.rev,to:T.rev-T.cogs,color:"#e8a51c",val:-T.cogs},
+    {label:t("chartGross"),from:0,to:T.gross,color:"#1e7a3c",val:T.gross},
+    {label:t("chartExp"),from:T.gross,to:T.gross-T.exp,color:"#e8a51c",val:-T.exp},
+    {label:t("chartProfit"),from:0,to:T.profit,color:"#1e7a3c",val:T.profit},
+    {label:t("chartRelease"),from:T.profit,to:T.profit+T.release,color:T.release>=0?"#5cc46e":"#c0392b",val:T.release},
+    {label:t("chartCash"),from:0,to:T.cashEffect,color:"#14632f",val:T.cashEffect}
+  ];
+  var W=720,H=318,padT=34,padB=56,padL=52,padR=16;
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  var ink=dark?"#eef5e4":"#17301f",muted=dark?"#a9bfa2":"#66755f",grid=dark?"rgba(238,245,228,.16)":"rgba(23,48,31,.14)";
+  var maxV=Math.max.apply(null,steps.map(function(s){return Math.max(s.from,s.to);}).concat([0]));
+  var minV=Math.min.apply(null,steps.map(function(s){return Math.min(s.from,s.to);}).concat([0]));
+  var span=(maxV-minV)||1,plotH=H-padT-padB;
+  function y(v){return padT+(maxV-v)/span*plotH;}
+  var slot=(W-padL-padR)/steps.length,bw=Math.min(62,slot*0.6);
+  var out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" dir="ltr" aria-hidden="true">';
+  [0,.25,.5,.75,1].forEach(function(f){var v=minV+span*f,yy=y(v);
+    out+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="'+grid+'" stroke-width="1"/>';
+    out+='<text x="'+(padL-7)+'" y="'+(yy+4).toFixed(1)+'" text-anchor="end" font-size="11.5" fill="'+muted+'">'+compact(v)+'</text>';});
+  steps.forEach(function(s,i){
+    var cx=padL+slot*i+slot/2,x=cx-bw/2;
+    var top=y(Math.max(s.from,s.to)),h=Math.max(3,Math.abs(y(s.from)-y(s.to)));
+    if(i>0){var prev=steps[i-1];
+      out+='<line x1="'+(padL+slot*(i-1)+slot/2+bw/2)+'" x2="'+x+'" y1="'+y(prev.to).toFixed(1)+'" y2="'+y(prev.to).toFixed(1)+
+           '" stroke="'+muted+'" stroke-dasharray="4 4" stroke-width="1.3"/>';}
+    out+='<rect x="'+x.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="7" fill="'+s.color+'"/>';
+    var labelY=s.val>=0?top-9:top+h+19;
+    out+='<text x="'+cx+'" y="'+labelY.toFixed(1)+'" text-anchor="middle" direction="ltr" font-size="14.5" font-weight="800" fill="'+ink+'">'+compact(s.val)+'</text>';
+    var words=s.label.split(" "),lines=[],cur="";
+    words.forEach(function(w){if((cur+" "+w).trim().length>11){lines.push(cur.trim());cur=w;}else cur+=" "+w;});
+    if(cur.trim())lines.push(cur.trim());
+    lines.forEach(function(ln,li){
+      out+='<text x="'+cx+'" y="'+(H-padB+24+li*16)+'" text-anchor="middle" font-size="13" font-weight="600" fill="'+muted+'">'+esc(ln)+'</text>';});
+  });
+  return out+"</svg>";
+}
+var BRANCH_COLORS=["#14632f","#e8a51c","#8e44ad","#a8b545"];
+var BRANCH_CHIP=["#e2efdb","#fbe3c2","#f0e2f5","#eef0d8"];
+function donutSVG(T){
+  var total=T.trapped||1,invShare=T.inv/total,recShare=T.rec/total;
+  var C=2*Math.PI*62;
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  var ink=dark?"#eef5e4":"#17301f",muted=dark?"#a9bfa2":"#66755f";
+  return '<svg width="168" height="168" viewBox="0 0 168 168" dir="ltr" aria-hidden="true">'+
+    '<circle cx="84" cy="84" r="62" fill="none" stroke="#e8a51c" stroke-width="27"/>'+
+    '<circle cx="84" cy="84" r="62" fill="none" stroke="#14632f" stroke-width="27"'+
+    ' stroke-dasharray="'+(C*invShare).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 84 84)"/>'+
+    '<text x="84" y="82" text-anchor="middle" font-size="21" font-weight="800" fill="'+ink+'">'+compact(T.trapped)+'</text>'+
+    '<text x="84" y="103" text-anchor="middle" font-size="12.5" fill="'+muted+'">'+esc(t("donutTotal"))+'</text></svg>';
+}
+function render(){
+  var rows=currentRows(),T=totals(rows),lv=state.levers;
+  var collected=T.rev-T.rec,baseCollected=T.baseRev-(T.baseTrapped-(rows.reduce(function(a,r){return a+r.base.inv;},0)));
+  /* KPI row — all computed */
+  $("kRevenue").textContent=money(T.rev);
+  $("kRevenueSub").innerHTML=deltaHTML(T.rev-T.baseRev,T.baseRev,false,true);
+  $("kCollected").textContent=money(collected);
+  $("kCollectedSub").innerHTML=deltaHTML(collected-baseCollected,baseCollected,false,true);
+  $("kProfit").textContent=money(T.profit);
+  $("kProfitSub").innerHTML=deltaHTML(T.profit-T.baseProfit,T.baseProfit,false,true);
+  $("kRisk").textContent=money(T.trapped);
+  $("kRiskSub").innerHTML='<span class="down">'+pct(T.rev?T.trapped/T.rev*100:0,0)+' '+esc(t("ofRevenue"))+"</span> · "+deltaHTML(T.trapped-T.baseTrapped,T.baseTrapped,true,true);
+  /* bridge */
+  $("bridgeChart").innerHTML=bridgeSVG(T);
+  $("bridgeChart").setAttribute("aria-label",t("bridgeTitle")+": "+t("chartRev")+" "+money(T.rev)+", "+t("chartProfit")+" "+money(T.profit)+", "+t("chartCash")+" "+money(T.cashEffect));
+  /* branches performance */
+  var maxRev=Math.max.apply(null,rows.map(function(r){return r.rev;}));
+  $("branchBars").innerHTML=rows.map(function(r,i){
+    var h=Math.max(26,Math.round(r.rev/maxRev*168));
+    var dim=(state.focus!=="all"&&state.focus!==BRANCHES[i].id)?' style="opacity:.35"':"";
+    return '<div class="bbar"'+dim+'><div class="b-val num">'+compact(r.rev)+'</div>'+
+      '<div class="b-col" style="height:'+h+'px;background:linear-gradient(180deg,'+BRANCH_COLORS[i]+'cc,'+BRANCH_COLORS[i]+')"></div>'+
+      '<div class="b-name">'+esc(BRANCHES[i].name)+'</div>'+
+      '<span class="b-chip num" style="background:'+BRANCH_CHIP[i]+';color:#17301f">'+pct(r.margin)+'</span></div>';
+  }).join("");
+  /* what-if results */
+  $("resProfit").textContent=money(T.profit);
+  $("resProfitDelta").innerHTML=deltaHTML(T.profit-T.baseProfit,T.baseProfit,false);
+  $("resCash").textContent=money(T.cashEffect);
+  $("resCashDelta").innerHTML=deltaHTML(T.cashDeltaVsBase,T.baseProfit,false);
+  /* lever readouts */
+  $("outPrice").textContent=(lv.price>0?"+":"")+pct(lv.price);
+  $("outDiscount").textContent=pct(lv.discount);
+  $("outCollect").textContent=lv.collect+" "+t("days");
+  $("outInventory").textContent=(lv.inventory>0?"+":"")+lv.inventory+"%";
+  [["leverDiscount",lv.discount],["leverPrice",lv.price],["leverCollect",lv.collect],["leverInventory",lv.inventory]]
+  .forEach(function(pair){var el=$(pair[0]);el.value=pair[1];
+    el.style.setProperty("--fill",((pair[1]-el.min)/(el.max-el.min)*100)+"%");
+    el.setAttribute("aria-valuetext",$(el.id.replace("lever","out")).textContent);});
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    var p=PRESETS[b.getAttribute("data-preset")];
+    b.setAttribute("aria-pressed",String(p.discount===lv.discount&&p.price===lv.price&&p.collect===lv.collect&&p.inventory===lv.inventory));});
+  /* alerts */
+  var alerts=computeAlerts(BRANCHES,rows);
+  $("alertCount").textContent=alerts.length;
+  var bodyKey={discount:"alertDiscountBody",margin:"alertMarginBody",collect:"alertCollectBody",stock:"alertStockBody",expenses:"alertExpensesBody"};
+  var titleKey={discount:"alertDiscount",margin:"alertMargin",collect:"alertCollect",stock:"alertStock",expenses:"alertExpenses"};
+  function fmtAlert(a,part){
+    var v=a.type==="collect"||a.type==="stock"?a.value.toFixed(0)+" "+t("days"):pct(a.value);
+    var th=a.type==="collect"||a.type==="stock"?a.threshold+" "+t("days"):pct(a.threshold,0);
+    return fill(t(part==="title"?titleKey[a.type]:bodyKey[a.type]),{branch:a.branch,value:v,threshold:th});
+  }
+  $("alertList").innerHTML=alerts.map(function(a){
+    var sev=a.level==="high"?"high":"warn";
+    return '<li class="alert '+sev+'"><span class="a-icon" aria-hidden="true">!</span>'+
+      "<div><b>"+esc(fmtAlert(a,"title"))+"</b><p>"+esc(fmtAlert(a,"body"))+"</p></div>"+
+      '<span class="sev '+sev+'">'+esc(t(sev==="high"?"sevHigh":"sevWarn"))+"</span></li>";
+  }).join("");
+  $("alertEmpty").hidden=alerts.length>0;
+  /* donut — components sum to trapped, shares sum to 100% */
+  $("donutChart").innerHTML=donutSVG(T);
+  var invPct=T.trapped?T.inv/T.trapped*100:0,recPct=T.trapped?T.rec/T.trapped*100:0;
+  $("donutLegend").innerHTML=
+    '<div class="dl-row"><i style="background:#14632f"></i><span>'+esc(t("donutInv"))+'</span><span class="dl-val num">'+compact(T.inv)+'</span><span class="dl-pct num">'+pct(invPct,0)+'</span></div>'+
+    '<div class="dl-row"><i style="background:#e8a51c"></i><span>'+esc(t("donutRec"))+'</span><span class="dl-val num">'+compact(T.rec)+'</span><span class="dl-pct num">'+pct(recPct,0)+'</span></div>';
+  $("donutChart").setAttribute("aria-label",t("donutTitle")+": "+t("donutInv")+" "+money(T.inv)+" ("+pct(invPct,0)+"), "+t("donutRec")+" "+money(T.rec)+" ("+pct(recPct,0)+")");
+  /* insight */
+  $("insightText").innerHTML=fill(t("insight"),{
+    trapped:"<b class='num'>"+money(T.trapped)+"</b>",
+    share:"<span class='num'>"+pct(T.rev?T.trapped/T.rev*100:0,0)+"</span>",
+    inv:"<span class='num'>"+money(T.inv)+"</span>",
+    rec:"<span class='num'>"+money(T.rec)+"</span>",
+    release:"<b class='num'>"+money(T.release)+"</b>",
+    profit:"<b class='num'>"+money(T.profit)+"</b>"});
+  /* branch table */
+  var maxTrapped=Math.max.apply(null,rows.map(function(r){return r.trapped;}));
+  $("branchRows").innerHTML=rows.map(function(r,i){
+    var b=BRANCHES[i],focused=state.focus===b.id;
+    var mPill=r.margin>=28?"good":r.margin>=THRESHOLDS.marginWarn?"warn":"bad";
+    return "<tr"+(focused?' class="focused"':"")+">"+
+      '<td><span class="branch-name">'+esc(b.name)+'</span><span class="branch-sub">'+esc(b.state)+" · "+esc(t("baseMargin"))+' <span class="num">'+pct(r.base.margin)+"</span></span></td>"+
+      '<td class="num">'+money(r.rev)+"</td>"+
+      '<td class="num">'+money(r.gross)+"</td>"+
+      '<td><span class="pill '+mPill+' num">'+pct(r.margin)+"</span></td>"+
+      '<td class="num"><b>'+money(r.profit)+"</b></td>"+
+      '<td class="bar-cell"><span class="num">'+money(r.trapped)+'</span><span class="mini-bar"><i style="width:'+(r.trapped/maxTrapped*100).toFixed(1)+'%"></i></span></td></tr>';
+  }).join("");
+  $("branchFoot").innerHTML="<tr><td>"+esc(t("total"))+'</td><td class="num">'+money(T.rev)+
+    '</td><td class="num">'+money(T.gross)+'</td><td><span class="num">'+pct(T.margin)+
+    '</span></td><td class="num">'+money(T.profit)+'</td><td class="num">'+money(T.trapped)+"</td></tr>";
+  if(state.focus==="all"){$("focusNote").textContent=t("focusAll");}
+  else{var fi=BRANCHES.findIndex(function(b){return b.id===state.focus;});
+    $("focusNote").textContent=fill(t("focusOne"),{name:BRANCHES[fi].name,
+      share:pct(rows[fi].trapped/T.trapped*100,0),
+      pshare:pct(T.profit?rows[fi].profit/T.profit*100:0,0)});}
+  /* period comparison */
+  $("periodGrid").innerHTML=PERIODS.map(function(p,idx){
+    var PT=totals(BRANCHES.map(function(b){return scenarioBranch(b.months[p],{discount:0,price:0,collect:0,inventory:0});}));
+    var delta="";
+    if(idx>0){var prev=totals(BRANCHES.map(function(b){
+        return scenarioBranch(b.months[PERIODS[idx-1]],{discount:0,price:0,collect:0,inventory:0});}));
+      var d=(PT.rev-prev.rev)/prev.rev*100;
+      delta=' <span class="'+(d>=0?"up":"down")+' num">('+(d>0?"+":"")+d.toFixed(1)+'%)</span>';}
+    return '<div class="period'+(p===state.period?" current":"")+'"><h3>'+esc(t("months")[p])+
+      (p===state.period?' <span class="pill good">'+esc(t("selectedMonth"))+"</span>":"")+"</h3><dl>"+
+      "<div><dt>"+esc(t("periodRev"))+'</dt><dd class="num">'+money(PT.rev)+delta+"</dd></div>"+
+      "<div><dt>"+esc(t("periodProfit"))+'</dt><dd class="num">'+money(PT.profit)+"</dd></div>"+
+      "<div><dt>"+esc(t("periodTrapped"))+'</dt><dd class="num">'+money(PT.trapped)+"</dd></div>"+
+      "<div><dt>"+esc(t("periodMargin"))+'</dt><dd class="num">'+pct(PT.margin)+"</dd></div>"+
+      "</dl></div>";
+  }).join("");
+  /* applied scenarios */
+  $("scenarioRows").innerHTML=applied.map(function(s,i){
+    return "<tr><td><b>"+esc(t("scName"))+" "+(i+1)+"</b><span class='branch-sub'>"+esc(t("months")[s.period])+"</span></td>"+
+      '<td class="num">'+(s.levers.price>0?"+":"")+pct(s.levers.price)+" · "+pct(s.levers.discount)+" · "+s.levers.collect+"d · "+(s.levers.inventory>0?"+":"")+s.levers.inventory+"%</td>"+
+      '<td class="num">'+money(s.rev)+'</td><td class="num"><b>'+money(s.profit)+'</b></td>'+
+      '<td class="num">'+money(s.trapped)+'</td><td class="num"><b>'+money(s.cashEffect)+"</b></td></tr>";
+  }).join("");
+  $("scenarioEmpty").hidden=applied.length>0;
+  /* controls state */
+  $("periodSelect").value=state.period;
+  Array.prototype.forEach.call($("periodSelect").options,function(o){o.textContent=t("months")[o.value];});
+  $("branchSelect").value=state.focus;
+  document.querySelectorAll("#focusSeg button").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.getAttribute("data-focus")===state.focus));});
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  $("themeBtn").setAttribute("aria-pressed",String(dark));
+  $("themeBtn").querySelector("[data-i18n]").textContent=dark?t("themeLight"):t("themeDark");
+  $("langBtn").textContent=state.lang==="ar"?"English":"العربية";
+  $("langBtn").setAttribute("aria-pressed",String(state.lang==="ar"));
+}
+function applyLang(){
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir=state.lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n");if(I18N[state.lang][k])el.textContent=I18N[state.lang][k];});
+  document.title=state.lang==="ar"?"Nexora — ذكاء ربح وكاش الفروع · عرض أعمال"
+    :"Nexora — Branch Profit & Cash Intelligence · Portfolio Demo";
+  render();
+}
+function bindLever(id,key){$(id).addEventListener("input",function(e){state.levers[key]=parseFloat(e.target.value);render();});}
+bindLever("leverDiscount","discount");bindLever("leverPrice","price");
+bindLever("leverCollect","collect");bindLever("leverInventory","inventory");
+document.querySelectorAll("[data-preset]").forEach(function(b){
+  b.addEventListener("click",function(){state.levers=Object.assign({},PRESETS[b.getAttribute("data-preset")]);render();});});
+$("periodSelect").addEventListener("change",function(e){state.period=e.target.value;render();});
+$("branchSelect").addEventListener("change",function(e){state.focus=e.target.value;render();});
+document.querySelectorAll("#focusSeg button").forEach(function(b){
+  b.addEventListener("click",function(){state.focus=b.getAttribute("data-focus");render();});});
+$("applyBtn").addEventListener("click",function(){
+  var T=totals(currentRows());
+  applied.push({period:state.period,levers:Object.assign({},state.levers),
+    rev:T.rev,profit:T.profit,trapped:T.trapped,cashEffect:T.cashEffect});
+  render();
+  $("applyStatus").textContent=fill(t("appliedMsg"),{n:applied.length});
+});
+$("resetBtn").addEventListener("click",function(){state.levers=Object.assign({},DEFAULTS);render();});
+$("printBtn").addEventListener("click",function(){window.print();});
+$("themeBtn").addEventListener("click",function(){
+  var el=document.documentElement;
+  el.setAttribute("data-theme",el.getAttribute("data-theme")==="dark"?"light":"dark");
+  try{localStorage.setItem("nexora-theme",el.getAttribute("data-theme"));}catch(e){}
+  render();});
+$("langBtn").addEventListener("click",function(){
+  state.lang=state.lang==="ar"?"en":"ar";
+  try{localStorage.setItem("nexora-lang",state.lang);}catch(e){}
+  applyLang();});
+$("downloadBtn").addEventListener("click",function(){
+  var rows=currentRows(),T=totals(rows),lv=state.levers;
+  var lines=["NEXORA — Branch Profit & Cash Intelligence (Portfolio Demo · Sample Data)",
+    "Baseline month: "+t("months")[state.period],
+    "Levers: price "+(lv.price>0?"+":"")+pct(lv.price)+", extra discount "+pct(lv.discount)+
+      ", collect "+lv.collect+" days faster, inventory "+(lv.inventory>0?"+":"")+lv.inventory+"%","",
+    "Revenue: "+money(T.rev)+" (baseline "+money(T.baseRev)+")",
+    "Real cash collected: "+money(T.rev-T.rec),
+    "Gross profit: "+money(T.gross)+"  Margin: "+pct(T.margin),
+    "Operating profit: "+money(T.profit)+" (baseline "+money(T.baseProfit)+")",
+    "Cash trapped: "+money(T.trapped)+" = inventory "+money(T.inv)+" + receivables "+money(T.rec),
+    "Trapped cash released: "+money(T.release),
+    "Cash effect this month: "+money(T.cashEffect),"","Per branch:"];
+  rows.forEach(function(r,i){lines.push("  "+BRANCHES[i].name+", "+BRANCHES[i].state+
+    " — revenue "+money(r.rev)+", operating profit "+money(r.profit)+
+    ", margin "+pct(r.margin)+", trapped "+money(r.trapped));});
+  var alerts=computeAlerts(BRANCHES,rows);
+  lines.push("","Leakage alerts: "+alerts.length);
+  alerts.forEach(function(a){lines.push("  ["+a.level+"] "+a.branch+" — "+a.type+" "+a.value.toFixed(1)+" (threshold "+a.threshold+")");});
+  lines.push("","Honest limits: invented sample data, no real clients or results.",
+    "A profit-and-cash decision lens — not an inventory system, no stock records, no point of sale.");
+  var blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="nexora-scenario-summary.txt";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+});
+try{
+  var savedTheme=localStorage.getItem("nexora-theme");
+  if(savedTheme)document.documentElement.setAttribute("data-theme",savedTheme);
+  if(localStorage.getItem("nexora-lang")==="ar")state.lang="ar";
+}catch(e){}
+applyLang();
+</script>
+</body>
+</html>
