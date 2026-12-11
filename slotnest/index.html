@@ -1087,6 +1087,7 @@ function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,
 function dateOf(iso){ const p = iso.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
 function addDays(iso, n){ const d = dateOf(iso); d.setDate(d.getDate()+n); return isoOf(d); }
 const TODAY = isoOf(new Date());
+const START_DATE = (new Date().getHours()*60+new Date().getMinutes() >= DAY_END-LEAD) ? addDays(TODAY,1) : TODAY; // after hours: open on tomorrow
 const DAYS = Array.from({length:7}, (_,i) => addDays(TODAY, i));
 function fmtDate(iso, style){
   const loc = lang === "ar" ? "ar-u-nu-latn" : "en-US";
@@ -1177,7 +1178,7 @@ function seedData(){
 }
 let DB = seedData();
 const state = {
-  service:"consult", provider:"any", date:TODAY, slot:null,
+  service:"consult", provider:"any", date:START_DATE, slot:null,
   view:"day", fProvider:"all", fStatus:"all", search:"",
   rsId:null, rsDate:TODAY, rsSlot:null, lastBookedId:null
 };
@@ -1811,5 +1812,19 @@ $("langAr").setAttribute("aria-pressed", String(lang === "ar"));
 applyTheme(document.documentElement.getAttribute("data-theme") || "light");
 renderAll();
 </script>
+
+<style id="portfolio-back-fix">
+.portfolio-back{position:fixed;left:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:rgba(8,18,38,.92);color:#fff!important;text-decoration:none;font:700 13.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.portfolio-back:hover{background:rgba(16,42,84,.96)}
+@media(max-width:900px){
+  nav,.topnav,.snav,.side-nav{overflow-x:auto!important;overflow-y:hidden;max-width:100vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar,.topnav::-webkit-scrollbar,.snav::-webkit-scrollbar,.side-nav::-webkit-scrollbar{display:none}
+  nav a,.topnav a,.snav a,.side-nav a,nav button,.topnav button{white-space:nowrap;flex:0 0 auto}
+  .steps,.stepper,.booking-steps{overflow-x:auto!important;max-width:100vw;scrollbar-width:none}
+  .steps>* ,.stepper>* ,.booking-steps>*{flex:0 0 auto}
+  .pill,.chip,.tag,.badge{white-space:normal!important;height:auto}
+}
+</style>
+<a class="portfolio-back" href="../" aria-label="Back to portfolio">← Portfolio · البورتفوليو</a>
 </body>
 </html>

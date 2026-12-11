@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CostForge — Production Costing for Small Factories</title>
+<title>CostForge — Production Costing for Small Factories · Portfolio Demo</title>
 <style>
   :root{
     --bg:#14100c; --bg2:#1d1712; --card:#241c15; --card2:#2c2219;
@@ -560,7 +560,7 @@ en:{knowCost:"Know Your True Cost",badge:"Portfolio Demo · Sample Data",
  materials:"Raw Materials",labor:"Labor",overhead:"Overhead",waste:"Waste",
  rMaterials:"Materials (batch)",rWaste:"Waste cost",rLabor:"Labor",rOverhead:"Overhead",
  rBatch:"Total batch cost",rUnit:"Unit cost",rPrice:"Suggested selling price",rProfit:"Profit per unit",
- noChange:"no change yet",productsWord:"products",unitsWord:"units in production",
+ noChange:"no change yet",productsWord:"products",productWord:"product",unitsWord:"units in production",
  profitMarginNote:m=>`at ${m}% profit margin`,
  ins1:(p,c)=>`Labor is ${p}% of unit cost and the biggest driver the owner controls — a half-hour saved per unit is worth about ${c} on every piece.`,
  ins2:(n,c)=>`${n} carries the highest unit cost at ${c}; it needs the most careful quoting.`,
@@ -597,7 +597,7 @@ ar:{knowCost:"اعرف تكلفتك الحقيقية",badge:"عرض أعمال �
  materials:"الخامات",labor:"الأجور",overhead:"المصروفات",waste:"الهالك",
  rMaterials:"الخامات (الدفعة)",rWaste:"تكلفة الهالك",rLabor:"الأجور",rOverhead:"المصروفات",
  rBatch:"إجمالي تكلفة الدفعة",rUnit:"تكلفة الوحدة",rPrice:"سعر البيع المقترح",rProfit:"ربح الوحدة",
- noChange:"لا تغيير بعد",productsWord:"منتجات",unitsWord:"وحدة قيد الإنتاج",
+ noChange:"لا تغيير بعد",productsWord:"منتجات",productWord:"منتج",unitsWord:"وحدة قيد الإنتاج",
  profitMarginNote:m=>`بهامش ربح ${m}٪`,
  ins1:(p,c)=>`الأجور ${p}٪ من تكلفة الوحدة وهي أكبر محرك يقدر صاحب المصنع يتحكم فيه — توفير نص ساعة في كل وحدة يساوي حوالي ${c} في كل قطعة.`,
  ins2:(n,c)=>`${n} صاحب أعلى تكلفة وحدة عند ${c}، وده اللي محتاج تسعير بحذر أكبر.`,
@@ -755,7 +755,7 @@ function renderMaterials(){
     }).filter(Boolean);
     return `<tr><td><b>${name(m)}</b></td><td>${lang==="ar"?m.unitAr:m.unitEn}</td>
       <td><input class="price-in" type="number" step="0.05" min="0" value="${m.price.toFixed(2)}" data-mat="${m.id}"></td>
-      <td>${usedIn.length} ${T[lang].productsWord}</td>
+      <td>${usedIn.length} ${usedIn.length===1?T[lang].productWord:T[lang].productsWord}</td>
       <td>${impacts.length ? impacts.join("<br>") : `<span class="impact flat">${T[lang].noChange}</span>`}</td></tr>`;
   }).join("");
   document.querySelectorAll(".price-in").forEach(inp => {
@@ -825,5 +825,19 @@ if (q.get("lang") === "ar") {
 }
 renderAll();
 </script>
+
+<style id="portfolio-back-fix">
+.portfolio-back{position:fixed;left:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:rgba(8,18,38,.92);color:#fff!important;text-decoration:none;font:700 13.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.portfolio-back:hover{background:rgba(16,42,84,.96)}
+@media(max-width:900px){
+  nav,.topnav,.snav,.side-nav{overflow-x:auto!important;overflow-y:hidden;max-width:100vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar,.topnav::-webkit-scrollbar,.snav::-webkit-scrollbar,.side-nav::-webkit-scrollbar{display:none}
+  nav a,.topnav a,.snav a,.side-nav a,nav button,.topnav button{white-space:nowrap;flex:0 0 auto}
+  .steps,.stepper,.booking-steps{overflow-x:auto!important;max-width:100vw;scrollbar-width:none}
+  .steps>* ,.stepper>* ,.booking-steps>*{flex:0 0 auto}
+  .pill,.chip,.tag,.badge{white-space:normal!important;height:auto}
+}
+</style>
+<a class="portfolio-back" href="../" aria-label="Back to portfolio">← Portfolio · البورتفوليو</a>
 </body>
 </html>

@@ -659,7 +659,7 @@ var I18N = {
     compareTitle:"Compare candidates", compareSub:"Side by side from the same live data — scores, experience, skills and next steps.",
     compareNow:"Compare now", clear:"Clear", close:"Close", cancel:"Cancel",
     stages:{applied:"Applied",screening:"Screening",interview:"Interview",assessment:"Assessment",offer:"Offer",hired:"Hired"},
-    open:"Open", paused:"Paused", candidates:"candidates", inInterview:"in interview+", hired:"hired", openings:"openings",
+    open:"Open", paused:"Paused", candidates:"candidates", inInterview:"in interview or beyond", hired:"hired", openings:"openings", opening:"opening",
     showing:function(a,b){return "Showing "+a+" of "+b+" candidates";},
     dropHere:"Drop candidates here", noScore:"Unrated", compareTick:"Compare",
     expYears:function(n){return n+" yrs";},
@@ -742,7 +742,7 @@ var I18N = {
     compareTitle:"مقارنة المرشحين", compareSub:"جنبًا إلى جنب من نفس البيانات الحية — التقييم والخبرة والمهارات والخطوة التالية.",
     compareNow:"قارن الآن", clear:"امسح", close:"إغلاق", cancel:"إلغاء",
     stages:{applied:"تم التقديم",screening:"الفرز",interview:"المقابلة",assessment:"التقييم العملي",offer:"العرض",hired:"تم التعيين"},
-    open:"مفتوحة", paused:"متوقفة", candidates:"مرشح", inInterview:"في المقابلة فأعلى", hired:"تم تعيينهم", openings:"شواغر",
+    open:"مفتوحة", paused:"متوقفة", candidates:"مرشح", inInterview:"في المقابلة فأعلى", hired:"تم تعيينهم", openings:"شواغر", opening:"شاغر",
     showing:function(a,b){return "عرض "+a+" من "+b+" مرشح";},
     dropHere:"أفلت المرشحين هنا", noScore:"بلا تقييم", compareTick:"قارن",
     expYears:function(n){return n+" سنوات";},
@@ -943,7 +943,7 @@ function renderJobsStrip(){
       +'<span class="dept">'+esc(job.dept)+'</span> '
       +'<span class="pill '+(job.status==="open"?"pill-open":"pill-paused")+'">'+(job.status==="open"?t("open"):t("paused"))+'</span>'
       +'<h3>'+esc(jobTitle(job))+'</h3>'
-      +'<div class="meta">'+esc(job.location)+' · '+esc(job.type)+' · '+job.openings+' '+t("openings")+'</div>'
+      +'<div class="meta">'+esc(job.location)+' · '+esc(job.type)+' · '+job.openings+' '+t(job.openings===1?"opening":"openings")+'</div>'
       +'<div class="stats"><div><b>'+inJob.length+'</b><span>'+t("candidates")+'</span></div>'
       +'<div><b>'+interviewing+'</b><span>'+t("inInterview")+'</span></div>'
       +'<div><b>'+hired+'</b><span>'+t("hired")+'</span></div></div></button>';
@@ -1011,7 +1011,7 @@ function renderJobsList(){
   $("jobs-list").innerHTML=state.jobs.map(function(job){
     var n=state.candidates.filter(function(c){return c.jobId===job.id;}).length;
     return '<div class="row"><div class="grow"><h3>'+esc(jobTitle(job))+'</h3>'
-      +'<div class="muted small">'+esc(job.dept)+' · '+esc(job.location)+' · '+esc(job.type)+' · '+job.openings+' '+t("openings")+'</div></div>'
+      +'<div class="muted small">'+esc(job.dept)+' · '+esc(job.location)+' · '+esc(job.type)+' · '+job.openings+' '+t(job.openings===1?"opening":"openings")+'</div></div>'
       +'<span class="pill '+(job.status==="open"?"pill-open":"pill-paused")+'">'+(job.status==="open"?t("open"):t("paused"))+'</span>'
       +'<span class="muted">'+t("jobCandidates")(n)+'</span>'
       +'<button class="btn btn-ghost" data-job-view="'+job.id+'">'+t("viewPipeline")+'</button>'
@@ -1516,5 +1516,19 @@ state=loadState();
 applyStaticTexts(); applyThemeIcons(); renderAll();
 setTimeout(function(){ ui.loading=false; renderBoard(); },500);
 </script>
+
+<style id="portfolio-back-fix">
+.portfolio-back{position:fixed;left:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:rgba(8,18,38,.92);color:#fff!important;text-decoration:none;font:700 13.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.portfolio-back:hover{background:rgba(16,42,84,.96)}
+@media(max-width:900px){
+  nav,.topnav,.snav,.side-nav{overflow-x:auto!important;overflow-y:hidden;max-width:100vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar,.topnav::-webkit-scrollbar,.snav::-webkit-scrollbar,.side-nav::-webkit-scrollbar{display:none}
+  nav a,.topnav a,.snav a,.side-nav a,nav button,.topnav button{white-space:nowrap;flex:0 0 auto}
+  .steps,.stepper,.booking-steps{overflow-x:auto!important;max-width:100vw;scrollbar-width:none}
+  .steps>* ,.stepper>* ,.booking-steps>*{flex:0 0 auto}
+  .pill,.chip,.tag,.badge{white-space:normal!important;height:auto}
+}
+</style>
+<a class="portfolio-back" href="../" aria-label="Back to portfolio">← Portfolio · البورتفوليو</a>
 </body>
 </html>
