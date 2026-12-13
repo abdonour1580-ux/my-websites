@@ -454,7 +454,7 @@ body{background:#F9F8FF;font-family:"Tajawal","Cairo","Noto Kufi Arabic","Segoe 
 @media(max-width:680px){.logo img{height:60px;max-width:108px}.logo{gap:8px}}
 
 /* review batch 2026-12-13: small phones, tablet band, price line */
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 .cat-circle img{mix-blend-mode:multiply}
 .cat-circles{grid-template-columns:repeat(8,minmax(0,1fr))}
 .cat-circle{min-width:0;overflow:hidden}
@@ -537,7 +537,7 @@ html,body{overflow-x:hidden}
 .cs-sample{font-size:12px;color:var(--muted);font-weight:700;padding:8px 16px 0}
 footer .foot-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 footer .foot-links a{color:var(--navy);font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-dialog.policy{border:none;border-radius:18px;max-width:min(520px,92vw);padding:24px;color:var(--ink)}
+dialog.policy{border:none;border-radius:18px;max-width:min(520px,92vw);padding:24px;color:var(--ink);inset:0;margin:auto}
 dialog.policy::backdrop{background:rgba(16,30,71,.45)}
 dialog.policy h2{color:var(--navy);margin-bottom:10px}
 dialog.policy button{min-height:44px;padding:10px 26px;border:none;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;margin-top:14px}
@@ -549,6 +549,20 @@ dialog.policy button{min-height:44px;padding:10px 26px;border:none;border-radius
 
 .cat-circle img[alt="الأدوات المنزلية"]{height:54px;max-width:80px;margin:-5px auto 0}
 @media(max-width:680px){.cat-circle img[alt="الأدوات المنزلية"]{height:46px;margin-top:-3px}}
+
+/* mobile recheck fixes 2026-12-13: iPhone widths */
+#all-products{scroll-margin-top:112px}
+@media(min-width:375px) and (max-width:430px){
+ .hero h1{font-size:31px;line-height:1.35}
+}
+@media(max-width:412px){
+ .wrap{padding:0 10px}
+ .header-in{padding-inline:10px;gap:8px}
+ .logo{gap:6px}
+ .logo img{height:44px;max-width:76px}
+ .logo-txt b{font-size:17px}
+ .logo-txt span{display:none}
+}
 </style>
 </head>
 <body>
