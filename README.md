@@ -2,7 +2,7 @@
 
 Live portfolio: https://abdonour1580-ux.github.io/my-websites/
 
-20 live demos of business systems and websites in Arabic and English: dashboards, booking, orders, inventory, branches and customer workflows. Every demo is sample data you can open and try.
+21 live demos of business systems and websites in Arabic and English: dashboards, booking, orders, inventory, branches and customer workflows. Every demo is sample data you can open and try.
 
 ## Demos
 
@@ -28,3 +28,4 @@ Live portfolio: https://abdonour1580-ux.github.io/my-websites/
 
 Open the portfolio and use the Arabic / English switch to view it in either language.
 - ClaimDesk — insurance claims review
+- StoreDesk — Arabic online store with cart and orders
