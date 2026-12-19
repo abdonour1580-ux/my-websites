@@ -508,10 +508,10 @@ header.nav-open nav.main a{padding:11px 14px;justify-content:flex-start}
       <div class="meta"><div class="pt">TradeDock</div><div class="pd" data-i18n="pTrade">Wholesale Trade Portal</div><div class="ps" data-i18n="demoTag">Portfolio Demo · Sample Data</div></div>
     </a>
 
-    <a class="proj" data-lang="ar" href="https://abdonour1580-ux.github.io/my-websites/balsam/" target="_blank" rel="noopener">
+    <a class="proj" data-lang="en" href="claimdesk/" target="_blank" rel="noopener">
       <span class="tag" data-i18n="liveTag">● Live Demo</span><span class="open" aria-hidden="true">↗</span>
-      <div class="art"><img loading="lazy" decoding="async" class="card-photo" src="img/balsam-card.svg" alt="Balsam demo screenshot" width="744" height="363"></div>
-      <div class="meta"><div class="pt">Balsam Medical Complex</div><div class="pd" data-i18n="pBalsam">Medical Website</div><div class="ps" data-i18n="demoTag">Portfolio Demo · Sample Data</div></div>
+      <div class="art"><img loading="lazy" decoding="async" class="card-photo" src="img/claimdesk.webp" alt="ClaimDesk insurance claims dashboard screenshot" width="744" height="363"></div>
+      <div class="meta"><div class="pt">ClaimDesk</div><div class="pd" data-i18n="pClaim">Insurance Claims Review — Evidence, Decisions &amp; Audit Log</div><div class="ps" data-i18n="demoTag">Portfolio Demo · Sample Data</div></div>
     </a>
 
     <a class="proj" data-lang="en" href="https://abdonour1580-ux.github.io/my-websites/fixroute/" target="_blank" rel="noopener">
@@ -630,10 +630,10 @@ header.nav-open nav.main a{padding:11px 14px;justify-content:flex-start}
       <div class="meta"><div class="pt">CommissionBoard</div><div class="pd" data-i18n="pCommission">Sales Commissions — Tiered Rates, Returns & Payout Approval</div><div class="ps" data-i18n="demoTag">Portfolio Demo · Sample Data</div></div>
     </a>
 
-    <a class="proj" data-lang="en" href="claimdesk/" target="_blank" rel="noopener">
+<a class="proj" data-lang="ar" href="https://abdonour1580-ux.github.io/my-websites/balsam/" target="_blank" rel="noopener">
       <span class="tag new" data-i18n="liveTag">● Live Demo</span><span class="open" aria-hidden="true">↗</span>
-      <div class="art"><img loading="lazy" decoding="async" class="card-photo" src="img/claimdesk.webp" alt="ClaimDesk insurance claims dashboard screenshot" width="744" height="465"></div>
-      <div class="meta"><div class="pt">ClaimDesk</div><div class="pd" data-i18n="pClaim">Insurance Claims Review — Evidence, Decisions &amp; Audit Log</div><div class="ps" data-i18n="demoTag">Portfolio Demo · Sample Data</div></div>
+      <div class="art"><img loading="lazy" decoding="async" class="card-photo" src="img/balsam-card.svg" alt="Balsam demo screenshot" width="744" height="465"></div>
+      <div class="meta"><div class="pt">Balsam Medical Complex</div><div class="pd" data-i18n="pBalsam">Medical Website</div><div class="ps" data-i18n="demoTag">Portfolio Demo · Sample Data</div></div>
     </a>
     <a class="proj" data-lang="en" href="laura/" target="_blank" rel="noopener">
       <span class="tag new" data-i18n="newTag">★ New Demo</span><span class="open" aria-hidden="true">↗</span>
@@ -792,6 +792,9 @@ if(location.hash === "#ar") setLang("ar");
     b.classList.add("active");
     var f=b.getAttribute("data-filter");
     cards.forEach(function(c){c.classList.toggle("hide",f!=="all"&&c.getAttribute("data-lang")!==f);});
+    var feat=document.querySelector("#projects");
+    var featVisible=feat.querySelectorAll(".proj:not(.hide)").length;
+    feat.style.display=featVisible?"":"none";
   });});
 })();
 </script>
