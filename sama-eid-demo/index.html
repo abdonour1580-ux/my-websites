@@ -497,6 +497,70 @@ nav{padding-bottom:.45rem}
  .newsletter-in{padding:1.6rem 1.1rem;border-radius:24px}
  .search-row{padding-bottom:.6rem}
 }
+
+/* ===== Desktop reference match 2026-12-25 (>=1024 only; mobile untouched) ===== */
+.desktop-only{display:none}
+@media(min-width:1024px){
+ .header-in,nav,.section,.offer-banner,.newsletter,.footer-in{max-width:1500px;padding-inline:2.5rem}
+ .hero-in{width:min(1500px,100%);padding:3rem 2.5rem}
+ .search-row{position:absolute;top:1.05rem;inset-inline-start:5.2rem;width:290px;max-width:290px;padding:0;z-index:2}
+ .search{max-width:290px;padding:.5rem .95rem}
+ nav{justify-content:space-between;gap:.6rem;padding-bottom:.8rem}
+ nav a{padding:.45rem 1.35rem}
+ .hero{min-height:clamp(410px,33vw,530px)}
+ .hero-copy{width:46%}
+ .hero h1{font-size:clamp(3rem,4.3vw,4.7rem)}
+ .section{padding-block:3.2rem}
+ #catsSection{padding-top:2.4rem;padding-bottom:2.2rem;position:relative}
+ #catsSection .section-head{display:none}
+ #catsSection:before,#catsSection:after{content:"";position:absolute;top:50%;width:130px;height:98px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%2790%27%20viewBox%3D%270%200%20120%2090%27%20fill%3D%27none%27%20stroke%3D%27%23B18A50%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M8%2082C38%2058%2072%2034%20112%2010%27/%3E%3Cpath%20d%3D%27M30%2066c-2-12%203-22%2014-28%201%2012-4%2022-14%2028Z%27/%3E%3Cpath%20d%3D%27M52%2050c-1-12%205-21%2016-26%200%2012-6%2021-16%2026Z%27/%3E%3Cpath%20d%3D%27M76%2034c0-11%206-19%2017-23-1%2011-7%2019-17%2023Z%27/%3E%3Cpath%20d%3D%27M38%2060c10%203%2020%201%2028-6-9-4-19-2-28%206Z%27/%3E%3Cpath%20d%3D%27M62%2044c10%202%2019-1%2026-8-9-3-18%200-26%208Z%27/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85;pointer-events:none}
+ #catsSection:before{inset-inline-start:2.2rem}
+ #catsSection:after{inset-inline-end:2.2rem;transform:translateY(-50%) scaleX(-1)}
+ .cats{max-width:1240px;gap:2rem}
+ .cat .cat-circle{width:172px;margin-inline:auto}
+ .offer-in{min-height:215px;border-radius:28px}
+ .grid{grid-template-columns:repeat(4,1fr);gap:1.25rem}
+ .card{flex-direction:column;min-height:0}
+ .card-media{flex:none;aspect-ratio:16/10.5}
+ .card-body{padding:1rem 1.05rem 1.1rem}
+ .strip{grid-template-columns:repeat(3,1fr);gap:1.25rem}
+ .trust{border-block:1px solid #ecd2c9;padding-block:.4rem}
+ .trust-item{border:0;background:transparent;box-shadow:none;border-radius:0;padding:1rem .8rem}
+ .about{background:linear-gradient(90deg,#f7e3dc,#fdf3ee 55%,#f9e9e2);color:#39232B}
+ .about .section{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:stretch;text-align:start;justify-content:stretch}
+ .about .section>div:first-child{display:flex;flex-direction:column;justify-content:center;padding:1rem 1.5rem}
+ .about h2{color:#790D32}
+ .about p{color:#65444d}
+ .gift-panel{display:flex;flex-direction:column;justify-content:center;gap:.45rem;background:radial-gradient(120% 170% at 15% 10%,#8a123c,#590B25 60%);color:#fff;border-radius:26px;padding:2rem 2.2rem;box-shadow:0 18px 40px rgba(88,29,48,.16)}
+ .gift-panel h2{color:#f3d9b8;font-size:2rem}
+ .gift-panel p{color:#EBD0C8}
+ .gift-panel .btn{align-self:flex-start;margin-top:.6rem;background:#B18A50;color:#fff}
+ .newsletter{padding-bottom:0}
+ .newsletter-in{display:flex;align-items:center;justify-content:space-between;gap:2rem;text-align:start;border-radius:22px 22px 0 0;padding:1.35rem 2.2rem}
+ .newsletter-in p{margin:.25rem 0 0}
+ .newsletter form{flex-wrap:nowrap}
+ footer{background:#590B25;color:#FFF8F1;border-top:0;padding-bottom:0}
+ .footer-in{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2.6rem;padding-block:2.8rem 2.2rem}
+ footer h3{color:#f3d9b8}
+ footer p,footer a,footer .footer-link{color:#EBD0C8}
+ footer .brand-name{color:#f3d9b8}
+ footer .brand-sub{color:#d9c39a}
+ .copyright{border-top:1px solid rgba(177,138,80,.4);color:#EBD0C8}
+ .desktop-only{display:block}
+}
+@media(min-width:1024px) and (max-width:1280px){
+ .search-row{width:220px;max-width:220px;inset-inline-start:4.6rem}
+ .search{max-width:220px}
+ #catsSection:before,#catsSection:after{display:none}
+ .cat .cat-circle{width:148px}
+}
+
+@media(min-width:1024px){
+ .header-side:not(.end) .icon-btn:nth-child(2){display:none}
+ header.scrolled .search-row{top:.5rem}
+ header.scrolled .search{padding:.38rem .9rem}
+ .gift-panel.desktop-only{display:flex}
+}
 </style></head>
 <body>
 <div class="service-bar"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8Zm0 0s4 0 4-2.5S12 3 12 8Z"/></svg>عروض الإطلاق قريبًا</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>الدفع عند الاستلام</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>شحن للمحافظات</span></div>
@@ -536,12 +600,12 @@ nav{padding-bottom:.45rem}
 <div class="trust-item"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M3 13h3v6H3zM18 13h3v6h-3zM20 19c0 2-2 3-5 3"/></svg><h3>خدمة عملاء</h3><p>كلمينا واتساب لأي استفسار عن منتج أو طلبك.</p></div>
 </div></section>
 
-<section class="about" id="about"><div class="section"><div><h2>عن SAMA EID</h2><p>عالم مصري راقٍ للعطور والبادي كير وباقات العروسة، مصمم عشان تلاقي منتجك وسعره وتطلبي بسهولة من مكان رسمي واحد.</p><p>هذا نموذج تجريبي، والأسعار والصور المعروضة للتوضيح قبل الإطلاق الرسمي.</p></div></div></section>
+<section class="about" id="about"><div class="section"><div><h2>عن SAMA EID</h2><p>عالم مصري راقٍ للعطور والبادي كير وباقات العروسة، مصمم عشان تلاقي منتجك وسعره وتطلبي بسهولة من مكان رسمي واحد.</p><p>هذا نموذج تجريبي، والأسعار والصور المعروضة للتوضيح قبل الإطلاق الرسمي.</p></div><div class="gift-panel desktop-only"><h2>مجموعات هدايا فاخرة</h2><p>لأنك تستحقين الأفضل دائمًا — اختيارات جاهزة للإهداء بهوية SAMA EID.</p><a class="btn" href="#offers">اكتشفي مجموعات الهدايا ←</a></div></div></section>
 </main>
 
 <div class="newsletter"><div class="newsletter-in"><h2>خليكي أول من يعرف</h2><p>اشتركي في نشرة SAMA EID عشان توصلك عروض الإطلاق والمنتجات الجديدة أول بأول.</p><form id="newsForm"><input id="newsEmail" type="email" placeholder="بريدك الإلكتروني" aria-label="البريد الإلكتروني"><button type="submit">اشتركي</button></form></div></div>
 
-<footer><div class="footer-in"><div><div class="brand-name" style="font-size:2rem">SAMA EID</div><div class="brand-sub">BEAUTY · FRAGRANCE · BRIDAL</div><p style="margin-top:1rem">عطور وبادي كير وباقات عروسة بهوية راقية وتجربة طلب سهلة.</p><button type="button" class="wa-btn footer-wa" onclick="contactWhatsApp()">كلمينا واتساب</button></div><div><h3>الأقسام</h3><a href="#shop">تسوقي الكل</a><a href="#bridal">عالم العروسة</a><a href="#quiz">اكتشفي عطرك</a></div><div><h3>مساعدة</h3><a href="#about">عن SAMA EID</a><button type="button" class="footer-link" onclick="openPolicy()">سياسة الاستبدال والاسترجاع</button><button type="button" class="footer-link" onclick="openCart()">حقيبة التسوق</button><button type="button" class="footer-link" onclick="toast('بيانات الطلب بتتبعت واتساب بس، ومش بتتسجل في قاعدة بيانات في النموذج')">الخصوصية</button><p style="margin-top:.6rem">الدفع المتاح: عند الاستلام</p></div></div><div class="copyright">© SAMA EID — نموذج تجريبي · جميع الأسعار توضيحية</div></footer>
+<footer><div class="footer-in"><div><div class="brand-name" style="font-size:2rem">SAMA EID</div><div class="brand-sub">BEAUTY · FRAGRANCE · BRIDAL</div><p style="margin-top:1rem">عطور وبادي كير وباقات عروسة بهوية راقية وتجربة طلب سهلة.</p><button type="button" class="wa-btn footer-wa" onclick="contactWhatsApp()">كلمينا واتساب</button></div><div><h3>الأقسام</h3><a href="#shop">تسوقي الكل</a><a href="#bridal">عالم العروسة</a><a href="#quiz">اكتشفي عطرك</a></div><div><h3>مساعدة</h3><a href="#about">عن SAMA EID</a><button type="button" class="footer-link" onclick="openPolicy()">سياسة الاستبدال والاسترجاع</button><button type="button" class="footer-link" onclick="openCart()">حقيبة التسوق</button><button type="button" class="footer-link" onclick="toast('بيانات الطلب بتتبعت واتساب بس، ومش بتتسجل في قاعدة بيانات في النموذج')">الخصوصية</button><p style="margin-top:.6rem">الدفع المتاح: عند الاستلام</p></div><div class="desktop-only"><h3>تواصل ودفع</h3><p>طلبك يوصلنا واتساب بعد مراجعته معاكي.</p><p style="margin-top:.6rem">الدفع عند الاستلام داخل مصر</p><p>الشحن يُحدد حسب المحافظة عند تأكيد الطلب</p></div></div><div class="copyright">© SAMA EID — نموذج تجريبي · جميع الأسعار توضيحية</div></footer>
 
 <nav class="bottom-nav" aria-label="تنقل سريع">
  <a href="#top" class="on"><span class="bn-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a>
