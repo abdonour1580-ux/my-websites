@@ -59,6 +59,8 @@ footer{background:#fff;border-top:1px solid var(--line)}.footer-in{max-width:124
 .hero h1,.hero h1 .hero-line{white-space:normal;overflow-wrap:break-word}
 .card:focus-visible{outline:3px solid #B18A50;outline-offset:3px}
 .co-label{font-weight:900;color:var(--wine);font-size:.92rem;margin-bottom:-.35rem}
+@media(max-width:900px){.shop-layout{grid-template-columns:1fr}.side{order:2;position:static}}
+@media(max-width:640px){.toast{bottom:calc(9.6rem + env(safe-area-inset-bottom,0px))}}
 @media(min-width:641px) and (max-width:1023px){
  .header-in{grid-template-columns:auto minmax(0,1fr) auto;padding:.35rem 1rem .15rem!important;gap:.5rem}
  .se-mark{width:46px!important;height:46px!important}
@@ -893,6 +895,8 @@ button:disabled{cursor:not-allowed!important;opacity:.55}
 }
 </style>
 <style id="report-fixes-style">
+@media(max-width:900px){.shop-layout{grid-template-columns:1fr}.side{order:2;position:static}}
+@media(max-width:640px){.toast{bottom:calc(9.6rem + env(safe-area-inset-bottom,0px))}}
 .hero{height:auto;max-height:none}
 .hero-copy{height:auto}
 .hero h1,.hero h1 .hero-line{white-space:normal;overflow-wrap:break-word}
@@ -1002,7 +1006,7 @@ const normAr=t=>String(t||"").toLocaleLowerCase("ar").replace(/[ً-ٰٟ]/g,"").r
 function productHaystack(p){let tags="";if(p.cat==="women")tags+=" عطر عطور برفيوم برفان نسائي نسائيه حريمي";if(p.cat==="men")tags+=" عطر عطور برفيوم برفان رجالي رجاليه";if(p.cat==="body")tags+=" بادي كير عنايه بالجسم بشرة";if(p.cat==="bridal"){tags+=" عروسه عرايس زفاف هديه بوكس";if(p.name.includes("برفيوم"))tags+=" عطر عطور برفيوم برفان"}return normAr(p.name+" "+p.desc+" "+CATS[p.cat]+tags)}
 const PERFUME_TERMS=new Set(["عطر","عطور","برفيوم","برفان","perfume"]);function isPerfume(p){return p.cat==="women"||p.cat==="men"||(p.cat==="bridal"&&p.name.includes("برفيوم"))}function productMatches(p,q){const terms=normAr(q).split(/\s+/).filter(Boolean);if(!terms.length)return true;const hay=productHaystack(p);return terms.every(t=>PERFUME_TERMS.has(t)?isPerfume(p):hay.includes(t))}
 function countLabel(n){return n===1?"منتج واحد":n===2?"منتجان":n>=3&&n<=10?n+" منتجات":n+" منتجًا"}
-function loadIdSet(key,valid){try{const v=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(v))return new Set();return new Set(v.map(Number).filter(id=>valid.includes(id)))}catch(e){return new Set()}}
+function loadIdSet(key,valid){const clean=arr=>Array.isArray(arr)?new Set(arr.map(Number).filter(id=>valid.includes(id))):new Set();try{const raw=localStorage.getItem(key);const set=clean(JSON.parse(raw||"[]"));const cleaned=JSON.stringify([...set]);if(raw!==cleaned){try{localStorage.setItem(key,cleaned)}catch(e2){}}return set}catch(e){try{localStorage.setItem(key,"[]")}catch(e2){}return new Set()}}
 let activeCat="all", sortMode="default", cart={}, favorites=loadIdSet("sama_favorites",PRODUCTS.map(p=>p.id)), bundle=loadIdSet("sama_bundle",BUNDLE_IDS), quizAnswers={};
 try{cart=JSON.parse(localStorage.getItem("sama_cart_v3")||"{}")}catch(e){cart={}}
 const fmt=n=>Number(n).toLocaleString("en-US")+" جنيه", byId=id=>PRODUCTS.find(p=>p.id===id), $=id=>document.getElementById(id);
@@ -1022,8 +1026,8 @@ function setSort(v){sortMode=v;renderGrid()}
 function clearSearchFilter(){$("search").value="";activeCat="all";renderFilters();renderGrid()}
 function renderGrid(){const q=$("search").value.trim().toLocaleLowerCase("ar");let list=PRODUCTS.filter(p=>(activeCat==="all"||p.cat===activeCat)&&productMatches(p,q));if(sortMode==="low")list=[...list].sort((a,b)=>a.price-b.price);else if(sortMode==="high")list=[...list].sort((a,b)=>b.price-a.price);$("resultsCount").textContent=countLabel(list.length);
 $("grid").innerHTML=list.length?list.map(p=>`<article class="card" tabindex="0" role="link" aria-label="فتح ${esc(p.name)}" onclick="openDetail(${p.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openDetail(${p.id})}"><div class="card-media"><img src="${esc(IMGS[p.img])}" alt="${esc(p.name)}" loading="lazy" decoding="async">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<button class="fav ${favorites.has(p.id)?'active':''}" onclick="event.stopPropagation();toggleFav(${p.id})" aria-label="المفضلة">♥</button></div><div class="card-body"><h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p><div class="price">${fmt(p.price)}</div><div class="price-note">سعر توضيحي</div><button class="add" data-add="${p.id}" onclick="event.stopPropagation();addToCart(${p.id},1,false,this)">أضيفي للسلة</button></div></article>`).join(""):`<div class="empty">لا توجد منتجات مطابقة لبحثك داخل القسم المختار الآن.<br><button class="clear-btn" onclick="clearSearchFilter()">مسح البحث والفلتر</button></div>`}
-function toggleFav(id){if(!byId(id))return;favorites.has(id)?favorites.delete(id):favorites.add(id);safeSet("sama_favorites",JSON.stringify([...favorites]));renderGrid()}
-function addToCart(id,qty=1,quiet=false,btn=null){if(!byId(id))return;cart[id]=Math.min(MAX_QTY,(cart[id]||0)+Math.max(1,Math.floor(Number(qty)||1)));saveCart();renderCart();if(btn&&btn.classList.contains("add")){const old=btn.textContent;btn.textContent="اتضافت ✓";btn.classList.add("added");btn.disabled=true;setTimeout(()=>{btn.textContent=old;btn.classList.remove("added");btn.disabled=false},1600)}if(!quiet)toast("اتضافت للسلة: "+byId(id).name)}
+function toggleFav(id){if(!byId(id))return;favorites.has(id)?favorites.delete(id):favorites.add(id);safeSet("sama_favorites",JSON.stringify([...favorites]));renderGrid();renderFavCount();renderStrips();if(document.body.classList.contains("page-mode")&&(location.hash.startsWith("#/wishlist")||location.hash.startsWith("#/product")))route()}
+function addToCart(id,qty=1,quiet=false,btn=null){if(!byId(id))return;cart[id]=Math.min(MAX_QTY,(cart[id]||0)+Math.max(1,Math.floor(Number(qty)||1)));const saved=saveCart();renderCart();if(btn&&btn.classList.contains("add")){const old=btn.textContent;btn.textContent="اتضافت ✓";btn.classList.add("added");btn.disabled=true;setTimeout(()=>{btn.textContent=old;btn.classList.remove("added");btn.disabled=false},1600)}if(!quiet)toast(saved?"اتضافت للسلة: "+byId(id).name:"اتضافت للسلة دلوقتي، بس مش هتتحفظ على جهازك لو قفلتي الصفحة")}
 function changeQty(id,d){cart[id]=Math.min(MAX_QTY,(cart[id]||0)+d);if(cart[id]<=0)delete cart[id];saveCart();renderCart()}
 function removeItem(id){delete cart[id];saveCart();renderCart()}
 function renderCart(){const q=cartQty();$("cartCount").textContent=q;$("floatCount").textContent=q;document.querySelector(".float-cart").classList.toggle("has-items",q>0)}
@@ -1036,7 +1040,7 @@ const total=[...bundle].reduce((s,id)=>s+byId(id).price,0);$("bundleTotal").text
 function saveBundle(){return safeSet("sama_bundle",JSON.stringify([...bundle]))}
 function toggleBundle(id){const idx=BUNDLE_IDS.indexOf(id);const hadFocus=document.activeElement&&document.activeElement.classList.contains("bundle-item");bundle.has(id)?bundle.delete(id):bundle.add(id);saveBundle();renderBundle();if(hadFocus){const el=document.querySelectorAll(".bundle-item")[idx];if(el)el.focus()}}
 function clearBundle(){bundle.clear();saveBundle();renderBundle();toast("اتمسح اختيار الباقة")}
-function addBundle(){if(!bundle.size)return toast("اختاري قطعة واحدة على الأقل من باقة العروسة");bundle.forEach(id=>{const k="b"+id;cart[k]=Math.min(MAX_QTY,(cart[k]||0)+1)});bundle.clear();saveBundle();renderBundle();saveCart();renderCart();const bb=$("bundleAddBtn");if(bb){bb.textContent="الباقة اتضافت ✓";setTimeout(()=>bb.textContent="أضيفي الباقة للسلة",3000)}toast("اتضافت باقة العروسة للسلة");openCart()}
+let bundleBusy=false;function addBundle(){const bb=$("bundleAddBtn");if(bundleBusy||(bb&&bb.disabled))return;if(!bundle.size)return toast("اختاري قطعة واحدة على الأقل من باقة العروسة");bundleBusy=true;bundle.forEach(id=>{const k="b"+id;cart[k]=Math.min(MAX_QTY,(cart[k]||0)+1)});bundle.clear();saveBundle();renderBundle();saveCart();renderCart();if(bb){bb.disabled=true;bb.textContent="الباقة اتضافت ✓";setTimeout(()=>{bb.disabled=false;bb.textContent="أضيفي الباقة للسلة";bundleBusy=false},3000)}else{bundleBusy=false}toast("اتضافت باقة العروسة للسلة");openCart()}
 const QUIZ=[{q:"بتحبي الريحة تكون ناعمة ولا قوية ولا منعشة؟",opts:[["ناعمة","soft"],["قوية","strong"],["منعشة","fresh"]]},{q:"هتستخدمي العطر في اليوم العادي ولا المناسبات؟",opts:[["اليوم العادي","day"],["المناسبات","night"],["الاتنين","both"]]},{q:"بتحبي الورد والفانيليا ولا العود والعنبر ولا الحمضيات والمسك؟",opts:[["الورد والفانيليا","floral"],["العود والعنبر","oud"],["الحمضيات والمسك","citrus"]]}];
 function renderQuiz(){$("quizGrid").innerHTML=QUIZ.map((item,i)=>`<div class="question"><h3>${(i+1)}. ${esc(item.q)}</h3><div class="options">${item.opts.map(([label,val])=>`<button class="option ${quizAnswers[i]===val?'selected':''}" onclick="answerQuiz(${i},'${esc(val)}')">${esc(label)}</button>`).join("")}</div></div>`).join("")}
 function answerQuiz(i,val){quizAnswers[i]=val;renderQuiz();if(Object.keys(quizAnswers).length===3)showQuizResult()}
@@ -1044,7 +1048,7 @@ function showQuizResult(){const fam=quizAnswers[2],when=quizAnswers[1];let id=1,
 let removedCat=null;function restoreFilter(){if(!removedCat)return;activeCat=removedCat;removedCat=null;$("filterNotice").classList.remove("show");renderFilters();renderGrid()}$("search").addEventListener("input",()=>{const v=$("search").value.trim();if(v&&activeCat!=="all"){removedCat=activeCat;activeCat="all";renderFilters();const n=$("filterNotice");n.innerHTML=`<span>اتشال فلتر «${esc(CATS[removedCat])}» عشان البحث يشمل كل المنتجات</span><button type="button" onclick="restoreFilter()">رجّعي الفلتر</button>`;n.classList.add("show")}if(!v){removedCat=null;$("filterNotice").classList.remove("show")}renderGrid()});$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector("#shop").scrollIntoView({behavior:"smooth"})}});
 let pendingOrderLines=null;const normPhone=v=>String(v).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 function contactWhatsApp(){if(!WHATSAPP_NUMBER)return toast("رقم واتساب المتجر هيتفعّل قبل الإطلاق الرسمي");window.open("https://wa.me/"+WHATSAPP_NUMBER,"_blank")}
-function confirmOrder(){if(!pendingOrderLines)return;if(!WHATSAPP_NUMBER)return toast("رقم واتساب المتجر هيتفعّل قبل الإطلاق الرسمي");const opened=window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(pendingOrderLines.join("\n")),"_blank");if(opened){cart={};pendingOrderLines=null;saveCart();renderCart();toast("اتفتح واتساب برسالة طلبك، واتفضت السلة")}}
+let orderBusy=false;function confirmOrder(){if(!pendingOrderLines||orderBusy)return;if(!WHATSAPP_NUMBER)return toast("رقم واتساب المتجر هيتفعّل قبل الإطلاق الرسمي");orderBusy=true;const opened=window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(pendingOrderLines.join("\n")),"_blank");if(opened){cart={};pendingOrderLines=null;saveCart();renderCart();toast("اتفتح واتساب برسالة طلبك، واتفضت السلة")}setTimeout(()=>{orderBusy=false},1000)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePolicy();closeCart();closeFavs();closeDetail()}});
 
 const HERO_SLIDES=[["<span class=\"hero-line\">جمالك.. بتفاصيله</span><span class=\"hero-line hero-line-brand\">مع <span class=\"gold\">SAMA</span></span>","عناية فاخرة.. لإطلالة أكثر إشراقًا","center"],["عطرك.. توقيعك","اختاري من عطور نسائية ورجالية بأسعار معلنة","22% center"],["باقة عروسة تليق بيكي","اجمعي قطع باقتك بنفسك والسعر يتجمع لحظيًا","42% center"]];
@@ -1057,13 +1061,11 @@ function renderFavs(){const list=[...favorites].map(byId).filter(Boolean);$("fav
 const DETAIL={women:["100 مل (توضيحي)","رشي على نقاط النبض من مسافة قصيرة، وتجنبي فرك المعصمين بعد الرش."],men:["100 مل (توضيحي)","رشات خفيفة على الرقبة والمعصم قبل الخروج."],body:["حجم توضيحي يُؤكد قبل الإطلاق","استخدميه ضمن روتين العناية اليومي أو الأسبوعي حسب نوع المنتج."],bridal:["بوكس هدية (المحتويات توضيحية)","جاهز للإهداء، وتُؤكد المحتويات النهائية مع صاحبة المتجر قبل الطلب."]};
 function openDetail(id){const p=byId(id);const[size,use]=DETAIL[p.cat];$("detailBody").innerHTML=`<img class="hero-img" src="${esc(IMGS[p.img])}" alt="${esc(p.name)}"><h2>${esc(p.name)}</h2><p style="color:#5d4048;line-height:1.8;margin-top:.4rem">${esc(p.desc)}</p><div class="detail-meta"><div><b>الحجم:</b> ${esc(size)}</div><div><b>طريقة الاستخدام:</b> ${esc(use)}</div><div><b>القسم:</b> ${esc(CATS[p.cat])}</div></div><div class="price">${fmt(p.price)}</div><div class="price-note">سعر توضيحي — يُؤكد السعر النهائي قبل الإطلاق</div><button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="addToCart(${p.id});closeDetail()">أضيفي للسلة</button>`;$("detailModal").classList.add("show");document.body.style.overflow="hidden"}
 function closeDetail(){$("detailModal").classList.remove("show");document.body.style.overflow=""}
-const _toggleFav=toggleFav;toggleFav=function(id){_toggleFav(id);renderFavCount()};
 let scrollTick=false;addEventListener("scroll",()=>{if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{const h=document.querySelector("header");if(scrollY>140)h.classList.add("scrolled");else if(scrollY<80)h.classList.remove("scrolled");scrollTick=false})},{passive:true});
 const navLinks=[...document.querySelectorAll("header nav a")];const navObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+en.target.id))}})},{rootMargin:"-35% 0px -55% 0px"});["shop","bridal","quiz","about"].forEach(id=>{const el=$(id);if(el)navObs.observe(el)});
 
 function cardHTML(p){return `<article class="card" tabindex="0" role="link" aria-label="فتح ${esc(p.name)}" onclick="openDetail(${p.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openDetail(${p.id})}"><div class="card-media"><img src="${esc(IMGS[p.img])}" alt="${esc(p.name)}" loading="lazy" decoding="async">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<button class="fav ${favorites.has(p.id)?'active':''}" onclick="event.stopPropagation();toggleFav(${p.id})" aria-label="المفضلة">♥</button></div><div class="card-body"><h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p><div class="price">${fmt(p.price)}</div><div class="price-note">سعر توضيحي</div><button class="add" onclick="event.stopPropagation();addToCart(${p.id},1,false,this)">أضيفي للسلة</button></div></article>`}
 function renderStrips(){$("latestStrip").innerHTML=[18,17,16].map(id=>cardHTML(byId(id))).join("");$("careStrip").innerHTML=[7,16,17].map(id=>cardHTML(byId(id))).join("");$("giftStrip").innerHTML=[10,11,18].map(id=>cardHTML(byId(id))).join("")}
-const _tg=toggleFav;toggleFav=function(id){_tg(id);renderStrips()};
 $("newsForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newsEmail").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return toast("اكتبي بريد إلكتروني صحيح");toast("النشرة هتتفعّل قبل الإطلاق الرسمي، ولسه ما حفظناش بريدك")});
 renderStrips();
 renderCats();renderFilters();renderGrid();renderBundle();renderQuiz();new IntersectionObserver(es=>{es.forEach(en=>document.querySelector(".float-cart").classList.toggle("float-hidden",en.isIntersecting&&en.intersectionRatio>0.25))},{threshold:[0,.25,.6]}).observe($("quizResult"));renderCart();renderFavCount();
@@ -1173,7 +1175,7 @@ function renderCheckout(){
  });
 }
 function renderConfirm(){
- if(!pendingOrderLines){location.hash="#/cart";return}
+ if(!pendingOrderLines||!validCartEntries().length){location.hash="#/cart";return}
  setPage(`<div class="page">${crumb([{t:"إتمام الطلب",href:"#\/checkout"},{t:"مراجعة وتأكيد"}])}
  <div class="panel confirm-box"><div class="big-ic">✓</div><h1 style="font-size:1.8rem">راجعي طلبك قبل الإرسال</h1>
  <p class="lead" style="margin-inline:auto">طلبك جاهز في رسالة واتساب. دوسي تأكيد عشان تفتح الرسالة وتبعتيها بنفسك، والطلب لا يُعتبر مؤكدًا إلا بعد مراجعته مع صاحبة المتجر.</p>
@@ -1211,9 +1213,9 @@ window.route=function(){
  const parts=h.slice(2).split("?")[0].split("/");
  const qs=new URLSearchParams(h.split("?")[1]||"");
  const page=parts[0];
- if(page==="shop"){pageState={cat:"all",max:MAX_PRICE,sort:"default",q:""};renderShopPage()}
- else if(page==="cat"){const c=parts[1]||"all";if(!Object.prototype.hasOwnProperty.call(CATS,c)){location.hash="#/shop";return}pageState={cat:c,max:MAX_PRICE,sort:"default",q:""};renderShopPage()}
- else if(page==="search"){pageState={cat:"all",max:MAX_PRICE,sort:"default",q:qs.get("q")||""};renderShopPage()}
+ if(page==="shop"){pageState.cat="all";pageState.q="";renderShopPage()}
+ else if(page==="cat"){const c=parts[1]||"all";if(!Object.prototype.hasOwnProperty.call(CATS,c)){location.hash="#/shop";return}pageState.cat=c;pageState.q="";renderShopPage()}
+ else if(page==="search"){pageState.cat="all";pageState.q=qs.get("q")||"";renderShopPage()}
  else if(page==="product"){renderProduct(+parts[1])}
  else if(page==="cart"){renderCartPage()}
  else if(page==="checkout"){renderCheckout()}
@@ -1230,14 +1232,11 @@ addEventListener("hashchange",route);
 openDetail=function(id){location.hash="#/product/"+id};
 openFavs=function(){location.hash="#/wishlist"};
 document.querySelectorAll("header nav a").forEach(a=>{
- const t=a.textContent.trim();
- if(t==="تسوقي الكل")a.href="#/shop";
- else if(t==="عالم العروسة")a.href="#/cat/bridal";
- else if(t==="اكتشفي عطرك")a.href="#quiz";
- else if(t==="عطور نسائية")a.href="#/cat/women";
-  else if(t==="عناية بالجسم")a.href="#/cat/body";
- else if(t==="عن SAMA EID")a.href="#/about";
+ const h=a.getAttribute("href");
  a.removeAttribute("onclick");
+ if(h==="#shop")a.href="#/shop";
+ else if(h==="#bridal")a.href="#/cat/bridal";
+ else if(h==="#about")a.href="#/about";
 });
 const brand=document.querySelector(".brand");if(brand)brand.href="#/";
 document.querySelectorAll(".icon-btn").forEach(b=>{
@@ -1270,7 +1269,6 @@ $("search").addEventListener("keydown",e=>{
 });
 
 const _setCat=setCat;setCat=function(k,scroll=false){if(scroll){location.hash="#/cat/"+k;return}_setCat(k,false)};
-const _tf=toggleFav;toggleFav=function(id){_tf(id);if(document.body.classList.contains("page-mode")&&(location.hash.startsWith("#/wishlist")||location.hash.startsWith("#/product")))route()};
 document.querySelectorAll('a[href="#shop"]').forEach(a=>a.href="#/shop");
 route();
 })();
