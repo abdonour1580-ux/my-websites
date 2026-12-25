@@ -650,4 +650,268 @@ const _tg=toggleFav;toggleFav=function(id){_tg(id);renderStrips()};
 $("newsForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newsEmail").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return toast("اكتبي بريد إلكتروني صحيح");$("newsEmail").value="";toast("تمام، هنبعت لك جديد SAMA EID على بريدك")});
 renderStrips();
 renderCats();renderFilters();renderGrid();renderBundle();renderQuiz();new IntersectionObserver(es=>{es.forEach(en=>document.querySelector(".float-cart").classList.toggle("float-hidden",en.isIntersecting&&en.intersectionRatio>0.25))},{threshold:[0,.25,.6]}).observe($("quizResult"));renderCart();renderFavCount();
-</script></body></html>
+</script><!-- ===== Full store pages (SPA views) 2026-12-25 ===== -->
+<style>
+#pageView{display:none}
+body.page-mode #pageView{display:block}
+body.page-mode main,body.page-mode .newsletter{display:none}
+.page{max-width:1240px;margin:auto;padding:1.6rem 1rem 3.6rem}
+.crumb{color:var(--muted);font-weight:700;font-size:.9rem;margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.crumb a{color:var(--burgundy)}
+.page h1{color:var(--wine);font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.3}
+.page .lead{color:#65444d;line-height:1.85;margin:.6rem 0 1.4rem;max-width:760px}
+.cat-banner{position:relative;border-radius:28px;overflow:hidden;margin-bottom:1.6rem;border:1px solid #e8cdbd;min-height:180px;display:flex;align-items:flex-end}
+.cat-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(89,11,37,.78),rgba(89,11,37,.05) 65%)}
+.cat-banner .cb-in{position:relative;z-index:2;color:#fff;padding:1.6rem}
+.cat-banner h1{color:#fff}.cat-banner p{color:#EBD0C8;font-weight:700}
+.shop-layout{display:grid;grid-template-columns:250px 1fr;gap:1.4rem;align-items:start}
+.side{background:#fff;border:1px solid var(--line);border-radius:24px;padding:1.2rem;position:sticky;top:170px}
+.side h3{color:var(--wine);margin-bottom:.7rem}
+.side .filter{display:block;width:100%;text-align:right;margin-bottom:.45rem}
+.side label{font-weight:800;color:var(--wine);display:block;margin:1rem 0 .4rem}
+.side input[type=range]{width:100%;accent-color:var(--burgundy)}
+.side .price-val{color:var(--burgundy);font-weight:900}
+.page-tools{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.page-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.pd{display:grid;grid-template-columns:1.05fr 1fr;gap:2rem;align-items:start}
+.pd-gallery .main-img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:28px;border:1px solid #e8cdbd}
+.pd-thumbs{display:flex;gap:.6rem;margin-top:.7rem}
+.pd-thumbs button{border:2px solid transparent;border-radius:16px;overflow:hidden;padding:0;background:none;width:76px;height:76px}
+.pd-thumbs button.on{border-color:var(--burgundy)}
+.pd-thumbs img{width:100%;height:100%;object-fit:cover}
+.pd-info h1{font-size:clamp(1.7rem,3.4vw,2.4rem)}
+.pd-price{font-size:2rem;font-weight:900;color:var(--burgundy);margin:.7rem 0 .1rem}
+.pd-actions{display:flex;gap:.7rem;align-items:center;margin:1.2rem 0;flex-wrap:wrap}
+.qtybox{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .6rem}
+.qtybox button{width:40px;height:40px;border-radius:50%;border:1px solid var(--rose);background:#fff;color:var(--burgundy);font-weight:900;font-size:1.1rem}
+.pd-meta{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1.1rem 1.25rem;line-height:1.9;color:#5d4048}
+.pd-meta b{color:var(--wine)}
+.rel{margin-top:2.6rem}.rel h2{color:var(--wine);margin-bottom:1rem}
+.cart-page{display:grid;grid-template-columns:1.5fr 1fr;gap:1.4rem;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:1.3rem}
+.panel h2{color:var(--wine);margin-bottom:1rem}
+.co-form{display:grid;gap:.7rem}
+.co-form input,.co-form select,.co-form textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:.78rem .95rem;background:var(--ivory);outline:none;font:inherit}
+.co-form input.invalid,.co-form select.invalid{border-color:#b00020;background:#fff5f5}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:1.8rem;line-height:1.95;color:#5d4048;max-width:820px}
+.info-card h2{color:var(--wine);margin:1.2rem 0 .4rem;font-size:1.25rem}
+.info-card h2:first-child{margin-top:0}
+.info-card ul{margin:.4rem 1.2rem}
+.faq-item{border:1px solid var(--line);background:#fff;border-radius:18px;margin-bottom:.7rem;overflow:hidden;max-width:820px}
+.faq-item button{width:100%;text-align:right;background:none;border:0;padding:1rem 1.2rem;font-weight:900;color:var(--wine);display:flex;justify-content:space-between;gap:1rem;min-height:52px}
+.faq-item .faq-a{display:none;padding:0 1.2rem 1.1rem;color:#5d4048;line-height:1.85}
+.faq-item.open .faq-a{display:block}
+.link-list{display:grid;gap:.6rem;max-width:560px}
+.link-list a{background:#fff;border:1px solid var(--line);border-radius:16px;padding:1rem 1.2rem;font-weight:900;color:var(--wine);display:flex;justify-content:space-between}
+.confirm-box{text-align:center;max-width:640px;margin:auto}
+.confirm-box .big-ic{width:84px;height:84px;border-radius:50%;background:var(--blush);color:var(--burgundy);display:grid;place-items:center;margin:0 auto 1rem;font-size:2.2rem}
+.confirm-box pre{white-space:pre-wrap;word-break:break-word;text-align:right;background:var(--ivory);border:1px dashed var(--gold);border-radius:16px;padding:1rem;font-family:inherit;line-height:1.8;margin:1rem 0}
+.sticky-add{display:none}
+@media(max-width:900px){.shop-layout{grid-template-columns:1fr}.side{position:static}.side .filter{display:inline-block;width:auto;margin-inline-end:.4rem}.page-grid{grid-template-columns:repeat(2,1fr)}.pd{grid-template-columns:1fr}.cart-page{grid-template-columns:1fr}}
+@media(max-width:640px){.page{padding:1.1rem .85rem 3rem}.page-grid{gap:.65rem}.sticky-add{display:flex;position:fixed;bottom:76px;left:.8rem;right:.8rem;z-index:64;background:rgba(255,249,245,.97);border:1px solid #ecd2c9;border-radius:20px;padding:.6rem;gap:.6rem;align-items:center;box-shadow:0 14px 34px rgba(88,29,48,.18)}.sticky-add .btn{flex:1}.sticky-add b{color:var(--burgundy);white-space:nowrap}}
+</style>
+<div id="pageView" aria-live="polite"></div>
+<script>
+(function(){
+const INFO={
+ about:{t:"عن SAMA EID",b:`<p>SAMA EID عالم مصري راقٍ للعطور والبادي كير وباقات العروسة، هدفه إنك تلاقي منتجك وسعره وتطلبي بسهولة من مكان رسمي واحد، بعيد عن الصفحات المنتحلة.</p><h2>ليه صفحة رسمية واحدة؟</h2><p>عشان صور المنتجات والأسعار والطلب يكونوا من مصدر واحد موثوق، وطلبك يوصلنا مباشرة واتساب.</p><h2>ملحوظة النموذج</h2><p>ده نموذج تجريبي قبل الإطلاق الرسمي، والأسعار والصور المعروضة للتوضيح، وتُؤكد البيانات النهائية مع صاحبة المتجر.</p>`},
+ contact:{t:"تواصلي معانا",b:`<p>أسرع طريقة للتواصل عن منتج أو طلب هي واتساب المتجر، وهيتفعّل الرقم الرسمي قبل الإطلاق.</p><p style="margin:1rem 0"><button type="button" class="wa-btn" onclick="contactWhatsApp()">كلمينا واتساب</button></p><h2>قبل ما تطلبي</h2><ul><li>اكتبي اسم المنتج اللي عايزاه.</li><li>حددي محافظتك عشان نأكد الشحن.</li><li>الدفع عند الاستلام فقط.</li></ul>`},
+ shipping:{t:"الشحن والتوصيل",b:`<p>بنوصل للمحافظات، وتكلفة الشحن ومدته تُحدد حسب المحافظة وتُؤكد معاكي عند تأكيد الطلب، من غير مفاجآت.</p><h2>إزاي بيتم الطلب؟</h2><ul><li>اختاري منتجاتك وضيفيها للسلة.</li><li>اكتبي الاسم والهاتف والمحافظة والعنوان.</li><li>راجعي رسالة الطلب وابعتها واتساب.</li><li>هنأكد معاكي الشحن والإجمالي قبل التنفيذ.</li></ul><p>الدفع عند الاستلام فقط.</p>`},
+ returns:{t:"الاستبدال والاسترجاع",b:`<p>لو وصلك منتج مختلف عن طلبك أو فيه مشكلة، تواصلي معانا واتساب وهنراجع الطلب معاكي ونرتب الحل المناسب.</p><ul><li>الاستبدال أو الاسترجاع خلال مدة تُتفق عليها مع صاحبة المتجر قبل تأكيد الطلب.</li><li>يكون المنتج بحالته الأصلية وغير مستخدم، وبنفس عبوته قدر الإمكان.</li><li>تفاصيل الشحن أو أي تكلفة مرتبطة بالاستبدال تُؤكَّد معاكي قبل التنفيذ.</li></ul><p>دي صياغة عامة للنموذج التجريبي، والصيغة النهائية تعتمدها صاحبة المتجر قبل الإطلاق الرسمي.</p>`},
+ privacy:{t:"سياسة الخصوصية",b:`<p>بيانات الطلب اللي بتكتبيها (الاسم والهاتف والمحافظة والعنوان) بتُستخدم بس عشان نجهز رسالة طلبك ونبعتها واتساب.</p><ul><li>البيانات لا تُسجّل في قاعدة بيانات في هذا النموذج.</li><li>السلة والمفضلة بتتحفظ على جهازك أنتِ بس.</li><li>مش بنبيع أو نشارك بياناتك مع أي طرف تالت.</li></ul><p>الصيغة النهائية تُعتمد قبل الإطلاق الرسمي.</p>`},
+ terms:{t:"الشروط والأحكام",b:`<ul><li>الأسعار المعروضة في النموذج توضيحية، ويُؤكد السعر النهائي عند تأكيد الطلب.</li><li>الدفع عند الاستلام فقط.</li><li>الشحن يُحدد حسب المحافظة ويُؤكد قبل التنفيذ.</li><li>الطلب لا يُعتبر مؤكدًا إلا بعد مراجعته مع صاحبة المتجر واتساب.</li><li>صور المنتجات للتوضيح، وتُؤكد المواصفات النهائية قبل الطلب.</li></ul>`}
+};
+const FAQ=[["إزاي أطلب؟","اختاري المنتج وضيفيه للسلة، وبعدها اكتبي بياناتك وراجعي رسالة الطلب وابعتها واتساب. هنأكد معاكي الشحن والإجمالي قبل التنفيذ."],["الدفع إزاي؟","الدفع عند الاستلام فقط، تدفعي لما طلبك يوصلك."],["الشحن بكام وبياخد قد إيه؟","بيتحدد حسب المحافظة، وهنأكده معاكي عند تأكيد الطلب من غير مفاجآت."],["الأسعار دي نهائية؟","الأسعار في النموذج توضيحية، والسعر النهائي يُؤكد مع صاحبة المتجر قبل الإطلاق وتأكيد الطلب."],["إزاي أتأكد إن دي الصفحة الرسمية؟","اطلبي من الرابط الرسمي الوحيد المعلن من صاحبة المتجر، واحذري الصفحات المنتحلة اللي بتستخدم صورها."],["ينفع أستبدل أو أسترجع؟","لو وصلك منتج مختلف أو فيه مشكلة، كلمينا واتساب وهنراجع معاكي. التفاصيل في صفحة الاستبدال والاسترجاع."]];
+let pageState={cat:"all",max:1500,sort:"default",q:""};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function crumb(items){return `<div class="crumb"><a href="#/">الرئيسية</a>${items.map(i=>`<span>‹</span>${i.href?`<a href="${i.href}">${i.t}</a>`:`<span>${i.t}</span>`}`).join("")}</div>`}
+function setPage(html){$("pageView").innerHTML=html;document.body.classList.add("page-mode");closeCart();closeFavs();closeDetail();window.scrollTo({top:0})}
+function goHome(anchor){document.body.classList.remove("page-mode");$("pageView").innerHTML="";if(anchor){setTimeout(()=>{const el=document.querySelector(anchor);if(el)el.scrollIntoView({behavior:"smooth"})},30)}else window.scrollTo({top:0})}
+function listHTML(list){return list.length?list.map(p=>cardHTML(p)).join(""):`<div class="empty" style="grid-column:1/-1">لا توجد منتجات مطابقة الآن.<br><button class="clear-btn" onclick="location.hash='#/shop'">عرض كل المنتجات</button></div>`}
+function filtered(){let list=PRODUCTS.filter(p=>(pageState.cat==="all"||p.cat===pageState.cat)&&p.price<=pageState.max&&(!pageState.q||(p.name+" "+p.desc+" "+CATS[p.cat]).toLocaleLowerCase("ar").includes(pageState.q.toLocaleLowerCase("ar"))));if(pageState.sort==="low")list=[...list].sort((a,b)=>a.price-b.price);if(pageState.sort==="high")list=[...list].sort((a,b)=>b.price-a.price);return list}
+window.pageSetCat=function(k){pageState.cat=k;renderShopPage()};
+window.pageSetMax=function(v){pageState.max=+v;const el=$("maxVal");if(el)el.textContent=fmt(+v);const g=$("pageGrid");if(g)g.innerHTML=listHTML(filtered());const c=$("pageCount");if(c)c.textContent=filtered().length+" منتج"};
+window.pageSetSort=function(v){pageState.sort=v;renderShopPage(false)};
+function shopBody(title,sub,bannerImg){
+ const list=filtered();
+ return `${bannerImg?`<div class="cat-banner"><img src="${bannerImg}" alt="${esc(title)}"><div class="cb-in"><h1>${esc(title)}</h1><p>${esc(sub)}</p></div></div>`:`<h1>${esc(title)}</h1><p class="lead">${esc(sub)}</p>`}
+ <div class="shop-layout"><aside class="side"><h3>الأقسام</h3>${Object.entries(CATS).map(([k,v])=>`<button class="filter ${k===pageState.cat?'active':''}" onclick="pageSetCat('${k}')">${v}</button>`).join("")}
+ <label>أقصى سعر: <span class="price-val" id="maxVal">${fmt(pageState.max)}</span></label><input type="range" min="150" max="1500" step="10" value="${pageState.max}" oninput="pageSetMax(this.value)" aria-label="أقصى سعر">
+ <label>ترتيب حسب السعر</label><select onchange="pageSetSort(this.value)" aria-label="ترتيب حسب السعر" style="width:100%;border:1px solid var(--line);border-radius:999px;padding:.6rem .9rem;font:inherit;font-weight:800;color:var(--wine);background:#fff"><option value="default" ${pageState.sort==="default"?"selected":""}>الافتراضي</option><option value="low" ${pageState.sort==="low"?"selected":""}>الأرخص أولًا</option><option value="high" ${pageState.sort==="high"?"selected":""}>الأغلى أولًا</option></select></aside>
+ <div><div class="page-tools"><b id="pageCount" style="color:var(--wine)">${list.length} منتج</b><span class="demo">جميع الأسعار توضيحية</span></div><div class="page-grid" id="pageGrid">${listHTML(list)}</div></div></div>`;
+}
+function renderShopPage(scroll=true){
+ const isCat=pageState.cat!=="all";
+ const title=pageState.q?`نتائج البحث عن «${pageState.q}»`:isCat?CATS[pageState.cat]:"كل المنتجات";
+ const sub=pageState.q?"منتجات مطابقة لبحثك من مجموعة SAMA EID":isCat?"اختيارات "+CATS[pageState.cat]+" بهوية SAMA EID":"عطور وبادي كير وباقات عروسة — أسعار معلنة وتوضيحية";
+ const banner=isCat?CAT_IMGS[pageState.cat]||null:null;
+ setPage(`<div class="page">${crumb([{t:title}])}${shopBody(title,sub,banner)}</div>`);
+ if(!scroll)window.scrollTo({top:scrollY});
+}
+let pdQty=1,pdId=null;
+window.pdChangeQty=function(d){pdQty=Math.max(1,pdQty+d);$("pdQty").textContent=pdQty};
+window.pdAdd=function(){addToCart(pdId,pdQty);location.hash="#/cart"};
+window.pdThumb=function(btn,src){document.querySelector(".pd-gallery .main-img").src=src;document.querySelectorAll(".pd-thumbs button").forEach(b=>b.classList.toggle("on",b===btn))};
+function renderProduct(id){
+ const p=byId(id);if(!p){location.hash="#/shop";return}
+ pdId=id;pdQty=1;const[size,use]=DETAIL[p.cat];
+ const rel=PRODUCTS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,3);
+ const thumbs=[IMGS[p.img],CAT_IMGS[p.cat]].filter(Boolean);
+ setPage(`<div class="page">${crumb([{t:CATS[p.cat],href:"#\/cat\/"+p.cat},{t:p.name}])}
+ <div class="pd"><div class="pd-gallery"><img class="main-img" src="${IMGS[p.img]}" alt="${esc(p.name)}">
+ <div class="pd-thumbs">${thumbs.map((s,i)=>`<button class="${i===0?'on':''}" onclick="pdThumb(this,this.querySelector('img').src)" aria-label="صورة ${i+1}"><img src="${s}" alt=""></button>`).join("")}</div></div>
+ <div class="pd-info"><div class="eyebrow">${CATS[p.cat]}</div><h1>${esc(p.name)}</h1>
+ <p class="lead">${esc(p.desc)}</p><div class="pd-price">${fmt(p.price)}</div><div class="demo">سعر توضيحي — يُؤكد السعر النهائي قبل الإطلاق</div>
+ <div class="pd-actions"><div class="qtybox"><button onclick="pdChangeQty(1)" aria-label="زيادة">+</button><b id="pdQty">1</b><button onclick="pdChangeQty(-1)" aria-label="تقليل">−</button></div>
+ <button class="btn btn-primary" onclick="pdAdd()">أضيفي للسلة</button>
+ <button class="btn btn-ghost" onclick="toggleFav(${p.id});route()">♥ المفضلة</button></div>
+ <div class="pd-meta"><div><b>الحجم:</b> ${size}</div><div><b>طريقة الاستخدام:</b> ${use}</div><div><b>التوصيل:</b> للمحافظات، والشحن يُحدد حسب المحافظة عند تأكيد الطلب.</div><div><b>الدفع:</b> عند الاستلام فقط.</div></div>
+ </div></div>
+ ${rel.length?`<div class="rel"><h2>منتجات مرتبطة</h2><div class="page-grid">${rel.map(x=>cardHTML(x)).join("")}</div></div>`:""}
+ <div class="sticky-add"><b>${fmt(p.price)}</b><button class="btn btn-primary" onclick="pdAdd()">أضيفي للسلة</button></div></div>`);
+}
+function cartRows(){const e=Object.entries(cart);return e.length?e.map(([id,qty])=>{const p=byId(keyId(id));const isB=String(id).startsWith("b");return `<div class="cart-item"><img src="${IMGS[p.img]}" alt="${esc(p.name)}"><div><h3>${esc(p.name)}</h3>${isB?'<div class="demo">من باقة العروسة</div>':""}<div class="demo">سعر توضيحي</div><div class="qty"><button onclick="changeQty('${id}',1);route()">+</button><b>${qty}</b><button onclick="changeQty('${id}',-1);route()">−</button></div></div><div style="text-align:left"><b>${fmt(p.price*qty)}</b><br><button class="remove" onclick="removeItem('${id}');route()">حذف</button></div></div>`}).join(""):`<div class="empty"><b>حقيبتك فاضية لسه.</b><br><button class="clear-btn" onclick="location.hash='#/shop'">ابدئي التسوق</button></div>`}
+function summaryHTML(){const e=Object.entries(cart);return `<div class="order-summary"><h3>ملخص الطلب</h3>${e.map(([id,q])=>{const p=byId(keyId(id));return `<div class="summary-line"><span>${esc(p.name)}${String(id).startsWith("b")?" (من باقة العروسة)":""} × ${q}</span><b>${fmt(p.price*q)}</b></div>`}).join("")}<div class="summary-ship">الشحن يُحدد حسب المحافظة عند تأكيد الطلب — الدفع عند الاستلام</div><div class="total-row"><span>الإجمالي</span><b>${fmt(cartSum())}</b></div><div class="demo">جميع الأسعار توضيحية</div></div>`}
+function renderCartPage(){
+ setPage(`<div class="page">${crumb([{t:"حقيبة التسوق"}])}<h1>حقيبة التسوق</h1><p class="lead">راجعي منتجاتك وكمياتها قبل إتمام الطلب.</p>
+ <div class="cart-page"><div class="panel"><h2>منتجاتك</h2><div style="display:grid;gap:.8rem">${cartRows()}</div></div>
+ <div class="panel">${summaryHTML()}<div style="display:grid;gap:.6rem;margin-top:1rem"><button class="btn btn-primary" ${Object.keys(cart).length?"":"disabled style='opacity:.5'"} onclick="location.hash='#/checkout'">إتمام الطلب</button><button class="continue-btn" onclick="location.hash='#/shop'">متابعة التسوق</button></div></div></div></div>`);
+}
+const GOVS=["القاهرة","الجيزة","الإسكندرية","القليوبية","المنوفية","الغربية","الدقهلية","الشرقية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء","أخرى"];
+function renderCheckout(){
+ if(!Object.keys(cart).length){location.hash="#/cart";return}
+ setPage(`<div class="page">${crumb([{t:"حقيبة التسوق",href:"#\/cart"},{t:"إتمام الطلب"}])}<h1>إتمام الطلب</h1><p class="lead">اكتبي بياناتك، وراجعي رسالة الطلب قبل ما تتبعت واتساب. الدفع عند الاستلام فقط.</p>
+ <div class="cart-page"><form class="panel co-form" id="coForm"><h2>بياناتك</h2>
+ <input id="coName" placeholder="الاسم بالكامل" autocomplete="name">
+ <input id="coPhone" placeholder="رقم الهاتف" autocomplete="tel" inputmode="tel">
+ <div class="field-error" id="coPhoneError">اكتبي رقم هاتف صحيح بالأرقام فقط (من 10 إلى 13 رقمًا).</div>
+ <select id="coGov" aria-label="المحافظة"><option value="">اختاري المحافظة</option>${GOVS.map(g=>`<option>${g}</option>`).join("")}</select>
+ <input id="coCity" placeholder="المدينة / الحي">
+ <input id="coAddress" placeholder="العنوان بالتفصيل" autocomplete="street-address">
+ <textarea id="coNotes" placeholder="ملحوظات على الطلب (اختياري)" rows="2"></textarea>
+ <button class="btn btn-primary" type="submit">مراجعة الطلب قبل الإرسال</button>
+ <div class="note">هيفتح واتساب برسالة جاهزة بعد المراجعة. الأسعار توضيحية والطلب لا يُسجّل في قاعدة بيانات.</div></form>
+ <div class="panel">${summaryHTML()}</div></div></div>`);
+ $("coPhone").addEventListener("input",()=>{const v=normPhone($("coPhone").value.trim()).replace(/[\s-]/g,"");const ok=/^\+?\d{10,13}$/.test(v);const pre=/^\+?\d{0,13}$/.test(v);const show=v.length>0&&!ok&&!pre;$("coPhone").classList.toggle("invalid",show);$("coPhoneError").classList.toggle("show",show)});
+ $("coForm").addEventListener("submit",e=>{e.preventDefault();
+  const name=$("coName").value.trim(),phone=normPhone($("coPhone").value.trim()),gov=$("coGov").value,city=$("coCity").value.trim(),addr=$("coAddress").value.trim(),notes=$("coNotes").value.trim();
+  const phoneOk=/^\+?\d{10,13}$/.test(phone.replace(/[\s-]/g,""));
+  [["coName",name],["coGov",gov],["coAddress",addr]].forEach(([id,v])=>$(id).classList.toggle("invalid",!v));
+  $("coPhone").classList.toggle("invalid",!phoneOk);$("coPhoneError").classList.toggle("show",!phoneOk);
+  if(!name||!phoneOk||!gov||!addr){toast(!phoneOk?"اكتبي رقم هاتف صحيح":"كمّلي الاسم والمحافظة والعنوان");$(!name?"coName":!phoneOk?"coPhone":!gov?"coGov":"coAddress").focus();return}
+  pendingOrderLines=["طلب جديد من متجر SAMA EID","الاسم: "+name,"الهاتف: "+phone,"المحافظة: "+gov,...(city?["المدينة: "+city]:[]),"العنوان: "+addr,...(notes?["ملحوظات: "+notes]:[]),"","المنتجات:",...Object.entries(cart).map(([id,q])=>{const p=byId(keyId(id));return `- ${p.name}${String(id).startsWith("b")?" (من باقة العروسة)":""} × ${q} = ${fmt(p.price*q)}`}),"الشحن يُحدد حسب المحافظة عند تأكيد الطلب — الدفع عند الاستلام","","الإجمالي: "+fmt(cartSum()),"ملحوظة: الأسعار توضيحية في النموذج التجريبي"];
+  location.hash="#/confirm";
+ });
+}
+function renderConfirm(){
+ if(!pendingOrderLines){location.hash="#/cart";return}
+ setPage(`<div class="page">${crumb([{t:"إتمام الطلب",href:"#\/checkout"},{t:"مراجعة وتأكيد"}])}
+ <div class="panel confirm-box"><div class="big-ic">✓</div><h1 style="font-size:1.8rem">راجعي طلبك قبل الإرسال</h1>
+ <p class="lead" style="margin-inline:auto">طلبك جاهز في رسالة واتساب. دوسي تأكيد عشان تفتح الرسالة وتبعتيها بنفسك، والطلب لا يُعتبر مؤكدًا إلا بعد مراجعته مع صاحبة المتجر.</p>
+ <pre>${esc(pendingOrderLines.join("\n"))}</pre>
+ <div style="display:grid;gap:.6rem"><button class="btn btn-primary" onclick="confirmOrder()">تأكيد وإرسال واتساب</button>
+ <button class="continue-btn" onclick="location.hash='#/checkout'">تعديل البيانات</button>
+ <button class="continue-btn" onclick="location.hash='#/shop'">متابعة التسوق</button></div>
+ ${WHATSAPP_NUMBER?"":'<div class="note" style="margin-top:.8rem">رقم واتساب المتجر هيتفعّل قبل الإطلاق الرسمي، فالإرسال الفعلي واقف دلوقتي في النموذج.</div>'}</div></div>`);
+}
+function renderWishlist(){
+ const list=[...favorites].map(byId).filter(Boolean);
+ setPage(`<div class="page">${crumb([{t:"المفضلة"}])}<h1>المفضلة</h1><p class="lead">منتجاتك المحفوظة على جهازك.</p>
+ ${list.length?`<div class="page-grid">${list.map(p=>cardHTML(p)).join("")}</div>`:`<div class="empty">لسه ما اخترتيش مفضلة. دوسي القلب على أي منتج يعجبك وهيظهر هنا.<br><button class="clear-btn" onclick="location.hash='#/shop'">تصفحي المنتجات</button></div>`}</div>`);
+}
+function renderAccount(){
+ setPage(`<div class="page">${crumb([{t:"حسابي"}])}<h1>حسابي</h1>
+ <div class="info-card"><h2>حساب العميلة هيتفعّل عند الإطلاق</h2>
+ <p>في النموذج التجريبي مفيش تسجيل دخول ولا بيانات محفوظة في قاعدة بيانات. عند الإطلاق الرسمي هيكون ليكي حساب تتابعي منه طلباتك وعناوينك.</p>
+ <h2>اللي تقدري تعمليه دلوقتي</h2><ul><li>تصفحي المنتجات وضيفيها للسلة.</li><li>احفظي مفضلتك على جهازك.</li><li>ابعتي طلبك واتساب والدفع عند الاستلام.</li></ul>
+ <p style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn btn-primary" onclick="location.hash='#/shop'">تسوقي الآن</button><button class="btn btn-ghost" onclick="location.hash='#/wishlist'">مفضلتي</button></p></div></div>`);
+}
+function renderInfo(key){const i=INFO[key];setPage(`<div class="page">${crumb([{t:i.t}])}<h1>${i.t}</h1><div class="info-card" style="margin-top:1.2rem">${i.b}</div></div>`)}
+function renderFaq(){
+ setPage(`<div class="page">${crumb([{t:"الأسئلة الشائعة"}])}<h1>الأسئلة الشائعة</h1><p class="lead">أكتر أسئلة بتتكرر عن الطلب والدفع والشحن.</p>
+ ${FAQ.map(([q,a])=>`<div class="faq-item"><button onclick="this.parentElement.classList.toggle('open')">${q}<span>⌄</span></button><div class="faq-a">${a}</div></div>`).join("")}</div>`);
+}
+function renderMore(){
+ const links=[["#/shop","كل المنتجات"],["#/cat/women","عطور نسائية"],["#/cat/men","عطور رجالية"],["#/cat/body","بادي كير"],["#/cat/bridal","باقة العروسة"],["#/wishlist","المفضلة"],["#/cart","حقيبة التسوق"],["#/account","حسابي"],["#/about","عن SAMA EID"],["#/contact","تواصلي معانا"],["#/faq","الأسئلة الشائعة"],["#/shipping","الشحن والتوصيل"],["#/returns","الاستبدال والاسترجاع"],["#/privacy","سياسة الخصوصية"],["#/terms","الشروط والأحكام"]];
+ setPage(`<div class="page">${crumb([{t:"المزيد"}])}<h1>المزيد</h1><p class="lead">كل صفحات المتجر في مكان واحد.</p><div class="link-list">${links.map(([h,t])=>`<a href="${h}">${t}<span>‹</span></a>`).join("")}</div></div>`);
+}
+window.route=function(){
+ const h=location.hash||"#/";
+ if(h==="#/"||h==="#"){goHome();return}
+ if(!h.startsWith("#/")){ // legacy section anchors on home
+   goHome(h);return}
+ const parts=h.slice(2).split("?")[0].split("/");
+ const qs=new URLSearchParams(h.split("?")[1]||"");
+ const page=parts[0];
+ if(page==="shop"){pageState={cat:"all",max:1500,sort:"default",q:""};renderShopPage()}
+ else if(page==="cat"){pageState={cat:parts[1]||"all",max:1500,sort:"default",q:""};renderShopPage()}
+ else if(page==="search"){pageState={cat:"all",max:1500,sort:"default",q:qs.get("q")||""};renderShopPage()}
+ else if(page==="product"){renderProduct(+parts[1])}
+ else if(page==="cart"){renderCartPage()}
+ else if(page==="checkout"){renderCheckout()}
+ else if(page==="confirm"){renderConfirm()}
+ else if(page==="wishlist"){renderWishlist()}
+ else if(page==="account"){renderAccount()}
+ else if(page==="faq"){renderFaq()}
+ else if(page==="more"){renderMore()}
+ else if(INFO[page]){renderInfo(page)}
+ else{goHome()}
+ const navMap={shop:"#/shop",cat:"#/shop",cart:"#/cart",wishlist:"#/wishlist",account:"#/account",more:"#/more"};
+ document.querySelectorAll(".bottom-nav a").forEach(a=>a.classList.remove("on"));
+};
+addEventListener("hashchange",route);
+// product cards open full page instead of modal
+openDetail=function(id){location.hash="#/product/"+id};
+openFavs=function(){location.hash="#/wishlist"};
+// header / nav / footer / bottom-nav wiring
+document.querySelectorAll("header nav a").forEach(a=>{
+ const t=a.textContent.trim();
+ if(t==="تسوقي الكل")a.href="#/shop";
+ else if(t==="عالم العروسة")a.href="#/cat/bridal";
+ else if(t==="اكتشفي عطرك")a.href="#quiz";
+ else if(t==="العناية بالبشرة"||t==="العناية بالجسم")a.href="#/cat/body";
+ else if(t==="عن SAMA EID")a.href="#/about";
+ a.removeAttribute("onclick");
+});
+const brand=document.querySelector(".brand");if(brand)brand.href="#/";
+document.querySelectorAll(".icon-btn").forEach(b=>{
+ const l=b.getAttribute("aria-label");
+ if(l==="حسابي")b.onclick=()=>location.hash="#/account";
+ if(l==="المفضلة")b.onclick=()=>location.hash="#/wishlist";
+ if(l==="حقيبة التسوق")b.onclick=()=>location.hash="#/cart";
+ if(l==="القائمة")b.onclick=()=>location.hash="#/more";
+});
+const floatBtn=document.querySelector(".float-cart");if(floatBtn)floatBtn.onclick=()=>location.hash="#/cart";
+const bn=document.querySelectorAll(".bottom-nav a");
+if(bn.length===4){bn[0].href="#/";bn[1].href="#/shop";bn[2].href="#offers";bn[3].href="#/more";bn[3].lastChild.textContent="المزيد"}
+document.querySelectorAll("footer a").forEach(a=>{
+ const t=a.textContent.trim();
+ if(t==="تسوقي الكل")a.href="#/shop";else if(t==="عالم العروسة")a.href="#/cat/bridal";else if(t==="عن SAMA EID")a.href="#/about";
+});
+document.querySelectorAll("footer .footer-link").forEach(b=>{
+ const t=b.textContent.trim();
+ if(t.includes("الاستبدال"))b.onclick=()=>location.hash="#/returns";
+ else if(t.includes("حقيبة"))b.onclick=()=>location.hash="#/cart";
+ else if(t.includes("الخصوصية"))b.onclick=()=>location.hash="#/privacy";
+});
+const footCols=document.querySelectorAll("footer .footer-in > div");
+if(footCols.length>=3){
+ footCols[1].innerHTML=`<h3>الأقسام</h3><a href="#/shop">تسوقي الكل</a><a href="#/cat/women">عطور نسائية</a><a href="#/cat/men">عطور رجالية</a><a href="#/cat/body">بادي كير</a><a href="#/cat/bridal">عالم العروسة</a><a href="#quiz">اكتشفي عطرك</a>`;
+ footCols[2].innerHTML=`<h3>خدمة العملاء</h3><a href="#/about">عن SAMA EID</a><a href="#/contact">تواصلي معانا</a><a href="#/faq">الأسئلة الشائعة</a><a href="#/shipping">الشحن والتوصيل</a><a href="#/returns">سياسة الاستبدال والاسترجاع</a><a href="#/privacy">سياسة الخصوصية</a><a href="#/terms">الشروط والأحكام</a><a href="#/account">حسابي</a><a href="#/wishlist">المفضلة</a><a href="#/cart">حقيبة التسوق</a><p style="margin-top:.6rem">الدفع المتاح: عند الاستلام فقط</p>`;
+}
+// search: Enter goes to search results page
+$("search").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){e.preventDefault();const q=$("search").value.trim();location.hash="#/search?q="+encodeURIComponent(q)}
+});
+
+// full-store wiring overrides
+openCart=function(){location.hash="#/cart"};
+const _setCat=setCat;setCat=function(k,scroll=false){if(scroll){location.hash="#/cat/"+k;return}_setCat(k,false)};
+const _tf=toggleFav;toggleFav=function(id){_tf(id);if(document.body.classList.contains("page-mode")&&(location.hash.startsWith("#/wishlist")||location.hash.startsWith("#/product")))route()};
+document.querySelectorAll('a[href="#shop"]').forEach(a=>a.href="#/shop");
+route();
+})();
+</script>
+
+</body></html>
