@@ -811,6 +811,49 @@ body.drawer-open .toast.show{opacity:1;visibility:visible}
  #bridal{padding-bottom:7rem}
 }
 </style>
+<style id="section-c-fixes-2026-12-25">
+@media(max-width:640px){
+ /* float cart: never at zero; with items show its label, not a bare number oval */
+ .float-cart:not(.has-items){display:none!important}
+ .float-cart .float-label{display:inline!important}
+ .float-cart{padding:.8rem 1.1rem;bottom:calc(6rem + env(safe-area-inset-bottom))}
+ /* breathing room so the categories heading does not touch the bottom nav on the first screen */
+ .hero{margin-bottom:2rem}
+ /* product page: compact gallery + price/qty/add above the long description; sticky bar clears the bottom nav */
+ .pd{gap:1.1rem}
+ .pd-gallery .main-img{aspect-ratio:1.35/1;height:auto}
+ .pd-thumbs button{width:48px;height:48px}
+ .pd-info{display:flex;flex-direction:column}
+ .pd-info .pd-price{order:3}
+ .pd-info .demo{order:4}
+ .pd-info .pd-actions{order:5;margin:.9rem 0 .4rem}
+ .pd-info .lead{order:6}
+ .pd-info .pd-meta{order:7}
+ .sticky-add{bottom:calc(6.1rem + env(safe-area-inset-bottom));transform:translateY(160%);transition:transform .3s ease}
+ .sticky-add.show{transform:none}
+}
+</style>
+<style id="last-report-fixes-2026-12-25">
+.desc{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+#offers,#catsSection{scroll-margin-top:180px}
+.hero-dots{gap:2px;bottom:2px}
+.hero-dots button{width:44px;height:44px;background:transparent;border:0;box-shadow:none;display:grid;place-items:center}
+.hero-dots button:before{content:"";width:7px;height:7px;border-radius:999px;background:rgba(89,11,37,.35);box-shadow:0 0 0 1px rgba(255,248,241,.55);transition:width .3s ease,background .3s ease}
+.hero-dots button.on{width:44px;height:44px;background:transparent}
+.hero-dots button.on:before{width:20px;background:#790D32}
+.hero-dots button:after{content:none}
+footer a,footer .footer-link{min-height:44px;display:flex;align-items:center}
+button:disabled{cursor:not-allowed!important;opacity:.55}
+.wa-btn{background:linear-gradient(135deg,#8a123c,#590B25);border:1px solid #d9c39a}
+.wa-btn:hover{background:#590B25}
+@media(max-width:640px){#offers,#catsSection{scroll-margin-top:120px}}
+@media(max-width:380px){
+ .grid,.page-grid,.strip{gap:.55rem}
+ .card-body{padding:.7rem .6rem .75rem}
+ .card h3{font-size:.94rem}
+ .desc{font-size:.78rem}
+}
+</style>
 </head>
 <body>
 <div class="service-bar"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8Zm0 0s4 0 4-2.5S12 3 12 8Z"/></svg>عروض الإطلاق قريبًا</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>الدفع عند الاستلام</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>شحن للمحافظات</span></div>
@@ -976,8 +1019,8 @@ const FAQ=[["إزاي أطلب؟","اختاري المنتج وضيفيه للس
 let pageState={cat:"all",max:1500,sort:"default",q:""};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function crumb(items){return `<div class="crumb"><a href="#/">الرئيسية</a>${items.map(i=>`<span>‹</span>${i.href?`<a href="${i.href}">${i.t}</a>`:`<span>${i.t}</span>`}`).join("")}</div>`}
-function setPage(html){$("pageView").innerHTML=html;document.body.classList.add("page-mode");closeCart();closeFavs();closeDetail();window.scrollTo({top:0})}
-function goHome(anchor){document.body.classList.remove("page-mode");$("pageView").innerHTML="";if(anchor){setTimeout(()=>{const el=document.querySelector(anchor);if(el)el.scrollIntoView({behavior:"smooth"})},30)}else window.scrollTo({top:0})}
+function setPage(html){$("pageView").innerHTML=html;document.body.classList.add("page-mode");closeCart();closeFavs();closeDetail();window.scrollTo({top:0,behavior:"instant"})}
+function goHome(anchor){document.body.classList.remove("page-mode");$("pageView").innerHTML="";if(anchor){setTimeout(()=>{const el=document.querySelector(anchor);if(el)el.scrollIntoView({behavior:"smooth"})},30)}else window.scrollTo({top:0,behavior:"instant"})}
 function listHTML(list){return list.length?list.map(p=>cardHTML(p)).join(""):`<div class="empty" style="grid-column:1/-1">لا توجد منتجات مطابقة الآن.<br><button class="clear-btn" onclick="location.hash='#/shop'">عرض كل المنتجات</button></div>`}
 function filtered(){let list=PRODUCTS.filter(p=>(pageState.cat==="all"||p.cat===pageState.cat)&&p.price<=pageState.max&&productMatches(p,pageState.q));if(pageState.sort==="low")list=[...list].sort((a,b)=>a.price-b.price);if(pageState.sort==="high")list=[...list].sort((a,b)=>b.price-a.price);return list}
 window.pageSetCat=function(k){pageState.cat=k;renderShopPage()};
@@ -1020,35 +1063,40 @@ function renderProduct(id){
  </div></div>
  ${rel.length?`<div class="rel"><h2>منتجات مرتبطة</h2><div class="page-grid">${rel.map(x=>cardHTML(x)).join("")}</div></div>`:""}
  <div class="sticky-add"><b>${fmt(p.price)}</b><button class="btn btn-primary" onclick="pdAdd()">أضيفي للسلة</button></div></div>`);
+  const act=document.querySelector(".pd-actions"),st=document.querySelector(".sticky-add");
+  if(window._stickyObs)window._stickyObs.disconnect();
+  if(act&&st){window._stickyObs=new IntersectionObserver(es=>{st.classList.toggle("show",es[0].intersectionRatio<0.9)},{rootMargin:"0px 0px -96px 0px",threshold:[0,0.9]});window._stickyObs.observe(act)}
 }
 function cartRows(){const e=Object.entries(cart);return e.length?e.map(([id,qty])=>{const p=byId(keyId(id));const isB=String(id).startsWith("b");return `<div class="cart-item"><img src="${IMGS[p.img]}" alt="${esc(p.name)}"><div><h3>${esc(p.name)}</h3>${isB?'<div class="demo">من باقة العروسة</div>':""}<div class="demo">سعر توضيحي</div><div class="qty"><button onclick="changeQty('${id}',1);route()">+</button><b>${qty}</b><button onclick="changeQty('${id}',-1);route()">−</button></div></div><div style="text-align:left"><b>${fmt(p.price*qty)}</b><br><button class="remove" onclick="removeItem('${id}');route()">حذف</button></div></div>`}).join(""):`<div class="empty"><b>حقيبتك فاضية لسه.</b><br><button class="clear-btn" onclick="location.hash='#/shop'">ابدئي التسوق</button></div>`}
-function summaryHTML(){const e=Object.entries(cart);return `<div class="order-summary"><h3>ملخص الطلب</h3>${e.map(([id,q])=>{const p=byId(keyId(id));return `<div class="summary-line"><span>${esc(p.name)}${String(id).startsWith("b")?" (من باقة العروسة)":""} × ${q}</span><b>${fmt(p.price*q)}</b></div>`}).join("")}<div class="summary-ship">الشحن يُحدد حسب المحافظة عند تأكيد الطلب — الدفع عند الاستلام</div><div class="total-row"><span>الإجمالي</span><b>${fmt(cartSum())}</b></div><div class="demo">جميع الأسعار توضيحية</div></div>`}
+function summaryHTML(){const e=Object.entries(cart);if(!e.length)return `<div class="order-summary"><h3>ملخص الطلب</h3><div class="summary-ship">حقيبتك فاضية لسه — أضيفي منتجًا الأول وهيظهر ملخص طلبك هنا.</div></div>`;return `<div class="order-summary"><h3>ملخص الطلب</h3>${e.map(([id,q])=>{const p=byId(keyId(id));return `<div class="summary-line"><span>${esc(p.name)}${String(id).startsWith("b")?" (من باقة العروسة)":""} × ${q}</span><b>${fmt(p.price*q)}</b></div>`}).join("")}<div class="summary-ship">الشحن يُحدد حسب المحافظة عند تأكيد الطلب — الدفع عند الاستلام</div><div class="total-row"><span>الإجمالي</span><b>${fmt(cartSum())}</b></div><div class="demo">جميع الأسعار توضيحية</div></div>`}
 function renderCartPage(){
  setPage(`<div class="page">${crumb([{t:"حقيبة التسوق"}])}<h1>حقيبة التسوق</h1><p class="lead">راجعي منتجاتك وكمياتها قبل إتمام الطلب.</p>
  <div class="cart-page"><div class="panel"><h2>منتجاتك</h2><div style="display:grid;gap:.8rem">${cartRows()}</div></div>
  <div class="panel">${summaryHTML()}<div style="display:grid;gap:.6rem;margin-top:1rem"><button class="btn btn-primary" ${Object.keys(cart).length?"":"disabled style='opacity:.5'"} onclick="location.hash='#/checkout'">إتمام الطلب</button><button class="continue-btn" onclick="location.hash='#/shop'">متابعة التسوق</button></div></div></div></div>`);
 }
 const GOVS=["القاهرة","الجيزة","الإسكندرية","القليوبية","المنوفية","الغربية","الدقهلية","الشرقية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء","أخرى"];
+let savedCheckout={};
 function renderCheckout(){
  if(!Object.keys(cart).length){location.hash="#/cart";return}
  setPage(`<div class="page">${crumb([{t:"حقيبة التسوق",href:"#\/cart"},{t:"إتمام الطلب"}])}<h1>إتمام الطلب</h1><p class="lead">اكتبي بياناتك، وراجعي رسالة الطلب قبل ما تتبعت واتساب. الدفع عند الاستلام فقط.</p>
  <div class="cart-page"><form class="panel co-form" id="coForm"><h2>بياناتك</h2>
- <input id="coName" placeholder="الاسم بالكامل" autocomplete="name">
+ <input id="coName" placeholder="الاسم بالكامل" autocomplete="name" value="${esc(savedCheckout.name||"")}">
   <div class="field-error" id="coNameError">اكتبي الاسم بالكامل.</div>
- <input id="coPhone" placeholder="رقم الهاتف" autocomplete="tel" inputmode="tel">
+ <input id="coPhone" placeholder="رقم الهاتف" autocomplete="tel" inputmode="tel" value="${esc(savedCheckout.phone||"")}">
  <div class="field-error" id="coPhoneError">اكتبي رقم هاتف صحيح بالأرقام فقط (من 10 إلى 13 رقمًا).</div>
- <select id="coGov" aria-label="المحافظة"><option value="">اختاري المحافظة</option>${GOVS.map(g=>`<option>${g}</option>`).join("")}</select>
+ <select id="coGov" aria-label="المحافظة"><option value="">اختاري المحافظة</option>${GOVS.map(g=>`<option ${savedCheckout.gov===g?"selected":""}>${g}</option>`).join("")}</select>
   <div class="field-error" id="coGovError">اختاري المحافظة.</div>
- <input id="coCity" placeholder="المدينة / الحي">
+ <input id="coCity" placeholder="المدينة / الحي" value="${esc(savedCheckout.city||"")}">
   <div class="field-error" id="coCityError">اكتبي المدينة أو الحي.</div>
- <input id="coAddress" placeholder="العنوان بالتفصيل" autocomplete="street-address">
+ <input id="coAddress" placeholder="العنوان بالتفصيل" autocomplete="street-address" value="${esc(savedCheckout.address||"")}">
   <div class="field-error" id="coAddressError">اكتبي العنوان بالتفصيل.</div>
- <textarea id="coNotes" placeholder="ملحوظات على الطلب (اختياري)" rows="2"></textarea>
+ <textarea id="coNotes" placeholder="ملحوظات على الطلب (اختياري)" rows="2">${esc(savedCheckout.notes||"")}</textarea>
  <button class="btn btn-primary" type="submit">مراجعة الطلب قبل الإرسال</button>
  <div class="note">هيفتح واتساب برسالة جاهزة بعد المراجعة. الأسعار توضيحية والطلب لا يُسجّل في قاعدة بيانات.</div></form>
  <div class="panel">${summaryHTML()}</div></div></div>`);
  $("coPhone").addEventListener("input",()=>{const v=normPhone($("coPhone").value.trim()).replace(/[\s-]/g,"");const ok=/^\+?\d{10,13}$/.test(v);const pre=/^\+?\d{0,13}$/.test(v);const show=v.length>0&&!ok&&!pre;$("coPhone").classList.toggle("invalid",show);$("coPhoneError").classList.toggle("show",show)});
- ["coName","coGov","coCity","coAddress"].forEach(id=>$(id).addEventListener("input",()=>{if($(id).value.trim()){$(id).classList.remove("invalid");$(id+"Error").classList.remove("show")}}));
+ const saveCo=()=>{savedCheckout={name:$("coName").value,phone:$("coPhone").value,gov:$("coGov").value,city:$("coCity").value,address:$("coAddress").value,notes:$("coNotes").value}};["coName","coPhone","coGov","coCity","coAddress","coNotes"].forEach(id=>$(id).addEventListener("input",saveCo));
+  ["coName","coGov","coCity","coAddress"].forEach(id=>$(id).addEventListener("input",()=>{if($(id).value.trim()){$(id).classList.remove("invalid");$(id+"Error").classList.remove("show")}}));
   $("coForm").addEventListener("submit",e=>{e.preventDefault();
   const name=$("coName").value.trim(),phone=normPhone($("coPhone").value.trim()),gov=$("coGov").value,city=$("coCity").value.trim(),addr=$("coAddress").value.trim(),notes=$("coNotes").value.trim();
   const phoneOk=/^\+?\d{10,13}$/.test(phone.replace(/[\s-]/g,""));
@@ -1139,7 +1187,7 @@ document.querySelectorAll(".icon-btn").forEach(b=>{
 });
 const floatBtn=document.querySelector(".float-cart");if(floatBtn)floatBtn.onclick=()=>location.hash="#/cart";
 const bn=document.querySelectorAll(".bottom-nav a");
-if(bn.length===4){bn[0].href="#/";bn[1].href="#/shop";bn[2].href="#offers";bn[3].href="#/more";bn[3].lastChild.textContent="المزيد"}
+if(bn.length===4){bn[0].href="#/";bn[1].href="#/shop";bn[2].href="#offers";bn[3].href="#/more";bn[3].lastChild.textContent="المزيد";bn[0].addEventListener("click",e=>{e.preventDefault();if(location.hash!=="#/")location.hash="#/";else goHome();window.scrollTo({top:0,behavior:"instant"})})}
 document.querySelectorAll("footer a").forEach(a=>{
  const t=a.textContent.trim();
  if(t==="تسوقي الكل")a.href="#/shop";else if(t==="عالم العروسة")a.href="#/cat/bridal";else if(t==="عن SAMA EID")a.href="#/about";
