@@ -567,7 +567,7 @@ nav{padding-bottom:.45rem}
 <div class="announce">الصفحة الرسمية الوحيدة — احذري الصفحات المنتحلة</div>
 <header><div class="header-in">
  <div class="header-side"><button class="icon-btn" aria-label="القائمة" onclick="document.querySelector('#catsSection').scrollIntoView({behavior:'smooth'})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="icon-btn" aria-label="بحث" onclick="document.querySelector('.search-row').classList.toggle('open');document.getElementById('search').focus()"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
- <a class="brand" href="#top" aria-label="SAMA EID"><div class="brand-lotus"><svg viewBox="0 0 64 38" fill="none" aria-hidden="true"><defs><linearGradient id="lotusGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d8a4"/><stop offset=".55" stop-color="#c49a52"/><stop offset="1" stop-color="#96702f"/></linearGradient></defs><path d="M32 2.5c5.2 7.2 5.2 15.4 0 22-5.2-6.6-5.2-14.8 0-22Z" fill="url(#lotusGold)"/><path d="M13.5 7.5c7.4 2 13.4 7.4 15.8 15.6-7.8-.8-14-6.2-15.8-15.6Z" fill="url(#lotusGold)" opacity=".88"/><path d="M50.5 7.5c-7.4 2-13.4 7.4-15.8 15.6 7.8-.8 14-6.2 15.8-15.6Z" fill="url(#lotusGold)" opacity=".88"/><path d="M3.5 15.5c7.6.2 14.6 4 19.6 10.4C15 26.8 6.8 22.8 3.5 15.5Z" fill="url(#lotusGold)" opacity=".72"/><path d="M60.5 15.5c-7.6.2-14.6 4-19.6 10.4 8.1.9 16.3-3.1 19.6-10.4Z" fill="url(#lotusGold)" opacity=".72"/><path d="M7 29.5c7.8 4.6 16.4 6.8 25 6.8s17.2-2.2 25-6.8" stroke="url(#lotusGold)" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="brand-name">SAMA EID</div><div class="brand-sub">BEAUTY · FRAGRANCE · BRIDAL</div></a>
+ <a class="brand" href="#top" aria-label="SAMA EID"><div class="brand-lotus"><svg viewBox="0 0 48 28" fill="none" aria-hidden="true"><g stroke="#b18a50" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3c3 5 3 10 0 14-3-4-3-9 0-14Z"/><path d="M10 8c5 1 9 4 11 9-5 0-9-3-11-9Z"/><path d="M38 8c-5 1-9 4-11 9 5 0 9-3 11-9Z"/><path d="M9 21c6 4 24 4 30 0"/></g></svg></div><div class="brand-name">SAMA EID</div><div class="brand-sub">BEAUTY · FRAGRANCE · BRIDAL</div></a>
  <div class="header-side end"><button class="icon-btn" aria-label="حسابي" onclick="toast('حساب العميلة هيتفعّل قبل الإطلاق الرسمي')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="icon-btn" aria-label="المفضلة" onclick="openFavs()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.8 5.1 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 18.9 5 21 6.8 21 9.6c0 3.7-3 6.9-9 10.9Z"/></svg><span class="count" id="favCount">0</span></button><button class="icon-btn" aria-label="حقيبة التسوق" onclick="openCart()"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="cartCount">0</span></button></div>
 </div><div class="search-row"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="ابحثي عن منتجك المفضل..." aria-label="بحث المنتجات"></label></div><nav><a href="#shop">تسوقي الكل</a><a href="#bridal">عالم العروسة</a><a href="#quiz">اكتشفي عطرك</a><a href="#shop" onclick="setCat('body')">العناية بالبشرة</a><a href="#shop" onclick="setCat('body')">العناية بالجسم</a><a href="#about">عن SAMA EID</a></nav></header>
 
@@ -605,7 +605,7 @@ nav{padding-bottom:.45rem}
 
 <div class="newsletter"><div class="newsletter-in"><h2>خليكي أول من يعرف</h2><p>اشتركي في نشرة SAMA EID عشان توصلك عروض الإطلاق والمنتجات الجديدة أول بأول.</p><form id="newsForm"><input id="newsEmail" type="email" placeholder="بريدك الإلكتروني" aria-label="البريد الإلكتروني"><button type="submit">اشتركي</button></form></div></div>
 
-<footer><div class="footer-in"><div><div class="brand-lotus footer-lotus"><svg viewBox="0 0 64 38" fill="none" aria-hidden="true"><defs><linearGradient id="lotusGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d8a4"/><stop offset=".55" stop-color="#c49a52"/><stop offset="1" stop-color="#96702f"/></linearGradient></defs><path d="M32 2.5c5.2 7.2 5.2 15.4 0 22-5.2-6.6-5.2-14.8 0-22Z" fill="url(#lotusGold)"/><path d="M13.5 7.5c7.4 2 13.4 7.4 15.8 15.6-7.8-.8-14-6.2-15.8-15.6Z" fill="url(#lotusGold)" opacity=".88"/><path d="M50.5 7.5c-7.4 2-13.4 7.4-15.8 15.6 7.8-.8 14-6.2 15.8-15.6Z" fill="url(#lotusGold)" opacity=".88"/><path d="M3.5 15.5c7.6.2 14.6 4 19.6 10.4C15 26.8 6.8 22.8 3.5 15.5Z" fill="url(#lotusGold)" opacity=".72"/><path d="M60.5 15.5c-7.6.2-14.6 4-19.6 10.4 8.1.9 16.3-3.1 19.6-10.4Z" fill="url(#lotusGold)" opacity=".72"/><path d="M7 29.5c7.8 4.6 16.4 6.8 25 6.8s17.2-2.2 25-6.8" stroke="url(#lotusGold)" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="brand-name" style="font-size:2.3rem">SAMA EID</div><div class="brand-sub">BEAUTY · FRAGRANCE · BRIDAL</div><p style="margin-top:1rem">عطور وبادي كير وباقات عروسة بهوية راقية وتجربة طلب سهلة.</p><button type="button" class="wa-btn footer-wa" onclick="contactWhatsApp()">كلمينا واتساب</button></div><div><h3>الأقسام</h3><a href="#shop">تسوقي الكل</a><a href="#bridal">عالم العروسة</a><a href="#quiz">اكتشفي عطرك</a></div><div><h3>مساعدة</h3><a href="#about">عن SAMA EID</a><button type="button" class="footer-link" onclick="openPolicy()">سياسة الاستبدال والاسترجاع</button><button type="button" class="footer-link" onclick="openCart()">حقيبة التسوق</button><button type="button" class="footer-link" onclick="toast('بيانات الطلب بتتبعت واتساب بس، ومش بتتسجل في قاعدة بيانات في النموذج')">الخصوصية</button><p style="margin-top:.6rem">الدفع المتاح: عند الاستلام</p></div><div class="desktop-only"><h3>تواصل ودفع</h3><p>طلبك يوصلنا واتساب بعد مراجعته معاكي.</p><p style="margin-top:.6rem">الدفع عند الاستلام داخل مصر</p><p>الشحن يُحدد حسب المحافظة عند تأكيد الطلب</p></div></div><div class="copyright">© SAMA EID — نموذج تجريبي · جميع الأسعار توضيحية</div></footer>
+<footer><div class="footer-in"><div><div class="brand-lotus footer-lotus"><svg viewBox="0 0 48 28" fill="none" aria-hidden="true"><g stroke="#b18a50" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3c3 5 3 10 0 14-3-4-3-9 0-14Z"/><path d="M10 8c5 1 9 4 11 9-5 0-9-3-11-9Z"/><path d="M38 8c-5 1-9 4-11 9 5 0 9-3 11-9Z"/><path d="M9 21c6 4 24 4 30 0"/></g></svg></div><div class="brand-name" style="font-size:2.3rem">SAMA EID</div><div class="brand-sub">BEAUTY · FRAGRANCE · BRIDAL</div><p style="margin-top:1rem">عطور وبادي كير وباقات عروسة بهوية راقية وتجربة طلب سهلة.</p><button type="button" class="wa-btn footer-wa" onclick="contactWhatsApp()">كلمينا واتساب</button></div><div><h3>الأقسام</h3><a href="#shop">تسوقي الكل</a><a href="#bridal">عالم العروسة</a><a href="#quiz">اكتشفي عطرك</a></div><div><h3>مساعدة</h3><a href="#about">عن SAMA EID</a><button type="button" class="footer-link" onclick="openPolicy()">سياسة الاستبدال والاسترجاع</button><button type="button" class="footer-link" onclick="openCart()">حقيبة التسوق</button><button type="button" class="footer-link" onclick="toast('بيانات الطلب بتتبعت واتساب بس، ومش بتتسجل في قاعدة بيانات في النموذج')">الخصوصية</button><p style="margin-top:.6rem">الدفع المتاح: عند الاستلام</p></div><div class="desktop-only"><h3>تواصل ودفع</h3><p>طلبك يوصلنا واتساب بعد مراجعته معاكي.</p><p style="margin-top:.6rem">الدفع عند الاستلام داخل مصر</p><p>الشحن يُحدد حسب المحافظة عند تأكيد الطلب</p></div></div><div class="copyright">© SAMA EID — نموذج تجريبي · جميع الأسعار توضيحية</div></footer>
 
 <nav class="bottom-nav" aria-label="تنقل سريع">
  <a href="#top" class="on"><span class="bn-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a>
@@ -1037,6 +1037,30 @@ header.scrolled .brand-name{font-size:1.8rem}
  .hero h1{font-size:clamp(1.58rem,7.4vw,1.86rem)}
  .brand .brand-name{font-size:1.58rem}
  .brand-lotus:before,.brand-lotus:after{width:22px}
+}
+</style>
+
+<style>
+/* ===== Logo fix 2026-12-25: no clipping, small simple lotus ===== */
+.brand{overflow:visible;padding-inline:.4rem}
+.brand-name{white-space:nowrap}
+.brand .brand-name{font-size:clamp(2rem,3.4vw,2.7rem);letter-spacing:.15em;text-indent:.15em}
+.brand-lotus{gap:.5rem;margin-bottom:.05rem}
+.brand-lotus svg{width:38px;height:auto}
+.brand-lotus:before,.brand-lotus:after{width:34px}
+.footer-lotus svg{width:36px}
+@media(max-width:640px){
+ .header-in{grid-template-columns:auto minmax(0,1fr) auto;padding:.5rem .45rem .3rem;gap:.15rem}
+ .header-side{gap:.1rem}
+ .header-side.end .icon-btn[aria-label="حسابي"]{display:none}
+ .icon-btn{width:36px;height:36px;flex:0 0 36px}
+ .icon-btn svg{width:21px;height:21px}
+ .brand{padding-inline:.25rem}
+ .brand .brand-name{font-size:clamp(1.3rem,6.2vw,1.62rem);letter-spacing:.13em;text-indent:.13em;line-height:1.05}
+ .brand-lotus{gap:.45rem;margin-bottom:0}
+ .brand-lotus svg{width:30px}
+ .brand-lotus:before,.brand-lotus:after{width:16px}
+ header.scrolled .brand-name{font-size:clamp(1.15rem,5.4vw,1.4rem)}
 }
 </style>
 </body></html>
